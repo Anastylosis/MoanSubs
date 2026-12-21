@@ -1,9 +1,13 @@
 github.com/Anastylosis/mediahash v0.1.0 h1:t4la5dvzfuUOPnZNTzsdH4meL64xVeb9e99c/Y0plUc=
 github.com/Anastylosis/mediahash v0.1.0/go.mod h1:NhWpDrAH5Z8Y8vUeix4UV1MCzAHfrFH7vNwJGrNcYtE=
-github.com/Anastylosis/stash-go v0.10.0 h1:2nrUWkeMncWuqu//NysHjMMOXgDplmGlnqygb/Mbma0=
-github.com/Anastylosis/stash-go v0.10.0/go.mod h1:tRUVKaZav6YB9IakMH34N9/F7Dzks1KW80d4d793k64=
+github.com/Anastylosis/stash-go v1.1.0 h1:vTAMrU+lYW4j4pLLDjQiKQB9KahBRtFHhou8pbHzSiY=
+github.com/Anastylosis/stash-go v1.1.0/go.mod h1:KVTlDG99A9Hd6xenE1GWXdXmvZb2RniNSo5VyZ1Q1HI=
 github.com/Anastylosis/subtitlematch v0.2.0 h1:0JGExIni1N+hBzPrQ+4Ak7j3fOy/jM//OGRgIw902Qw=
 github.com/Anastylosis/subtitlematch v0.2.0/go.mod h1:0YKmaHxxYAp8P+aPlnXMgaZoNMnPOM0C5QGu0u6f5d0=
+github.com/agnivade/levenshtein v1.2.2 h1:fI8RgiztYX1Nn5pBHHqQ9EMCCklhrmXqPRIedFmx5M4=
+github.com/agnivade/levenshtein v1.2.2/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
+github.com/coder/websocket v1.8.15 h1:6B2JPeOGlpff2Uz6vOEH1Vzpi0iUz20A+lPVhPHtNUA=
+github.com/coder/websocket v1.8.15/go.mod h1:NX3SzP+inril6yawo5CQXx8+fk145lPDC6pumgx0mVg=
 github.com/cpuguy83/go-md2man/v2 v2.0.6/go.mod h1:oOW0eioCTA6cOiMLiUPZOpcVxMig6NIQQ7OS05n1F4g=
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
@@ -37,6 +41,8 @@ github.com/stretchr/testify v1.3.0/go.mod h1:M5WIy9Dh21IEIfnGCwXGc5bZfKNJtfHm1UV
 github.com/stretchr/testify v1.7.0/go.mod h1:6Fq8oRcR53rry900zMqJjRRixrwX3KX962/h/Wwjteg=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
+github.com/vektah/gqlparser/v2 v2.5.67 h1:On7u4oLxAsKvHmhpCY8zq4zBFOfdIFyX9e3pkynZtEs=
+github.com/vektah/gqlparser/v2 v2.5.67/go.mod h1:zvBIwPFFi54dqSxQ+pf+c0YG8XFG9BeYbGXCm1mXT7A=
 go.yaml.in/yaml/v3 v3.0.4/go.mod h1:DhzuOOF2ATzADvBadXxruRBLzYTpT36CKvDb3+aBEFg=
 golang.org/x/sync v0.25.0 h1:dJnifr0nMV8/SBnBvdo4eSGGnrc3O4FFx6IqvtLcmRs=
 golang.org/x/sync v0.25.0/go.mod h1:sUUOizhqBxiL6pEWpqNLUiaJn1ShEbZ6BBqskPbjZm0=

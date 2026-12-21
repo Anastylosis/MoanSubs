@@ -480,7 +480,7 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	if sceneID == "" {
 		return nil, fmt.Errorf("search: missing scene_id")
 	}
-	scene, found, err := a.stash.FindScene(ctx, sceneID)
+	scene, found, err := a.findScene(ctx, sceneID)
 	if err == nil && !found {
 		err = fmt.Errorf("scene %s not found", sceneID)
 	}
@@ -647,7 +647,7 @@ func (a *app) download(ctx context.Context, args downloadArgs) (any, error) {
 		return nil, fmt.Errorf("download: bad track_id %q", args.TrackID)
 	}
 
-	scene, found, err := a.stash.FindScene(ctx, args.SceneID)
+	scene, found, err := a.findScene(ctx, args.SceneID)
 	if err == nil && !found {
 		err = fmt.Errorf("scene %s not found", args.SceneID)
 	}

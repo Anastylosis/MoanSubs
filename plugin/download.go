@@ -76,7 +76,7 @@ pageLoop:
 			st.note("stopped early: %v", err)
 			break
 		}
-		scenes, total, err := a.stash.FindScenes(ctx, stash.SceneFilter{}, page, perPage)
+		scenes, total, err := a.findScenes(ctx, page, perPage)
 		if err != nil {
 			return nil, fmt.Errorf("download_all: page %d: %w", page, err)
 		}

@@ -70,7 +70,7 @@ func (a *app) contribute(ctx context.Context, sceneID string, dryRun bool) (any,
 	if err := a.requireMetadataFeature(ctx); err != nil {
 		return nil, err
 	}
-	scene, found, err := a.stash.FindScene(ctx, sceneID)
+	scene, found, err := a.findScene(ctx, sceneID)
 	if err == nil && !found {
 		err = fmt.Errorf("scene %s not found", sceneID)
 	}
@@ -112,7 +112,7 @@ func (a *app) contributeAll(ctx context.Context, dryRun bool) (any, error) {
 			st.note("stopped early: %v", err)
 			break
 		}
-		scenes, total, err := a.stash.FindScenes(ctx, stash.SceneFilter{}, page, perPage)
+		scenes, total, err := a.findScenes(ctx, page, perPage)
 		if err != nil {
 			return nil, fmt.Errorf("contribute_all: page %d: %w", page, err)
 		}

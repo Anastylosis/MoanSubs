@@ -248,7 +248,7 @@ func (a *app) push(ctx context.Context, sceneID string, dryRun bool, only, kind,
 			return nil, fmt.Errorf("push: %w", err)
 		}
 	}
-	scene, found, err := a.stash.FindScene(ctx, sceneID)
+	scene, found, err := a.findScene(ctx, sceneID)
 	if err == nil && !found {
 		err = fmt.Errorf("scene %s not found", sceneID)
 	}
@@ -278,7 +278,7 @@ func (a *app) pushAll(ctx context.Context, dryRun bool) (any, error) {
 			st.note("stopped early: %v", err)
 			break
 		}
-		scenes, total, err := a.stash.FindScenes(ctx, stash.SceneFilter{}, page, perPage)
+		scenes, total, err := a.findScenes(ctx, page, perPage)
 		if err != nil {
 			return nil, fmt.Errorf("push_all: page %d: %w", page, err)
 		}
@@ -334,7 +334,7 @@ func (a *app) pushStatus(ctx context.Context, sceneID string) (any, error) {
 	if sceneID == "" {
 		return nil, fmt.Errorf("push_status: missing scene_id")
 	}
-	scene, found, err := a.stash.FindScene(ctx, sceneID)
+	scene, found, err := a.findScene(ctx, sceneID)
 	if err == nil && !found {
 		err = fmt.Errorf("scene %s not found", sceneID)
 	}
