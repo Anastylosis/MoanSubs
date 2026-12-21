@@ -1,6 +1,6 @@
 module github.com/Anastylosis/MoanSubs
 
-go 1.26.0
+go 1.26.12
 
 require (
 	github.com/Anastylosis/mediahash v0.1.0
