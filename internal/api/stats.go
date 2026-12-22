@@ -38,7 +38,7 @@ var lookupLevels = []string{"oshash", "phash", "batch", "exact", "match", "stash
 var pageViewNames = []string{
 	"index", "browse", "search", "release", "u", "upload",
 	"login", "register", "me", "agegate", "mod", "admin", "contact",
-	"terms", "privacy", "fix", "track_diff",
+	"terms", "privacy", "fix", "track_diff", "names",
 }
 
 // pageViewName maps a renderPage body template to the counter it bumps. The

@@ -109,7 +109,7 @@ func (s *Store) TrendingReleasesWithCounts(ctx context.Context, since time.Time,
 		) w ON w.release_id = r.id
 		WHERE r.name_tokens IS NOT NULL
 		  AND r.withdrawn_at IS NULL
-		  AND `+hasVisibleTrack("")+`
+		  AND `+hasVisibleTrack("", false)+`
 		ORDER BY w.recent DESC, r.id DESC
 		LIMIT $2`, since, limit)
 	if err != nil {
@@ -172,7 +172,7 @@ func (s *Store) PopularReleases(ctx context.Context, limit int) ([]Release, erro
 		WHERE r.name_tokens IS NOT NULL
 		  AND r.withdrawn_at IS NULL
 		  AND w.total > 0
-		  AND `+hasVisibleTrack("")+`
+		  AND `+hasVisibleTrack("", false)+`
 		ORDER BY w.total DESC, r.id DESC
 		LIMIT $1`, limit)
 	if err != nil {

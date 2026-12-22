@@ -1,20 +1,34 @@
 {{define "browse.html"}}
 <header class="head">
-  <h1>Browse</h1>
-  <p>Every release with a title, newest first. Filter to releases that have a subtitle in one language.</p>
+  <h1>{{.Heading}}</h1>
+  {{if or .Studio .Performer}}<p><a href="/browse">Browse everything</a></p>
+  {{else}}<p>Every release with a title. Also by <a href="/studios" rel="nofollow">studio</a> or <a href="/performers" rel="nofollow">performer</a>.</p>{{end}}
 </header>
-<form method="get" action="/browse" class="row narrow">
+<form method="get" action="/browse" class="row">
+  {{if .Studio}}<input type="hidden" name="studio" value="{{.Studio}}">{{end}}
+  {{if .Performer}}<input type="hidden" name="performer" value="{{.Performer}}">{{end}}
   <div>
     <label for="lang">Language</label>
     <input type="text" id="lang" name="lang" class="mono" value="{{.Lang}}" placeholder="en, de, pt-BR" autocomplete="off">
   </div>
-  <button type="submit" class="quiet">Filter</button>
+  <div>
+    <label for="sort">Order</label>
+    <select id="sort" name="sort">
+      <option value="">Newest here</option>
+      <option value="downloads"{{if eq .Sort "downloads"}} selected{{end}}>Most downloaded</option>
+      <option value="rating"{{if eq .Sort "rating"}} selected{{end}}>Best rated</option>
+      <option value="date"{{if eq .Sort "date"}} selected{{end}}>Release date</option>
+    </select>
+  </div>
+  <button type="submit" class="quiet">Show</button>
+  <label class="check"><input type="checkbox" name="human" value="1"{{if .Human}} checked{{end}}> Only with a human-made subtitle</label>
 </form>
 
-{{template "release-list" .Releases}}
+{{if and (not .Releases) (or .Lang .Studio .Performer .Human)}}<p class="empty">Nothing matches these filters.</p>
+{{else}}{{template "release-list" .Releases}}{{end}}
 
-{{if .HasMore}}
-<p class="pager"><a href="/browse?after={{.NextAfter}}{{if .Lang}}&lang={{.Lang}}{{end}}">Older releases →</a></p>
+{{if .Older}}
+<p class="pager"><a href="{{.Older}}">{{if .Sort}}Next page{{else}}Older releases{{end}} →</a></p>
 {{end}}
 {{end}}
 

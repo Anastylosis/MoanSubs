@@ -84,7 +84,7 @@ func (s *Server) homepageLists(ctx context.Context, data *indexPageData) {
 
 	var built homepageCache
 	complete := true
-	if releases, err := s.Store.BrowseReleases(ctx, 0, ""); err != nil {
+	if releases, err := s.Store.BrowseReleases(ctx, store.BrowseFilter{}); err != nil {
 		logHomepageList("BrowseReleases", err)
 		complete = false
 	} else if list, err := s.homepageList(ctx, releases); err != nil {

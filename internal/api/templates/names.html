@@ -1,0 +1,12 @@
+{{define "names.html"}}
+<header class="head">
+  <h1>{{.Title}}</h1>
+  <p>With at least one subtitled release, most releases first. <a href="/browse">Browse everything</a></p>
+</header>
+{{if not .Names}}<p class="empty">Nothing here yet.</p>{{else}}
+<ul class="names">
+{{range .Names}}<li><a href="/browse?{{$.Param}}={{.Name}}" rel="nofollow">{{.Name}}</a> <span class="note">{{num .Releases}}</span></li>
+{{end}}</ul>
+{{if .Full}}<p class="hint">Only the first {{num (len .Names)}} are listed. <a href="/search">Search</a> finds the rest.</p>{{end}}
+{{end}}
+{{end}}

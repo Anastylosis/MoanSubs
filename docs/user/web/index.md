@@ -5,10 +5,16 @@ doesn't involve uploading or voting.
 
 ## Browse and search
 
-- **Browse** lists every release that has a title, newest first, with an
-  optional language filter.
+- **Browse** lists every release that has a title, newest first. Filter by
+  language, or change the order to most downloaded, best rated or release
+  date.
+- **Studios** and **performers** have their own lists, linked from Browse,
+  and every studio and performer name on a release page leads to the rest of
+  their releases.
 - **Search** matches words against stored titles, filenames, studios, and
   performers — a few distinctive words beat pasting a whole filename.
+- **Only with a human-made subtitle**, on both, leaves out releases whose
+  subtitles are all machine-made.
 
 Either one takes you to a **release page**, which lists that release's
 subtitle tracks with a **Download .srt** link next to each one — no

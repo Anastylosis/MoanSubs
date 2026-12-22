@@ -4,7 +4,7 @@
 <header class="head">
   {{if or .Release.ReleaseDate .Release.Duration .Release.Resolution}}<p class="meta">{{if .Release.ReleaseDate}}<span class="mono">{{.Release.ReleaseDate}}</span>{{end}}{{if .Release.Duration}}<span class="mono">{{.Release.Duration}}</span>{{end}}{{if .Release.Resolution}}<span class="mono">{{.Release.Resolution}}</span>{{end}}</p>{{end}}
   <h1>{{.Release.Title}}</h1>
-  {{if .Release.Byline}}<p class="by">{{.Release.Byline}}</p>{{end}}
+  {{if .Release.Byline}}<p class="by">{{if .Release.Studio}}<a href="/browse?studio={{.Release.Studio}}" rel="nofollow">{{.Release.Studio}}</a>{{end}}{{if .Release.OtherPerformers}}{{if .Release.Studio}} with {{end}}{{range $i, $p := .Release.OtherPerformers}}{{if $i}}, {{end}}<a href="/browse?performer={{$p}}" rel="nofollow">{{$p}}</a>{{end}}{{end}}</p>{{end}}
   {{if .Release.StashLinks}}<p class="links">{{range .Release.StashLinks}}<a href="{{.URL}}" target="_blank" rel="noopener">On {{.Label}} ↗</a>{{end}}</p>{{end}}
 </header>
 

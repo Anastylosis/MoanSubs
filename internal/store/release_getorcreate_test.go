@@ -138,7 +138,7 @@ func TestStore_GetOrCreateRelease_StemBackfillKeepsDerivedTokens(t *testing.T) {
 		t.Errorf("name_tokens %v missing the new stem's own tokens", tokens)
 	}
 
-	found, err := s.SearchReleases(ctx, []string{"hermana"}, nil, "")
+	found, err := s.SearchReleases(ctx, []string{"hermana"}, nil, "", false)
 	if err != nil {
 		t.Fatalf("SearchReleases: %v", err)
 	}

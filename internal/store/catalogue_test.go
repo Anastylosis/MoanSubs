@@ -60,7 +60,7 @@ func TestStore_BrowseReleases_RequiresNameMetaAndVisibleTrack(t *testing.T) {
 		t.Fatalf("WithdrawRelease: %v", err)
 	}
 
-	got, err := s.BrowseReleases(ctx, 0, "")
+	got, err := s.BrowseReleases(ctx, BrowseFilter{})
 	if err != nil {
 		t.Fatalf("BrowseReleases: %v", err)
 	}
@@ -76,7 +76,7 @@ func TestStore_BrowseReleases_LangFilter(t *testing.T) {
 	en := mkNamedRelease(t, s, "1000000000000010", "English One", "en")
 	_ = mkNamedRelease(t, s, "1000000000000011", "Portuguese One", "pt-BR")
 
-	got, err := s.BrowseReleases(ctx, 0, "en")
+	got, err := s.BrowseReleases(ctx, BrowseFilter{Lang: "en"})
 	if err != nil {
 		t.Fatalf("BrowseReleases(lang=en): %v", err)
 	}
@@ -93,7 +93,7 @@ func TestStore_BrowseReleases_KeysetPagination(t *testing.T) {
 	second := mkNamedRelease(t, s, "1000000000000021", "Second", "en")
 
 	// Newest (highest id) first with no cursor.
-	got, err := s.BrowseReleases(ctx, 0, "")
+	got, err := s.BrowseReleases(ctx, BrowseFilter{})
 	if err != nil {
 		t.Fatalf("BrowseReleases: %v", err)
 	}
@@ -102,7 +102,7 @@ func TestStore_BrowseReleases_KeysetPagination(t *testing.T) {
 	}
 
 	// after=<second's id> means "ids lower than", so only first remains.
-	got, err = s.BrowseReleases(ctx, second.ID, "")
+	got, err = s.BrowseReleases(ctx, BrowseFilter{AfterID: second.ID})
 	if err != nil {
 		t.Fatalf("BrowseReleases(after=%d): %v", second.ID, err)
 	}
@@ -121,7 +121,7 @@ func TestStore_SearchReleases_OrdersByOverlapThenID(t *testing.T) {
 	// All four tokens overlap "strong"'s title but only two overlap "weak"'s.
 	tokens := []string{"reluctant", "pet", "sitter", "encounter"}
 
-	got, err := s.SearchReleases(ctx, tokens, nil, "")
+	got, err := s.SearchReleases(ctx, tokens, nil, "", false)
 	if err != nil {
 		t.Fatalf("SearchReleases: %v", err)
 	}
@@ -141,7 +141,7 @@ func TestStore_SearchReleases_EmptyInputIsANoOp(t *testing.T) {
 	ctx := context.Background()
 	mkNamedRelease(t, s, "1000000000000040", "Something", "en")
 
-	got, err := s.SearchReleases(ctx, nil, nil, "")
+	got, err := s.SearchReleases(ctx, nil, nil, "", false)
 	if err != nil {
 		t.Fatalf("SearchReleases(empty): %v", err)
 	}
@@ -160,7 +160,7 @@ func TestStore_SearchReleases_ExcludesWithdrawn(t *testing.T) {
 		t.Fatalf("WithdrawRelease: %v", err)
 	}
 
-	got, err := s.SearchReleases(ctx, []string{"findable", "title"}, nil, "")
+	got, err := s.SearchReleases(ctx, []string{"findable", "title"}, nil, "", false)
 	if err != nil {
 		t.Fatalf("SearchReleases: %v", err)
 	}

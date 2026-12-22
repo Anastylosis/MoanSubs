@@ -129,6 +129,14 @@ func (r catalogueRelease) Downloads() int64 {
 	return n
 }
 
+// OtherPerformers leaves out a solo creator already named as the studio.
+func (r catalogueRelease) OtherPerformers() []string {
+	if len(r.Performers) == 1 && strings.EqualFold(r.Studio, r.Performers[0]) {
+		return nil
+	}
+	return r.Performers
+}
+
 // langTag is one language in a list row; Generated only when every track
 // in that language is machine-made.
 type langTag struct {
@@ -458,8 +466,10 @@ Disallow: /api/
 Disallow: /login
 Disallow: /me
 Disallow: /mod
+Disallow: /performers
 Disallow: /register
 Disallow: /search
+Disallow: /studios
 Disallow: /track/
 Disallow: /upload
 `
@@ -526,23 +536,29 @@ func (s *Server) setReleaseRobots(w http.ResponseWriter, r store.Release, confir
 
 // -- GET /browse --------------------------------------------------------
 
-// browsePageData is /browse's template data.
+// browsePageData is /browse's template data. Older is the next page's link,
+// "" on the last one.
 type browsePageData struct {
 	Title     string
+	Heading   string
 	Lang      string
+	Studio    string
+	Performer string
+	Human     bool
+	Sort      string
 	Releases  []catalogueRelease
-	HasMore   bool
-	NextAfter int64
+	Older     string
 }
 
-// handleBrowse implements GET /browse?after=<id>&lang=xx (WP-C2): releases
-// carrying name metadata with at least one visible track, newest first, 50
-// per page, keyset-paginated by id.
+// handleBrowse implements GET /browse: named releases with at least one
+// visible track, 50 per page. Newest first is keyset-paginated with after=;
+// the other sorts page with page=.
 func (s *Server) handleBrowse(w http.ResponseWriter, r *http.Request) {
 	s.setCatalogueRobots(w)
+	q := r.URL.Query()
 
 	var afterID int64
-	if v := r.URL.Query().Get("after"); v != "" {
+	if v := q.Get("after"); v != "" {
 		id, err := strconv.ParseInt(v, 10, 64)
 		if err != nil || id < 0 {
 			writeError(w, http.StatusBadRequest, "after must be a positive integer release id")
@@ -550,10 +566,27 @@ func (s *Server) handleBrowse(w http.ResponseWriter, r *http.Request) {
 		}
 		afterID = id
 	}
-	lang := r.URL.Query().Get("lang")
+	f := store.BrowseFilter{
+		AfterID: afterID, Page: clampQueryInt(r, "page", 0, 0, store.MaxBrowsePage),
+		Lang: strings.TrimSpace(q.Get("lang")), Studio: strings.TrimSpace(q.Get("studio")),
+		Performer: strings.TrimSpace(q.Get("performer")), HumanOnly: q.Get("human") == "1", Sort: q.Get("sort"),
+	}
+	switch f.Sort {
+	case store.SortDownloads, store.SortRating, store.SortDate:
+	default:
+		f.Sort = ""
+	}
+	if f.Studio != "" || f.Performer != "" || f.HumanOnly || f.Sort != "" {
+		// Views of rows /browse already has, and the ones that make the
+		// database sort or scan: not for crawlers, and rate-limited.
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		if !s.allowSearch(w, r) {
+			return
+		}
+	}
 
 	ctx := r.Context()
-	releases, err := s.Store.BrowseReleases(ctx, afterID, lang)
+	releases, err := s.Store.BrowseReleases(ctx, f)
 	if err != nil {
 		log.Printf("api: BrowseReleases: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -569,16 +602,81 @@ func (s *Server) handleBrowse(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// A full page came back, so there may be more beyond it — "older ->"
-	// links to the last (lowest-id) release this page showed, continuing
-	// the same newest-first walk (WP-C2 keyset pagination).
-	data := browsePageData{Title: "Browse", Lang: lang, Releases: rendered}
-	if len(releases) == store.CatalogueBrowsePageSize {
-		data.HasMore = true
-		data.NextAfter = releases[len(releases)-1].ID
+	data := browsePageData{
+		Title: "Browse", Heading: "Browse", Lang: f.Lang, Studio: f.Studio, Performer: f.Performer,
+		Human: f.HumanOnly, Sort: f.Sort, Releases: rendered,
+	}
+	switch {
+	case f.Performer != "" && f.Studio != "":
+		data.Heading = f.Performer + " at " + f.Studio
+	case f.Performer != "":
+		data.Heading = f.Performer
+	case f.Studio != "":
+		data.Heading = f.Studio
+	}
+	// A full page came back, so there may be more beyond it.
+	if len(releases) == store.CatalogueBrowsePageSize && f.Page < store.MaxBrowsePage {
+		next := url.Values{}
+		for k, v := range map[string]string{"lang": f.Lang, "studio": f.Studio, "performer": f.Performer, "sort": f.Sort} {
+			if v != "" {
+				next.Set(k, v)
+			}
+		}
+		if f.HumanOnly {
+			next.Set("human", "1")
+		}
+		if f.Sort == "" {
+			next.Set("after", strconv.FormatInt(releases[len(releases)-1].ID, 10))
+		} else {
+			next.Set("page", strconv.Itoa(f.Page+1))
+		}
+		data.Older = "/browse?" + next.Encode()
 	}
 
 	s.renderPage(w, r, http.StatusOK, "browse.html", data, false)
+}
+
+// allowSearch spends one unit of the search budget, answering 429 itself
+// when there is none left.
+func (s *Server) allowSearch(w http.ResponseWriter, r *http.Request) bool {
+	key := limiterKey(s.clientIP(r))
+	if s.SearchLimiter.Allow(key) {
+		return true
+	}
+	setRetryAfter(w, s.SearchLimiter.RetryAfter(key))
+	http.Error(w, "too many searches, try again in a minute", http.StatusTooManyRequests)
+	return false
+}
+
+// namesPageData is /studios' and /performers' template data.
+type namesPageData struct {
+	Title string
+	Param string // the /browse parameter each name links to
+	Names []store.NameCount
+	Full  bool
+}
+
+func (s *Server) handleStudios(w http.ResponseWriter, r *http.Request) {
+	s.renderNames(w, r, "Studios", "studio", s.Store.StudioCounts)
+}
+
+func (s *Server) handlePerformers(w http.ResponseWriter, r *http.Request) {
+	s.renderNames(w, r, "Performers", "performer", s.Store.PerformerCounts)
+}
+
+func (s *Server) renderNames(w http.ResponseWriter, r *http.Request, title, param string, list func(context.Context) ([]store.NameCount, error)) {
+	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+	if !s.allowSearch(w, r) {
+		return
+	}
+	names, err := list(r.Context())
+	if err != nil {
+		log.Printf("api: listing %s: %v", param, err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	s.renderPage(w, r, http.StatusOK, "names.html",
+		namesPageData{Title: title, Param: param, Names: names, Full: len(names) == store.NameListCap}, false)
 }
 
 // -- GET /search --------------------------------------------------------
@@ -588,6 +686,7 @@ type searchPageData struct {
 	Title     string
 	Q         string
 	Lang      string
+	Human     bool
 	Error     string
 	Searched  bool // false only for the bare, query-less form
 	Results   []catalogueRelease
@@ -611,6 +710,8 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	q := strings.TrimSpace(r.URL.Query().Get("q"))
 	lang := r.URL.Query().Get("lang")
 
+	human := r.URL.Query().Get("human") == "1"
+
 	// WP-P3: truncate rather than reject — a person pasting a whole
 	// filename (or a lot more) should still search on what fits, not get a
 	// 400 — since /search otherwise has no bound but SearchLimiter and
@@ -623,7 +724,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	if q == "" {
 		// Empty query: show the bare form. No DB hit and no rate-limit
 		// spend for a page load that hasn't asked for anything yet.
-		s.renderPage(w, r, http.StatusOK, "search.html", searchPageData{Title: "Search", Lang: lang}, false)
+		s.renderPage(w, r, http.StatusOK, "search.html", searchPageData{Title: "Search", Lang: lang, Human: human}, false)
 		return
 	}
 
@@ -631,7 +732,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	if !s.SearchLimiter.Allow(key) {
 		setRetryAfter(w, s.SearchLimiter.RetryAfter(key))
 		s.renderPage(w, r, http.StatusTooManyRequests, "search.html", searchPageData{
-			Title: "Search", Q: q, Lang: lang, Error: "too many searches — try again in a minute",
+			Title: "Search", Q: q, Lang: lang, Human: human, Error: "too many searches — try again in a minute",
 		}, false)
 		return
 	}
@@ -657,7 +758,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ctx := r.Context()
-	releases, err := s.Store.SearchReleases(ctx, tokens, codes, lang)
+	releases, err := s.Store.SearchReleases(ctx, tokens, codes, lang, human)
 	if err != nil {
 		log.Printf("api: SearchReleases: %v", err)
 		http.Error(w, "internal error", http.StatusInternalServerError)
@@ -682,6 +783,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 		Title:     "Search",
 		Q:         q,
 		Lang:      lang,
+		Human:     human,
 		Searched:  true,
 		Results:   rendered,
 		Truncated: truncated,
@@ -1153,12 +1255,27 @@ func (s *Server) handleReleaseFit(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/release/"+strconv.FormatInt(releaseID, 10), http.StatusSeeOther)
 }
 
+// listedTitle names a release on the uploader page. That page may be
+// crawled on an Indexable node, so there a filename must not stand in.
+func (s *Server) listedTitle(t store.AccountTrackSummary) string {
+	rel := store.Release{Title: t.ReleaseTitle, Stem: t.ReleaseStem}
+	name := displayTitle(rel)
+	if s.Indexable {
+		name = curatedTitle(rel)
+	}
+	if name == "" || name == "(untitled)" {
+		return fmt.Sprintf("Release %d", t.ReleaseID)
+	}
+	return name
+}
+
 // -- GET /u/{name} -------------------------------------------------------
 
 // uploaderTrack is one track on the /u/{name} page.
 type uploaderTrack struct {
 	ID        int64
 	ReleaseID int64
+	Release   string
 	Lang      string
 	// Generated/GeneratedSource: same OR-and-distinguish contract as
 	// catalogueTrack above. An uncredited track never reaches this page at
@@ -1250,7 +1367,7 @@ func (s *Server) handleUploaderPage(w http.ResponseWriter, r *http.Request) {
 	rendered := make([]uploaderTrack, 0, len(tracks))
 	for _, t := range tracks {
 		rendered = append(rendered, uploaderTrack{
-			ID: t.ID, ReleaseID: t.ReleaseID, Lang: t.Lang,
+			ID: t.ID, ReleaseID: t.ReleaseID, Lang: t.Lang, Release: s.listedTitle(t),
 			Generated: t.Generated || t.DeclaredGenerated, GeneratedSource: generatedSource(t.Generated, t.DeclaredGenerated),
 			Downloads: t.Downloads,
 		})

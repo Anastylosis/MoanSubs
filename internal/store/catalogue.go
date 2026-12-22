@@ -26,56 +26,137 @@ const (
 // withdrawn_at is checked separately, since WithdrawRelease cascades onto
 // every track but a track can also be withdrawn on its own. $N is the
 // placeholder position for the optional lang filter; leave lang empty to
-// skip it.
-func hasVisibleTrack(langPlaceholder string) string {
+// skip it. humanOnly leaves out machine-made tracks.
+func hasVisibleTrack(langPlaceholder string, humanOnly bool) string {
 	clause := `EXISTS (SELECT 1 FROM subtitle_tracks t WHERE t.release_id = r.id AND ` + trackIsHead("t")
 	if langPlaceholder != "" {
 		clause += ` AND t.lang = ` + langPlaceholder
 	}
+	if humanOnly {
+		clause += ` AND NOT (t.generated OR t.declared_generated)`
+	}
 	return clause + `)`
+}
+
+// Sort orders for BrowseFilter. SortNew pages by AfterID, the others by Page:
+// their keys move with every download, so a cursor on them would skip rows.
+const (
+	SortNew       = "new"
+	SortDownloads = "downloads"
+	SortRating    = "rating"
+	SortDate      = "date"
+)
+
+// MaxBrowsePage bounds the offset a Page-sorted listing can be asked for.
+const MaxBrowsePage = 200
+
+// BrowseFilter narrows and orders /browse. The zero value is everything,
+// newest first.
+type BrowseFilter struct {
+	AfterID   int64 // SortNew only: ids lower than this
+	Page      int   // the other sorts: 0-based
+	Lang      string
+	Studio    string // whole name, any case
+	Performer string // whole name, any case
+	HumanOnly bool   // at least one subtitle that isn't machine-made
+	Sort      string
 }
 
 // BrowseReleases returns up to CatalogueBrowsePageSize releases that carry
 // name metadata (name_tokens IS NOT NULL — GetOrCreateRelease's own notion
-// of "has name metadata") and have at least one visible track, newest
-// (highest id) first. A release with no name metadata at all is never
-// returned — WP-C2: "nothing to show but a hash".
-//
-// Keyset-paginated: afterID <= 0 starts from the top; afterID > 0 means
-// "ids lower than afterID", continuing the same newest-first walk. lang, if
-// non-empty, restricts to releases with a visible track in that exact
-// language tag (as stored — no bare-subtag folding here, since the filter
-// is against what uploaders actually recorded).
-func (s *Store) BrowseReleases(ctx context.Context, afterID int64, lang string) ([]Release, error) {
+// of "has name metadata") and have at least one visible track. A release
+// with no name metadata at all is never returned — WP-C2: "nothing to show
+// but a hash". Lang and HumanOnly must hold for one and the same track.
+func (s *Store) BrowseReleases(ctx context.Context, f BrowseFilter) ([]Release, error) {
 	conds := []string{`r.name_tokens IS NOT NULL`, `r.withdrawn_at IS NULL`}
 	var args []any
+	arg := func(v any) string {
+		args = append(args, v)
+		return "$" + strconv.Itoa(len(args))
+	}
 
 	langPlaceholder := ""
-	if lang != "" {
-		args = append(args, lang)
-		langPlaceholder = fmt.Sprintf("$%d", len(args))
+	if f.Lang != "" {
+		langPlaceholder = arg(f.Lang)
 	}
-	conds = append(conds, hasVisibleTrack(langPlaceholder))
-
-	if afterID > 0 {
-		args = append(args, afterID)
-		conds = append(conds, fmt.Sprintf(`r.id < $%d`, len(args)))
+	conds = append(conds, hasVisibleTrack(langPlaceholder, f.HumanOnly))
+	if f.Studio != "" {
+		conds = append(conds, `lower(r.studio) = lower(`+arg(f.Studio)+`)`)
+	}
+	if f.Performer != "" {
+		conds = append(conds, `EXISTS (SELECT 1 FROM unnest(r.performers) p WHERE lower(p) = lower(`+arg(f.Performer)+`))`)
 	}
 
-	args = append(args, CatalogueBrowsePageSize)
-	query := `
-		SELECT ` + releaseColumns + `
+	order, offset := `r.id DESC`, ""
+	liveSum := func(expr string) string {
+		return `(SELECT COALESCE(SUM(` + expr + `), 0) FROM subtitle_tracks s WHERE s.release_id = r.id AND s.withdrawn_at IS NULL) DESC, r.id DESC`
+	}
+	switch f.Sort {
+	case SortDownloads:
+		order = liveSum("s.downloads")
+	case SortRating:
+		order = liveSum("s.up - s.down")
+	case SortDate:
+		order = `r.release_date DESC NULLS LAST, r.id DESC`
+	default:
+		if f.AfterID > 0 {
+			conds = append(conds, `r.id < `+arg(f.AfterID))
+		}
+	}
+	if f.Sort != "" && f.Sort != SortNew && f.Page > 0 {
+		offset = ` OFFSET ` + arg(min(f.Page, MaxBrowsePage)*CatalogueBrowsePageSize)
+	}
+
+	rows, err := s.pool.Query(ctx, `
+		SELECT `+releaseColumns+`
 		FROM releases r
-		WHERE ` + strings.Join(conds, " AND ") + `
-		ORDER BY r.id DESC
-		LIMIT $` + strconv.Itoa(len(args))
-
-	rows, err := s.pool.Query(ctx, query, args...)
+		WHERE `+strings.Join(conds, " AND ")+`
+		ORDER BY `+order+`
+		LIMIT `+arg(CatalogueBrowsePageSize)+offset, args...)
 	if err != nil {
 		return nil, fmt.Errorf("store: BrowseReleases: %w", err)
 	}
 	defer rows.Close()
 	return scanReleases(rows)
+}
+
+// NameCount is one studio or performer with how many listed releases carry it.
+type NameCount struct {
+	Name     string
+	Releases int
+}
+
+// NameListCap bounds the studio and performer lists.
+const NameListCap = 1000
+
+// StudioCounts and PerformerCounts list the names on releases /browse would
+// show, most releases first. Spellings differing only in case are one entry.
+func (s *Store) StudioCounts(ctx context.Context) ([]NameCount, error) {
+	return s.nameCounts(ctx, `r.studio`, ``)
+}
+
+// PerformerCounts: see StudioCounts.
+func (s *Store) PerformerCounts(ctx context.Context) ([]NameCount, error) {
+	return s.nameCounts(ctx, `p.name`, `CROSS JOIN LATERAL unnest(r.performers) AS p(name)`)
+}
+
+func (s *Store) nameCounts(ctx context.Context, col, join string) ([]NameCount, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT MIN(btrim(`+col+`)), COUNT(DISTINCT r.id)
+		FROM releases r `+join+`
+		WHERE btrim(`+col+`) <> '' AND r.name_tokens IS NOT NULL AND r.withdrawn_at IS NULL
+		  AND `+hasVisibleTrack("", false)+`
+		GROUP BY lower(btrim(`+col+`))
+		ORDER BY 2 DESC, 1
+		LIMIT $1`, NameListCap)
+	if err != nil {
+		return nil, fmt.Errorf("store: nameCounts: %w", err)
+	}
+	out, err := pgx.CollectRows(rows, pgx.RowToStructByPos[NameCount])
+	if err != nil {
+		return nil, fmt.Errorf("store: nameCounts: %w", err)
+	}
+	return out, nil
 }
 
 // SearchReleases retrieves up to CatalogueSearchCap releases whose
@@ -89,7 +170,7 @@ func (s *Store) BrowseReleases(ctx context.Context, afterID int64, lang string) 
 // than a second round trip: Postgres has no built-in array-intersect
 // operator, so `ARRAY(SELECT unnest(...) INTERSECT SELECT unnest(...))` is
 // the SQL-shaped equivalent of counting a token-set overlap in Go.
-func (s *Store) SearchReleases(ctx context.Context, tokens, codes []string, lang string) ([]Release, error) {
+func (s *Store) SearchReleases(ctx context.Context, tokens, codes []string, lang string, humanOnly bool) ([]Release, error) {
 	if len(tokens) == 0 && len(codes) == 0 {
 		return nil, nil
 	}
@@ -105,7 +186,7 @@ func (s *Store) SearchReleases(ctx context.Context, tokens, codes []string, lang
 		args = append(args, lang)
 		langPlaceholder = fmt.Sprintf("$%d", len(args))
 	}
-	conds = append(conds, hasVisibleTrack(langPlaceholder))
+	conds = append(conds, hasVisibleTrack(langPlaceholder, humanOnly))
 
 	args = append(args, CatalogueSearchCap)
 	query := `
@@ -136,7 +217,7 @@ func (s *Store) CatalogueRelease(ctx context.Context, id int64) (*Release, error
 		SELECT `+releaseColumns+`
 		FROM releases r
 		WHERE r.id = $1 AND r.name_tokens IS NOT NULL AND r.withdrawn_at IS NULL
-		  AND `+hasVisibleTrack("")+``, id)
+		  AND `+hasVisibleTrack("", false)+``, id)
 	r, err := scanRelease(row)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
@@ -160,6 +241,8 @@ type AccountTrackSummary struct {
 	// DeclaredGenerated: migration 0026 (WP-authorship), OR'd into Generated
 	// by the caller for display — see SubtitleTrackSummary's own comment.
 	DeclaredGenerated bool
+	ReleaseTitle      *string
+	ReleaseStem       *string
 }
 
 // VisibleTracksByAccount returns up to CatalogueBrowsePageSize tracks
@@ -189,7 +272,7 @@ func (s *Store) VisibleTracksByAccount(ctx context.Context, accountID, afterID i
 
 	args = append(args, CatalogueBrowsePageSize)
 	query := `
-		SELECT t.id, t.release_id, t.lang, t.generated, t.downloads, t.created_at, t.declared_generated
+		SELECT t.id, t.release_id, t.lang, t.generated, t.downloads, t.created_at, t.declared_generated, r.title, r.stem
 		FROM subtitle_tracks t
 		JOIN releases r ON r.id = t.release_id
 		WHERE ` + strings.Join(conds, " AND ") + `
@@ -205,7 +288,7 @@ func (s *Store) VisibleTracksByAccount(ctx context.Context, accountID, afterID i
 	var out []AccountTrackSummary
 	for rows.Next() {
 		var t AccountTrackSummary
-		if err := rows.Scan(&t.ID, &t.ReleaseID, &t.Lang, &t.Generated, &t.Downloads, &t.CreatedAt, &t.DeclaredGenerated); err != nil {
+		if err := rows.Scan(&t.ID, &t.ReleaseID, &t.Lang, &t.Generated, &t.Downloads, &t.CreatedAt, &t.DeclaredGenerated, &t.ReleaseTitle, &t.ReleaseStem); err != nil {
 			return nil, fmt.Errorf("store: VisibleTracksByAccount: scanning: %w", err)
 		}
 		out = append(out, t)
@@ -264,7 +347,7 @@ func (s *Store) IndexableReleases(ctx context.Context, limit int) ([]SitemapEntr
 		JOIN release_metadata_confirmed c ON c.release_id = r.id
 		WHERE r.withdrawn_at IS NULL
 		  AND r.title IS NOT NULL AND btrim(r.title) <> ''
-		  AND `+hasVisibleTrack("")+`
+		  AND `+hasVisibleTrack("", false)+`
 		ORDER BY r.id
 		LIMIT $1`, limit)
 	if err != nil {

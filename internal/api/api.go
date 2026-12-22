@@ -558,6 +558,8 @@ func NewMux(s *Server) http.Handler {
 	mux.HandleFunc("GET /robots.txt", s.handleRobotsTxt)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /browse", s.page(s.handleBrowse))
+	mux.HandleFunc("GET /studios", s.page(s.handleStudios))
+	mux.HandleFunc("GET /performers", s.page(s.handlePerformers))
 	mux.HandleFunc("GET /search", s.page(s.handleSearch))
 	mux.HandleFunc("GET /release/{id}", s.page(s.handleReleasePage))
 	mux.HandleFunc("GET /track/{id}/diff", s.page(s.handleTrackDiff))

@@ -212,7 +212,12 @@ time with an "older" link, rather than a heavy uploader's whole history in
 one page — a track whose authorship is `uncredited` (migration 0026) never
 appears here at all, on any page, since that's exactly the credit its
 uploader declined; a `shared` track, not itself a claim of authorship,
-still does). `/login` (name + password only — there is no token-login
+still does). `/browse` also takes `studio=` and `performer=` (whole name, any
+case), `human=1` (at least one subtitle that isn't machine-made, in the
+chosen language when `lang=` is set) and `sort=downloads|rating|date`, which
+pages with `page=` instead of `after=`; `/studios` and `/performers` list the
+names to pick from, at most 1000. All of these stay `noindex` on every node
+and spend the `/search` rate limit. `/login` (name + password only — there is no token-login
 form; an account with no password set, e.g. created purely via
 `POST /api/v1/accounts`, can't log in here until an admin runs
 `moansubs account set-password`) and `/me`

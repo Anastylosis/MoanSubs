@@ -76,7 +76,7 @@ func (s *Server) handleSearchAPI(w http.ResponseWriter, r *http.Request) {
 	}
 
 	ctx := r.Context()
-	releases, err := s.Store.SearchReleases(ctx, tokens, codes, lang)
+	releases, err := s.Store.SearchReleases(ctx, tokens, codes, lang, false)
 	if err != nil {
 		log.Printf("api: SearchReleases (api): %v", err)
 		writeError(w, http.StatusInternalServerError, "internal error")

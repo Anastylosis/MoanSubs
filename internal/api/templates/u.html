@@ -11,7 +11,7 @@
   <tbody>
   {{range .Tracks}}
   <tr>
-    <td><a href="/release/{{.ReleaseID}}">Release {{.ReleaseID}}</a></td>
+    <td><a href="/release/{{.ReleaseID}}">{{.Release}}</a></td>
     <td><span class="tag{{if .Generated}} auto{{end}}">{{.Lang}}</span>{{if eq .GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI — declared by uploader</span>{{else if .Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated</span>{{end}}</td>
     <td class="n">{{num .Downloads}}</td>
   </tr>

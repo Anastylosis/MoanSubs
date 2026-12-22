@@ -133,6 +133,7 @@ func widenCSP(base, origin string) string {
 var analyticsPages = map[string]bool{
 	"index.html":    true,
 	"browse.html":   true,
+	"names.html":    true,
 	"search.html":   true,
 	"release.html":  true,
 	"u.html":        true,

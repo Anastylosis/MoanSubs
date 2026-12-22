@@ -11,6 +11,7 @@
     <input type="text" id="lang" name="lang" class="mono big" value="{{.Lang}}" placeholder="any" autocomplete="off">
   </div>
   <button type="submit">Search</button>
+  <label class="check"><input type="checkbox" name="human" value="1"{{if .Human}} checked{{end}}> Only with a human-made subtitle</label>
   <p class="hint">Words are matched against stored titles, filenames, studios and performers. A few distinctive ones beat a whole filename.</p>
 </form>
 
