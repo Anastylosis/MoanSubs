@@ -59,6 +59,17 @@ Each track also carries +1/-1 buttons — see
 [Voting and settings](voting-and-settings.md) for what voting does and
 what it needs.
 
+## Previewing
+
+**Preview** shows a few lines from near the start, the middle and the end of
+a subtitle before you download it. With ffmpeg installed, a frame from your
+own video sits next to each, taken at the moment that line would show. The
+frames are read on your machine and sent nowhere.
+
+If the text and the picture don't belong together, **Shift by** moves the
+subtitle earlier or later, and **Download** writes it shifted. The subtitle
+on the server stays as it is, and a preview doesn't count as a download.
+
 ## Downloading
 
 Click a track to write it beside the video as `<stem>.<lang>.srt` — the
@@ -76,6 +87,14 @@ people have actually subtitled and shared. That's an honest result, not
 a broken lookup. See
 [I searched and found nothing](../faq.md#i-searched-and-found-nothing)
 for what else is worth checking.
+
+Two things to try from the same window: search by title, studio or
+performer, and **Ask for subtitles…**, which puts the video on the site's
+public [Requests](../web/index.md#asking-for-a-subtitle) list. The title
+starts out as your file name, tidied up, and everyone can read it, so change
+or clear it first if you like. Asking needs ffmpeg and an account token, and
+sends the video's full fingerprints. Your account page shows when a subtitle
+arrives.
 
 On the CLI this matters for scripting: `moandrop match` exits `0` on
 success, `1` on an error, and `2` specifically for "nothing found" — so a

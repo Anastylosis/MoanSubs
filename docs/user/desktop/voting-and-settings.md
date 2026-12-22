@@ -28,15 +28,19 @@ of "tracks I've voted on" to check it against.
 
 - **Server** — the moansubs node to query, `https://moansubs.org` by
   default (the same default the CLI uses).
-- **Token** — your account token, needed only for sharing and voting;
+- **Token** — your account token, needed only for sharing, voting and asking for
+  subtitles;
   finding and downloading stay anonymous either way. `MOANDROP_TOKEN` in
   the environment works too, and Settings' own value wins when both are
   set — a CLI user's existing environment variable just works in the
   window without any extra setup.
+- **Hide machine-generated subtitles** — off by default. Leaves out tracks
+  marked **AI** in results, search and folder runs, and says how many it
+  hid. On the command line: `--skip-generated`.
 - **Close behavior** — what happens when you close the window: hide to
   the system tray (the default) or quit outright.
 
-All three are saved for the next launch, and the close-behavior choice
+All of them are saved for the next launch, and the close-behavior choice
 takes effect immediately.
 
 Quit is the setting worth switching to on a desktop that shows no tray
