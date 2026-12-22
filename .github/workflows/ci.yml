@@ -26,6 +26,10 @@ jobs:
     with:
       binary-name: moansubs
       main-package: ./cmd/moansubs
+      check-tidy: true
+      # The binary ships the Go version go.mod names, so a known vulnerability
+      # it can reach fails CI.
+      vulncheck-fail: true
       postgres-image: postgres:18-alpine
       # Each test package gets its own database (internal/testdb), so
       # packages run in parallel.
