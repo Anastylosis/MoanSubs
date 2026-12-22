@@ -725,7 +725,7 @@ func TestVersion_ParsesVersionAndFeatures(t *testing.T) {
 	if v.Version != "dev" {
 		t.Errorf("Version.Version = %q, want %q", v.Version, "dev")
 	}
-	want := map[string]bool{"lookup": true, "match": true, "withdraw": true, "stats": true, "srt": true, "votes": true, "stash_ids": true, "metadata": true, "kinds": true, "revisions": true, "titles": true, "trending": true, "fit": true, "credits": true, "authorship": true, "search": true}
+	want := map[string]bool{"lookup": true, "match": true, "withdraw": true, "stats": true, "srt": true, "votes": true, "stash_ids": true, "metadata": true, "kinds": true, "revisions": true, "titles": true, "trending": true, "fit": true, "credits": true, "authorship": true, "search": true, "preview": true}
 	if len(v.Features) != len(want) {
 		t.Fatalf("Features = %v, want exactly %v", v.Features, want)
 	}
@@ -1032,5 +1032,22 @@ func TestLookup_TrackRevisionFieldsDecode(t *testing.T) {
 	}
 	if tr.Revision != 2 || tr.RootID != 3 {
 		t.Errorf("track = %+v", tr)
+	}
+}
+
+func TestPreviewTrack(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if got := r.URL.String(); got != "/api/v1/subtitles/7/preview?for_release=9" {
+			t.Errorf("requested %s", got)
+		}
+		_, _ = w.Write([]byte(`{"id":7,"cues":20,"last_ms":5000,"offset_ms":3000,"offset_source":"measured","sections":[[{"start_ms":1000,"end_ms":2000,"text":"hi"}]]}`))
+	}))
+	defer ts.Close()
+	p, err := New(ts.URL, "").PreviewTrack(context.Background(), 7, 9)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p.Cues != 20 || p.OffsetMs != 3000 || p.Sections[0][0] != (PreviewCue{StartMs: 1000, EndMs: 2000, Text: "hi"}) {
+		t.Errorf("preview = %+v", p)
 	}
 }

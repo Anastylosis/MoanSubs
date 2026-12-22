@@ -861,90 +861,14 @@ type getSubtitleResponse struct {
 // metadata including the auto-detected generated/provenance status and
 // license, so a plugin can badge machine-generated content at download
 // time (PLAN.md "AI-generated disclosure": "Surface it at download time").
-// Rate-limited per IP (WP-S3, DownloadLimiter), checked before the id parse
-// and the DB read — the only write on this anonymous surface that wasn't,
-// and downloads feeds trending/popular ranking.
+// loadServedTrack does the rate limit, visibility and for_release.
 func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
-	key := limiterKey(s.clientIP(r))
-	if !s.DownloadLimiter.Allow(key) {
-		writeRateLimited(w, s.DownloadLimiter, key, "download rate limit exceeded")
+	served, ok := s.loadServedTrack(w, r)
+	if !ok {
 		return
 	}
-
-	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, "invalid id")
-		return
-	}
-
 	ctx := r.Context()
-	track, err := s.Store.GetSubtitleTrack(ctx, id)
-	if errors.Is(err, store.ErrNotFound) {
-		writeError(w, http.StatusNotFound, "no such subtitle track")
-		return
-	}
-	if err != nil {
-		log.Printf("api: GetSubtitleTrack: %v", err)
-		writeError(w, http.StatusInternalServerError, "internal error")
-		return
-	}
-	if track.WithdrawnAt != nil {
-		writeError(w, http.StatusGone, "track withdrawn")
-		return
-	}
-
-	// A withdrawn release hides all its tracks even when the track itself
-	// isn't individually marked (WP-A1) — GetReleaseByID is deliberately
-	// unfiltered so this check can see that.
-	release, err := s.Store.GetReleaseByID(ctx, track.ReleaseID)
-	if err != nil {
-		log.Printf("api: GetReleaseByID: %v", err)
-		writeError(w, http.StatusInternalServerError, "internal error")
-		return
-	}
-	if release.WithdrawnAt != nil {
-		writeError(w, http.StatusGone, "release withdrawn")
-		return
-	}
-
-	// for_release=N asks for this track timed against a different release
-	// of the same work — the sibling case, where one encode carries extra
-	// footage at the head and the subtitle would otherwise run early. The
-	// stored body is never modified; the shift is applied here, at render.
-	// Resolved before the download is counted: a failure here is not a 200.
-	body := track.Body
-	var appliedOffset int64
-	var offsetSource string
-	if v := r.URL.Query().Get("for_release"); v != "" {
-		forID, perr := strconv.ParseInt(v, 10, 64)
-		if perr != nil || forID <= 0 {
-			writeError(w, http.StatusBadRequest, "for_release must be a positive release id")
-			return
-		}
-		// Its own release needs no offset and never has a row: that is zero
-		// by definition, not an unknown.
-		if forID != track.ReleaseID {
-			off, oerr := s.Store.Offset(ctx, track.ID, forID)
-			switch {
-			case errors.Is(oerr, store.ErrNotFound):
-				// No recorded sync. Serve the track unshifted rather than
-				// guessing — the caller is told so it can say "sync
-				// unknown" instead of implying a fit.
-			case oerr != nil:
-				log.Printf("api: Offset: %v", oerr)
-				writeError(w, http.StatusInternalServerError, "internal error")
-				return
-			default:
-				shifted, serr := shiftSRT(track.Body, time.Duration(off.OffsetMs)*time.Millisecond)
-				if serr != nil {
-					log.Printf("api: shiftSRT(track %d): %v", track.ID, serr)
-					writeError(w, http.StatusInternalServerError, "internal error")
-					return
-				}
-				body, appliedOffset, offsetSource = shifted, off.OffsetMs, off.Source
-			}
-		}
-	}
+	track, body := served.track, served.body
 
 	// Every failure exit above has already returned: this is a successful
 	// download of visible content, so it counts exactly once (WP-A2 spec).
@@ -972,7 +896,7 @@ func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Query().Get("format") == "srt" {
 		retimed := *track
 		retimed.Body = body
-		s.writeSRTAttachment(w, *release, retimed)
+		s.writeSRTAttachment(w, *served.release, retimed)
 		return
 	}
 
@@ -1005,8 +929,8 @@ func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
 		Kind:            track.Kind,
 		KindLabel:       track.KindLabel,
 		CreditedTo:      creditedName,
-		OffsetMs:        appliedOffset,
-		OffsetFrom:      offsetSource,
+		OffsetMs:        served.offsetMs,
+		OffsetFrom:      served.offsetSource,
 	})
 }
 

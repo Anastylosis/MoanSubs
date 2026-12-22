@@ -672,6 +672,50 @@ func (c *Client) GetTrackFor(ctx context.Context, id, forRelease int64) (*Track,
 	return &t, nil
 }
 
+// Preview is a sample of a track's lines and a few facts about the whole of
+// it (feature "preview"). Fetching one does not count as a download.
+type Preview struct {
+	ID              int64  `json:"id"`
+	ReleaseID       int64  `json:"release_id"`
+	Lang            string `json:"lang"`
+	Generated       bool   `json:"generated"`
+	GeneratedSource string `json:"generated_source,omitempty"`
+	// OffsetMs is already applied to every time here. An empty OffsetFrom
+	// means none was: not asked for, or no sync is recorded.
+	OffsetMs   int64  `json:"offset_ms,omitempty"`
+	OffsetFrom string `json:"offset_source,omitempty"`
+
+	Cues           int   `json:"cues"`
+	FirstMs        int64 `json:"first_ms"`
+	LastMs         int64 `json:"last_ms"`
+	LongestGapMs   int64 `json:"longest_gap_ms"`
+	LongestGapAtMs int64 `json:"longest_gap_at_ms"`
+	// Sections are runs of consecutive lines from near the start, middle and
+	// end, or one run holding everything when the track is short.
+	Sections [][]PreviewCue `json:"sections"`
+}
+
+// PreviewCue is one line of a Preview: plain text, no markup.
+type PreviewCue struct {
+	StartMs int64  `json:"start_ms"`
+	EndMs   int64  `json:"end_ms"`
+	Text    string `json:"text"`
+}
+
+// PreviewTrack fetches a track's sample, timed for forRelease as GetTrackFor
+// would be.
+func (c *Client) PreviewTrack(ctx context.Context, id, forRelease int64) (*Preview, error) {
+	path := fmt.Sprintf("/api/v1/subtitles/%d/preview", id)
+	if forRelease > 0 {
+		path += fmt.Sprintf("?for_release=%d", forRelease)
+	}
+	var p Preview
+	if err := c.get(ctx, path, &p); err != nil {
+		return nil, err
+	}
+	return &p, nil
+}
+
 // voteRequest is PUT /api/v1/subtitles/{id}/vote's JSON body (API.md
 // "Votes"). Reason/note are omitempty so an up-vote — which never carries
 // a reason — sends a clean body instead of empty strings.

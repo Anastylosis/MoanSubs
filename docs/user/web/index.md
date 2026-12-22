@@ -14,6 +14,12 @@ Either one takes you to a **release page**, which lists that release's
 subtitle tracks with a **Download .srt** link next to each one — no
 account needed to download.
 
+**Preview**, beside it, shows a few lines from near the start, the middle and
+the end, how many lines there are, when the last one ends and the longest
+stretch without text. It is enough to spot the wrong scene, the wrong
+language or an unfinished file. It can't tell you whether the timing fits
+your copy: the site never sees your video.
+
 ## Registering
 
 Click **Create one** on the front page, or go to `/register`. All it

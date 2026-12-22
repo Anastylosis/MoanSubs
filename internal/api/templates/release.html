@@ -100,7 +100,7 @@
   {{range $t := .Release.Tracks}}
   <tr>
     <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if ne $t.Kind "default"}} <span class="tag">{{if eq $t.Kind "other"}}{{$t.KindLabel}}{{else}}{{$t.Kind}}{{end}}</span>{{end}}{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI — declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} — {{$t.ProvenanceLine}}{{end}}</span>{{end}}{{if $t.CreditedTo}} <span class="note">by {{$t.CreditedTo}}</span>{{end}}</td>
-    <td class="nw"><a href="/api/v1/subtitles/{{$t.ID}}?format=srt">Download .srt</a></td>
+    <td class="nw"><a href="/api/v1/subtitles/{{$t.ID}}?format=srt">Download .srt</a> · <a href="/release/{{$.Release.ID}}?preview={{$t.ID}}#preview" rel="nofollow">Preview</a></td>
     <td class="n" data-label="Downloads">{{num $t.Downloads}}</td>
     <td class="n" data-label="Votes"><span class="tally"><span class="up">+{{$t.Up}}</span> / <span class="down">−{{$t.Down}}</span></span></td>
     <td>
@@ -161,6 +161,9 @@
       {{end}}
     </td>
   </tr>
+  {{with $.Preview}}{{if eq .TrackID $t.ID}}
+  <tr id="preview"><td colspan="7" class="sub">{{template "track-preview" .}}</td></tr>
+  {{end}}{{end}}
   <tr>
     <td colspan="7" class="sub">
       <details class="plain">
@@ -204,7 +207,7 @@
     <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI — declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} — {{$t.ProvenanceLine}}{{end}}</span>{{end}}</td>
     <td><a href="/release/{{$t.ReleaseID}}">release {{$t.ReleaseID}}</a></td>
     <td>{{if $t.SyncKnown}}<span class="tag">{{$t.OffsetText}}</span>{{if $t.SourceText}} <span class="note">{{$t.SourceText}}</span>{{end}}{{else}}<span class="note">sync unknown</span>{{end}}</td>
-    <td class="nw"><a href="/api/v1/subtitles/{{$t.TrackID}}?format=srt&amp;for_release={{$.Release.ID}}">Download .srt</a></td>
+    <td class="nw"><a href="/api/v1/subtitles/{{$t.TrackID}}?format=srt&amp;for_release={{$.Release.ID}}">Download .srt</a> · <a href="/release/{{$.Release.ID}}?preview={{$t.TrackID}}#preview" rel="nofollow">Preview</a></td>
     <td class="n" data-label="Downloads">{{num $t.Downloads}}</td>
     <td class="n" data-label="Fits"><span class="tally fit" title="fits / doesn&#39;t fit"><span class="up">+{{$t.Fits}}</span> / <span class="down">−{{$t.Misfits}}</span></span>{{if $t.SyncVerified}} <span class="tag" title="At least 2 independent accounts reported this fits, with no misfit reports.">sync verified</span>{{end}}</td>
     <td>
@@ -231,8 +234,23 @@
       {{end}}
     </td>
   </tr>
+  {{with $.Preview}}{{if eq .TrackID $t.TrackID}}
+  <tr id="preview"><td colspan="7" class="sub">{{template "track-preview" .}}</td></tr>
+  {{end}}{{end}}
   {{end}}
   </tbody>
 </table>
 {{end}}
+{{end}}
+
+{{define "track-preview"}}
+{{if .Error}}<p class="note">{{.Error}}</p>{{else}}
+<p class="hint">{{num .Cues}} line{{if ne .Cues 1}}s{{end}}, from <span class="mono">{{.First}}</span> to <span class="mono">{{.Last}}</span>{{if .Runtime}} in a video of <span class="mono">{{.Runtime}}</span>{{end}}.{{if .Gap}} Longest stretch without text: <span class="mono">{{.Gap}}</span>, from <span class="mono">{{.GapAt}}</span>.{{end}}</p>
+<pre class="preview">{{range $i, $s := .Sections}}{{if $i}}
+…
+
+{{end}}{{range $s}}{{.At}}  {{.Text}}
+{{end}}{{end}}</pre>
+{{end}}
+<p class="hint"><a href="/release/{{.ReleaseID}}">Close preview</a></p>
 {{end}}

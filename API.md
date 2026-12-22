@@ -42,6 +42,7 @@ the full session/CSRF model.
   - [`POST /api/v1/match`](#post-apiv1match)
   - [Release shape (shared by all lookups)](#release-shape-shared-by-all-lookups)
   - [`GET /api/v1/subtitles/{id}`](#get-apiv1subtitlesid)
+  - [`GET /api/v1/subtitles/{id}/preview`](#get-apiv1subtitlesidpreview)
   - [`POST /api/v1/accounts`](#post-apiv1accounts)
   - [`POST /login`](#post-login)
   - [`POST /logout`](#post-logout)
@@ -94,7 +95,7 @@ it stronger evidence than any hash match).
 
 ### `GET /api/v1/version`
 
-`{"version": "<semver or dev>", "features": ["lookup", "match", "withdraw", "stats", "srt", "votes", "stash_ids", "metadata", "kinds", "revisions", "titles", "trending", "fit", "credits", "authorship", "search"],
+`{"version": "<semver or dev>", "features": ["lookup", "match", "withdraw", "stats", "srt", "votes", "stash_ids", "metadata", "kinds", "revisions", "titles", "trending", "fit", "credits", "authorship", "search", "preview"],
 "stash_endpoints": ["https://stashdb.org/graphql", "https://fansdb.cc/graphql",
 "https://theporndb.net/graphql", "https://javstash.org/graphql",
 "https://pmvstash.org/graphql"]}`. Anonymous
@@ -513,6 +514,34 @@ release's own `stem` (sanitized to safe ASCII; falls back to
 language is reduced to its bare ISO 639 subtag (`pt-BR` → `pt`) the same
 way the Stash plugin normalizes caption filenames. Counts as a download
 exactly like the JSON path; the same `404`/`410` cases apply.
+
+### `GET /api/v1/subtitles/{id}/preview`
+
+A sample of the track and a few facts about all of it, for judging a
+subtitle before downloading it. Feature `preview`. Anonymous, and never
+counted as a download.
+
+```json
+{"id": 516, "release_id": 516, "lang": "en", "generated": false,
+ "cues": 212, "first_ms": 72000, "last_ms": 1691000,
+ "longest_gap_ms": 95000, "longest_gap_at_ms": 610000,
+ "sections": [[{"start_ms": 75000, "end_ms": 77500, "text": "Oh, you're home early."}]]}
+```
+
+- `sections`: five consecutive lines from near the start, the middle and the
+  end, in that order. A track of 15 lines or fewer comes whole, as one
+  section. `text` is plain (no `<i>`/`<b>`) and cut at 200 characters.
+- `last_ms` is when the last line ends. Well short of the video's runtime, it
+  means an unfinished subtitle or one for another cut.
+- `longest_gap_ms`/`longest_gap_at_ms`: the longest stretch between two lines
+  and where it begins.
+- The line a generator adds about itself is left out of all of this;
+  `generated` and `generated_source` say it instead.
+
+`?for_release=N` times every value for that release exactly as the download
+would be, with `offset_ms`/`offset_source` saying what was applied. The
+`400`, `404`, `410` and `429` cases are the download's, and both draw on the
+same per-IP budget.
 
 ### `POST /api/v1/accounts`
 

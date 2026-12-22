@@ -572,6 +572,7 @@ func NewMux(s *Server) http.Handler {
 	mux.HandleFunc("POST /api/v1/subtitles", s.handleUploadSubtitle)
 	mux.HandleFunc("POST /api/v1/metadata", s.handleContributeMetadata)
 	mux.HandleFunc("GET /api/v1/subtitles/{id}", s.handleGetSubtitle)
+	mux.HandleFunc("GET /api/v1/subtitles/{id}/preview", s.handlePreviewSubtitle)
 	mux.HandleFunc("PUT /api/v1/subtitles/{id}/vote", s.handleVotePut)
 	mux.HandleFunc("DELETE /api/v1/subtitles/{id}/vote", s.handleVoteDelete)
 	mux.HandleFunc("GET /api/v1/subtitles/{id}/votes", s.handleListVotes)

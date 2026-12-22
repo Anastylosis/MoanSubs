@@ -703,6 +703,8 @@ type releasePageData struct {
 	// work — a different encode of the same video. Empty for an ungrouped
 	// release, which is the common case.
 	Siblings []siblingTrackView
+	// Preview is the sample ?preview=<track id> opens under its track.
+	Preview *previewView
 	// Mine is what the viewer has already claimed about this release, and
 	// the only thing the correction form pre-fills. Deliberately not the
 	// release's derived values: those are everyone's evidence resolved,
@@ -856,6 +858,10 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 
 	data := releasePageData{Title: rendered.Title, Release: rendered, Error: formError}
 	data.Siblings = s.siblingViews(ctx, release.ID)
+	if r.URL.Query().Has("preview") {
+		w.Header().Set("X-Robots-Tag", "noindex, nofollow")
+		data.Preview = s.releasePreview(r, *release, data)
+	}
 	if res := findResultFromContext(r); res.Found != nil || res.Notice != "" {
 		data.Found = res.Found
 		data.Notice = res.Notice
