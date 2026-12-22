@@ -356,7 +356,7 @@ func (s *Server) handleFixSubmit(w http.ResponseWriter, r *http.Request) {
 	resp, aerr := s.ingest(r.Context(), ares.Account, req)
 	if aerr != nil {
 		applyAPIErrorHeaders(w, aerr)
-		fail(aerr.status, strings.TrimPrefix(aerr.msg, "supersedes: "))
+		fail(aerr.status, webRevisionMessage(aerr))
 		return
 	}
 	if resp.Duplicate {
@@ -396,7 +396,7 @@ func (s *Server) handleReleaseRevert(w http.ResponseWriter, r *http.Request) {
 	}
 	if aerr := s.revertTo(r.Context(), ares.Account, releaseID, trackID); aerr != nil {
 		applyAPIErrorHeaders(w, aerr)
-		s.renderReleasePage(w, r, releaseID, aerr.status, aerr.msg)
+		s.renderReleasePage(w, r, releaseID, aerr.status, webRevisionMessage(aerr))
 		return
 	}
 	http.Redirect(w, r, fmt.Sprintf("/release/%d?done=reverted", releaseID), http.StatusSeeOther)
@@ -536,4 +536,15 @@ func (s *Server) setTrackLock(w http.ResponseWriter, r *http.Request, locked boo
 	}
 	log.Printf("api: mod %q set revision lock of track %d to %t", ares.Account.Name, id, locked)
 	http.Redirect(w, r, fmt.Sprintf("/mod/track/%d", id), http.StatusSeeOther)
+}
+
+// webRevisionMessage words the API's revision refusals for a page.
+func webRevisionMessage(aerr *apiError) string {
+	switch {
+	case aerr.status == http.StatusLocked:
+		return "A moderator has locked this subtitle, so it can't be changed for now."
+	case aerr.status == http.StatusConflict && strings.Contains(aerr.msg, "no longer the head"):
+		return "Someone published a newer version in the meantime. Open the release page and start from that one."
+	}
+	return strings.TrimPrefix(aerr.msg, "supersedes: ")
 }

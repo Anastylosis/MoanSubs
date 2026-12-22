@@ -211,9 +211,10 @@
 {{end}}
 
 {{if .LoggedIn}}
+<h2>Need another language?</h2>
 <form method="post" action="/release/{{.Release.ID}}/request" class="row narrow">
   <div>
-    <label for="want">Need another language?</label>
+    <label for="want">Language</label>
     <input type="text" id="want" name="lang" class="mono" placeholder="en, de, pt-BR" autocomplete="off" required>
   </div>
   <button type="submit" class="quiet">Ask for it</button>
