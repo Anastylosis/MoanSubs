@@ -32,6 +32,12 @@ how much text changed. **Put back** makes an earlier one current. If two
 people keep undoing each other, **Pause changes** stops new versions from
 everyone, you included, until you allow them again.
 
+## Requests
+
+Titles on the **Requests** page are typed by members. **Remove** beside one
+takes it off the list, erases the title, and stops the same request from being
+made again.
+
 ## Pinning names
 
 A release's title, studio, performers, and date are never a single

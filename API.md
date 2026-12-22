@@ -49,6 +49,7 @@ the full session/CSRF model.
   - [`POST /api/v1/subtitles` *(auth required)*](#post-apiv1subtitles-auth-required)
   - [`GET /sitemap.xml`](#get-sitemapxml)
   - [`POST /api/v1/metadata` *(auth required)*](#post-apiv1metadata-auth-required)
+  - [`POST /api/v1/requests` *(auth required)*](#post-apiv1requests-auth-required)
 - [Votes](#votes)
   - [`PUT /api/v1/subtitles/{id}/vote` *(auth required)*](#put-apiv1subtitlesidvote-auth-required)
   - [`DELETE /api/v1/subtitles/{id}/vote` *(auth required)*](#delete-apiv1subtitlesidvote-auth-required)
@@ -95,7 +96,7 @@ it stronger evidence than any hash match).
 
 ### `GET /api/v1/version`
 
-`{"version": "<semver or dev>", "features": ["lookup", "match", "withdraw", "stats", "srt", "votes", "stash_ids", "metadata", "kinds", "revisions", "titles", "trending", "fit", "credits", "authorship", "search", "preview"],
+`{"version": "<semver or dev>", "features": ["lookup", "match", "withdraw", "stats", "srt", "votes", "stash_ids", "metadata", "kinds", "revisions", "titles", "trending", "fit", "credits", "authorship", "search", "preview", "requests"],
 "stash_endpoints": ["https://stashdb.org/graphql", "https://fansdb.cc/graphql",
 "https://theporndb.net/graphql", "https://javstash.org/graphql",
 "https://pmvstash.org/graphql"]}`. Anonymous
@@ -645,7 +646,8 @@ session-cookie only, Origin/Referer-checked like `/logout`; `GET /me/delete`
 is the confirmation page that posts here. There is no Bearer or JSON
 equivalent. In one transaction it deletes the account row (name, password
 hash, token hash and encrypted token), its sessions, votes (track up/down
-recomputed), fit reports, stash-box keys and invite codes. The account's
+recomputed), fit reports, stash-box keys, invite codes and its place in
+subtitle requests. The account's
 uploads stay, with `uploader_id` cleared and `credited` turned into `uncredited`,
 so no surface credits them any more; metadata proposals, stash ids it
 attached and removal requests it filed or handled stay with the account
@@ -931,6 +933,34 @@ This endpoint is deliberately **not** part of the download path. Downloads
 are anonymous by design (above), and receiving a file and publishing your
 library's contents are two different consents; a client that wants to do
 both makes two requests.
+
+### `POST /api/v1/requests` *(auth required)*
+
+Asks for a subtitle nobody has uploaded yet (feature `requests`).
+
+```json
+{"oshash": "0123456789abcdef", "phash": "f00df00df00df00d",
+ "duration_ms": 1390000, "lang": "de", "title": "A title"}
+```
+
+`oshash`, `duration_ms` (> 0) and `lang` (BCP-47) are required. `title` is
+optional, at most 300 characters, and **shown publicly** on `/requests`; the
+fingerprint is not.
+
+```json
+{"id": 12, "lang": "de", "people": 3, "available": false}
+```
+
+`201` when recorded. The same video in the same language is one request
+however many ask: a file matches by `oshash`, or by `phash` within 4 bits with
+runtimes at most a second apart, and `people` counts the accounts behind it.
+`200` with `"available": true` and the `release_id` when a subtitle already
+exists; nothing is recorded then. A request counts as answered as soon as a
+matching release, or another release of the same work, has a visible track in
+that language; `pt` is answered by `pt-BR`, not the other way round.
+
+`409` over 200 requests per account, `410` for a withdrawn video or a request
+a moderator removed, `429` over 60 per hour.
 
 ## Votes
 

@@ -134,6 +134,7 @@ var analyticsPages = map[string]bool{
 	"index.html":    true,
 	"browse.html":   true,
 	"names.html":    true,
+	"requests.html": true,
 	"search.html":   true,
 	"release.html":  true,
 	"u.html":        true,

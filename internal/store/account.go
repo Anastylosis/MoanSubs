@@ -461,6 +461,9 @@ func (s *Store) DeleteAccount(ctx context.Context, accountID int64) error {
 	if _, err := tx.Exec(ctx, `DELETE FROM accounts WHERE id = $1`, accountID); err != nil {
 		return fmt.Errorf("store: DeleteAccount: deleting account: %w", err)
 	}
+	if err := deleteAbandonedRequests(ctx, tx); err != nil {
+		return err
+	}
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("store: DeleteAccount: %w", err)
 	}

@@ -725,7 +725,7 @@ func TestVersion_ParsesVersionAndFeatures(t *testing.T) {
 	if v.Version != "dev" {
 		t.Errorf("Version.Version = %q, want %q", v.Version, "dev")
 	}
-	want := map[string]bool{"lookup": true, "match": true, "withdraw": true, "stats": true, "srt": true, "votes": true, "stash_ids": true, "metadata": true, "kinds": true, "revisions": true, "titles": true, "trending": true, "fit": true, "credits": true, "authorship": true, "search": true, "preview": true}
+	want := map[string]bool{"lookup": true, "match": true, "withdraw": true, "stats": true, "srt": true, "votes": true, "stash_ids": true, "metadata": true, "kinds": true, "revisions": true, "titles": true, "trending": true, "fit": true, "credits": true, "authorship": true, "search": true, "preview": true, "requests": true}
 	if len(v.Features) != len(want) {
 		t.Fatalf("Features = %v, want exactly %v", v.Features, want)
 	}
@@ -1049,5 +1049,26 @@ func TestPreviewTrack(t *testing.T) {
 	}
 	if p.Cues != 20 || p.OffsetMs != 3000 || p.Sections[0][0] != (PreviewCue{StartMs: 1000, EndMs: 2000, Text: "hi"}) {
 		t.Errorf("preview = %+v", p)
+	}
+}
+
+func TestRequestSubtitle(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var got SubtitleRequest
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		if r.URL.Path != "/api/v1/requests" || r.Header.Get("Authorization") != "Bearer tok" || got.Lang != "de" {
+			t.Errorf("request = %s %+v", r.URL.Path, got)
+		}
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write([]byte(`{"id":4,"lang":"de","people":2,"available":false}`))
+	}))
+	defer ts.Close()
+	in := SubtitleRequest{OSHash: "0123456789abcdef", DurationMs: 1, Lang: "de"}
+	res, err := New(ts.URL, "tok").RequestSubtitle(context.Background(), in)
+	if err != nil || res.ID != 4 || res.People != 2 {
+		t.Errorf("RequestSubtitle = %+v, %v", res, err)
+	}
+	if _, err := New(ts.URL, "").RequestSubtitle(context.Background(), in); err == nil {
+		t.Error("no token: want an error before the wire")
 	}
 }

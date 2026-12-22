@@ -1164,3 +1164,47 @@ func (c *Client) get(ctx context.Context, path string, out any) error {
 	}
 	return c.doJSONError(req, out)
 }
+
+// SubtitleRequest asks for a subtitle nobody has uploaded yet, by the
+// video's fingerprint. Title is optional and shown publicly.
+type SubtitleRequest struct {
+	OSHash     string `json:"oshash"`
+	PHash      string `json:"phash,omitempty"`
+	DurationMs int64  `json:"duration_ms"`
+	Lang       string `json:"lang"`
+	Title      string `json:"title,omitempty"`
+}
+
+// SubtitleRequestResult is POST /api/v1/requests' body. Available means a
+// subtitle already exists, on ReleaseID, and nothing was recorded.
+type SubtitleRequestResult struct {
+	ID        int64  `json:"id"`
+	Lang      string `json:"lang"`
+	People    int    `json:"people"`
+	Available bool   `json:"available"`
+	ReleaseID int64  `json:"release_id"`
+}
+
+// RequestSubtitle calls POST /api/v1/requests (feature "requests"). It
+// needs an account token.
+func (c *Client) RequestSubtitle(ctx context.Context, r SubtitleRequest) (*SubtitleRequestResult, error) {
+	if c.Token == "" {
+		return nil, errors.New("client: no upload token configured — asking for a subtitle needs an account")
+	}
+	r.Title = truncateRunes(r.Title, maxUploadTitleLen)
+	b, err := json.Marshal(r)
+	if err != nil {
+		return nil, fmt.Errorf("client: marshalling request: %w", err)
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.BaseURL+"/api/v1/requests", bytes.NewReader(b))
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+c.Token)
+	var res SubtitleRequestResult
+	if err := c.doJSONError(req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}

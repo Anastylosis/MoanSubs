@@ -110,6 +110,24 @@
 <p class="hint">Rotating the token is the fix for a leaked one: uploads and the plugin need the new value; this browser session stays logged in.</p>
 {{end}}
 
+{{if .Requests}}
+<h2>Subtitles you asked for</h2>
+<table>
+  <thead><tr><th>Video</th><th>Language</th><th class="n">People</th><th>Status</th><th></th></tr></thead>
+  <tbody>
+  {{range .Requests}}
+  <tr>
+    <td>{{.Title}} <span class="note mono">{{.Duration}}</span></td>
+    <td><span class="tag">{{.Lang}}</span></td>
+    <td class="n">{{num .People}}</td>
+    <td>{{if .ReleaseID}}<a href="/release/{{.ReleaseID}}"><b>available</b></a>{{else if .Answered}}<b>available</b> <span class="note">match your video to find it</span>{{else}}waiting{{end}}</td>
+    <td><form method="post" action="/requests/{{.ID}}/leave" class="inline"><input type="hidden" name="back" value="/me"><button type="submit" class="quiet sm">{{if .Answered}}Clear{{else}}Take back{{end}}</button></form></td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+
 <h2>Invite others</h2>
 <p class="hint">Invites are earned, not handed out flat: {{.InviteBudget.Earned}} earned so far ({{.InviteBudget.Uploads}} upload{{if ne .InviteBudget.Uploads 1}}s{{end}} counted), {{.InviteBudget.Minted}} minted, {{.InviteBudget.UnusedActive}} sitting unused, {{.InviteBudget.Available}} available to mint right now. Give someone the share link and they register on it; disable a code you no longer want out there — disabling doesn't refund it.{{if roleAtLeast "admin"}} As an admin you can mint multi-use or unlimited codes on <a href="/admin/invites">the invites page</a>.{{end}}</p>
 {{if .InviteError}}<div class="error">{{.InviteError}}</div>{{end}}

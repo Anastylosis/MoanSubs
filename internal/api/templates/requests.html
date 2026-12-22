@@ -1,0 +1,36 @@
+{{define "requests.html"}}
+<header class="head">
+  <h1>Requests</h1>
+  <p>Videos people want subtitles for, most wanted first. Have one? Upload it. To ask for a video that isn't here yet, use MoanDrop; for another language, use the release's page.</p>
+</header>
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+<form method="get" action="/requests" class="row narrow">
+  <div>
+    <label for="lang">Language</label>
+    <input type="text" id="lang" name="lang" class="mono" value="{{.Lang}}" placeholder="any" autocomplete="off">
+  </div>
+  <button type="submit" class="quiet">Show</button>
+</form>
+{{if not .Requests}}<p class="empty">No open requests{{if .Lang}} in this language{{end}}.</p>{{else}}
+<table class="resp">
+  <thead><tr><th>Video</th><th>Language</th><th class="n">People</th><th>&nbsp;</th></tr></thead>
+  <tbody>
+  {{range .Requests}}
+  <tr>
+    <td>{{.Title}} <span class="note mono">{{.Duration}}</span></td>
+    <td><span class="tag">{{.Lang}}</span></td>
+    <td class="n" data-label="People">{{num .People}}</td>
+    <td><div class="inline">
+      {{if not $.LoggedIn}}<a href="/login">log in to join or upload</a>{{else}}
+      <a href="/upload?request={{.ID}}">Upload it</a>
+      <form method="post" action="/requests/{{.ID}}/{{if .Mine}}leave{{else}}join{{end}}" class="inline"><button type="submit" class="quiet sm">{{if .Mine}}Take back{{else}}I want this too{{end}}</button></form>
+      {{if roleAtLeast "mod"}}<form method="post" action="/mod/request/{{.ID}}/remove" class="inline"><button type="submit" class="quiet sm">Remove</button></form>{{end}}
+      {{end}}
+    </div></td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+{{if .Older}}<p class="pager"><a href="{{.Older}}">Next page →</a></p>{{end}}
+{{end}}

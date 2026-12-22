@@ -210,6 +210,16 @@
 <p class="hint">Downloads count every fetch, from the plugin or here. Votes need an account; a down-vote always says why. A fit report is a plainer claim — did this file line up with this release as actually served — and needs no reason either way; "sync verified" appears once at least 2 people have said it fits and nobody has said otherwise.</p>
 {{end}}
 
+{{if .LoggedIn}}
+<form method="post" action="/release/{{.Release.ID}}/request" class="row narrow">
+  <div>
+    <label for="want">Need another language?</label>
+    <input type="text" id="want" name="lang" class="mono" placeholder="en, de, pt-BR" autocomplete="off" required>
+  </div>
+  <button type="submit" class="quiet">Ask for it</button>
+</form>
+{{end}}
+
 {{if .Siblings}}
 <h2>Also fits this video</h2>
 <p class="hint">Subtitles uploaded against another encode of the same video — a different rip, or one with a trimmed intro. A shift is applied on download when the sync is known; where it isn't, the file is offered as-is and may not line up.</p>

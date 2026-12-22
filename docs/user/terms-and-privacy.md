@@ -75,13 +75,17 @@ marked "I made this, credit me"; `/u/<name>` lists those and the ones you
 shared. "Don't credit me" keeps your name off every public page, API
 response and dump; moderators can still see it.
 
+**Requests**: asking for a subtitle stores the video's fingerprints and
+duration, the language, the title you give, and your account. The page
+shows the title, the language and how many people asked, never who.
+
 **Removal requests** filed with the form store what you typed and, only if
 you were logged in, your account — never your IP address — and are never
 shown publicly.
 
 **Deleting your account**: "Delete account" on `/me` asks for your
 password again, then erases the account, its sessions, votes, fit
-reports, stash-box keys and invite codes. Your uploads stay, without your
+reports, stash-box keys, invite codes and subtitle requests. Your uploads stay, without your
 name or any link to you. Dumps made afterwards don't contain your name;
 dumps already published can't be recalled. Server log lines already
 written are not edited; they go with normal log rotation.

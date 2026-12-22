@@ -132,7 +132,7 @@ func (s *Server) handleUploadForm(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/login", http.StatusSeeOther)
 		return
 	}
-	s.renderUploadForm(w, r, ares, http.StatusOK, "", uploadFormValues{}, "")
+	s.renderUploadForm(w, r, ares, http.StatusOK, "", s.uploadValuesFor(r, ares.Account.ID), "")
 }
 
 // handleUploadSubmit implements POST /upload (WP-D1): authenticate ->

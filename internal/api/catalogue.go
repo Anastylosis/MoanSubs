@@ -468,6 +468,7 @@ Disallow: /me
 Disallow: /mod
 Disallow: /performers
 Disallow: /register
+Disallow: /requests
 Disallow: /search
 Disallow: /studios
 Disallow: /track/
@@ -1031,9 +1032,11 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 
 // releaseDone is the one-line result of an action that redirected back here.
 var releaseDone = map[string]string{
-	"fixed":    "Your fix is live. The previous version is in the history below.",
-	"added":    "Your subtitle was added as a separate one.",
-	"reverted": "The earlier version is current again.",
+	"fixed":     "Your fix is live. The previous version is in the history below.",
+	"added":     "Your subtitle was added as a separate one.",
+	"reverted":  "The earlier version is current again.",
+	"requested": "Your request is on the list. Your account page shows when a subtitle arrives.",
+	"available": "A subtitle in that language already exists; look through the lists below.",
 }
 
 // viewerProposal reads what accountID has already claimed about a release,

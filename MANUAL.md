@@ -36,6 +36,7 @@ at startup; there is no separate schema setup.
 - [Operations](#operations)
 - [Upload semantics (what the server does to a subtitle)](#upload-semantics-what-the-server-does-to-a-subtitle)
 - [Revisions](#revisions)
+- [Requests](#requests)
 - [Counters (`GET /api/v1/stats`, API.md)](#counters-get-apiv1stats-apimd)
 - [Analytics (`MOANSUBS_ANALYTICS_SCRIPT`)](#analytics-moansubs_analytics_script)
 - [Where a release's name comes from](#where-a-releases-name-comes-from)
@@ -1057,6 +1058,25 @@ On the web:
 Only tracks that start a chain earn invites, and the flagged queue lists
 only current versions.
 
+## Requests
+
+`/requests` lists subtitles people want and nobody has uploaded, most wanted
+first. A logged-in member adds one from a release page (another language of
+something already here) or through `POST /api/v1/requests` (API.md), which
+MoanDrop uses for videos the node has never seen. Others can join, and
+"Upload it" opens `/upload` filled in for that very video. `/me` shows one's
+own requests and turns them to "available" when a subtitle arrives; nothing is
+sent out.
+
+Whether a request is answered is worked out on read, so withdrawing the
+subtitle reopens it. A request disappears with the last person behind it,
+including when they delete their account.
+
+Titles are whatever was typed, so the page is `noindex` on every node and
+moderators get a "Remove" button (`POST /mod/request/{id}/remove`): the title
+is erased and that video and language can't be requested again. Withdrawing a
+release does not remove requests for it, but no new ones can be made.
+
 ## Counters (`GET /api/v1/stats`, API.md)
 
 Independent counters, all pure telemetry — none of them is an access log:
@@ -1095,7 +1115,7 @@ Independent counters, all pure telemetry — none of them is an access log:
 - **Page views.** Every rendered human page bumps one `views.<page>`
   counter, on the same in-memory-then-flush path as the lookup counters
   above. The vocabulary is fixed in code — `index`, `browse`, `search`,
-  `release`, `u`, `upload`, `fix`, `track_diff`, `login`, `register`, `me`, `agegate`, `contact`, plus
+  `release`, `u`, `upload`, `fix`, `track_diff`, `names`, `requests`, `login`, `register`, `me`, `agegate`, `contact`, plus
   `mod` and `admin`, which each collapse their whole family of screens into
   one number. It counts renders, not people: a reload counts again, and a
   form that comes back with an error counts the re-render. Nothing about

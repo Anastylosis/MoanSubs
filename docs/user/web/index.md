@@ -45,6 +45,16 @@ Your account page lists your uploads that someone else has changed since.
 **Manage** beside an upload lets you correct its kind or credit, or withdraw
 it.
 
+## Asking for a subtitle
+
+**Requests** lists videos people want subtitles for. With an account you can
+add yourself to one with **I want this too**, or answer it with **Upload it**.
+
+To ask for another language of something already here, use **Need another
+language?** on its release page. For a video the site doesn't know yet, use
+MoanDrop: it offers to ask when it finds nothing. The title you give is
+public. Your account page shows when a subtitle arrives; no emails are sent.
+
 ## Registering
 
 Click **Create one** on the front page, or go to `/register`. All it

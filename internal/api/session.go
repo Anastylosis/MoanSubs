@@ -46,6 +46,7 @@ type meData struct {
 	TotalDownloads int64
 	Tracks         []store.AccountTrack
 	Revised        []revisedRow
+	Requests       []requestRow
 	// RotatedToken is set only right after POST /me/rotate-token or a
 	// fresh registration's own display, for the one-time-display contract
 	// those two share — nil the rest of the time, including a plain
@@ -267,6 +268,10 @@ func (s *Server) meDataFor(ctx context.Context, account *store.Account, rotatedT
 	if err != nil {
 		return meData{}, err
 	}
+	requests, err := s.Store.RequestsByAccount(ctx, account.ID)
+	if err != nil {
+		return meData{}, err
+	}
 	var totalDownloads int64
 	for _, t := range tracks {
 		totalDownloads += t.Downloads
@@ -310,6 +315,7 @@ func (s *Server) meDataFor(ctx context.Context, account *store.Account, rotatedT
 		TotalDownloads: totalDownloads,
 		Tracks:         tracks,
 		Revised:        revisedRows(revised),
+		Requests:       requestRows(requests),
 		RotatedToken:   rotatedToken,
 		DisplayToken:   displayToken,
 		Invites:        invites,

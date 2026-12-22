@@ -424,6 +424,8 @@ type Server struct {
 	// (PLAN_1.md WP-R3, MOANSUBS_REVISION_RATE_PER_HOUR), separate from
 	// Limiter.
 	RevisionLimiter *RateLimiter
+	// RequestLimiter is the per-account budget for subtitle requests.
+	RequestLimiter *RateLimiter
 	// RevisionMaxDivergence is the text-divergence ceiling (subtitle.Report
 	// .TextDivergence) a proposed revision must be at or under to replace
 	// the track it targets (MOANSUBS_REVISION_MAX_DIVERGENCE). Over it, the
@@ -481,6 +483,7 @@ func NewServer(s *store.Store) *Server {
 		MetadataLimiter:       NewRateLimiter(MetadataRateLimitPerHour),
 		StashBoxLimiter:       NewRateLimiter(StashBoxRateLimitPerHour),
 		RevisionLimiter:       NewRateLimiter(RevisionRateLimitPerHour),
+		RequestLimiter:        NewRateLimiter(RequestRateLimitPerHour),
 		RevisionMaxDivergence: DefaultRevisionMaxDivergence,
 		RevisionRetimeHint:    true,
 		// Production default: an adult-focused node gates every human page
@@ -558,6 +561,12 @@ func NewMux(s *Server) http.Handler {
 	mux.HandleFunc("GET /robots.txt", s.handleRobotsTxt)
 	mux.HandleFunc("GET /sitemap.xml", s.handleSitemap)
 	mux.HandleFunc("GET /browse", s.page(s.handleBrowse))
+	mux.HandleFunc("GET /requests", s.page(s.handleRequests))
+	mux.HandleFunc("POST /requests/{id}/join", s.page(s.handleRequestAction(s.Store.JoinRequest)))
+	mux.HandleFunc("POST /requests/{id}/leave", s.page(s.handleRequestAction(s.Store.LeaveRequest)))
+	mux.HandleFunc("POST /mod/request/{id}/remove", s.page(s.handleModRequestRemove))
+	mux.HandleFunc("POST /release/{id}/request", s.page(s.handleReleaseRequest))
+	mux.HandleFunc("POST /api/v1/requests", s.handleRequestSubtitle)
 	mux.HandleFunc("GET /studios", s.page(s.handleStudios))
 	mux.HandleFunc("GET /performers", s.page(s.handlePerformers))
 	mux.HandleFunc("GET /search", s.page(s.handleSearch))
