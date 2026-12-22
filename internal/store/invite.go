@@ -101,7 +101,8 @@ type inviteBudgetQuerier interface {
 	QueryRow(ctx context.Context, sql string, args ...any) pgx.Row
 }
 
-// inviteBudgetCounts is InviteBudget's raw accounting query: uploads,
+// inviteBudgetCounts is InviteBudget's raw accounting query: uploads (new
+// tracks only, or one-click reverts would earn invites),
 // minted (every code accountID has ever created, active or not — an
 // admin-minted code attributed `--for` this account counts too;
 // CreateInvite doesn't distinguish who ran it, and re-deriving
@@ -116,6 +117,7 @@ func inviteBudgetCounts(ctx context.Context, q inviteBudgetQuerier, accountID in
 			FROM subtitle_tracks t
 			JOIN releases r ON r.id = t.release_id
 			WHERE t.uploader_id = $1 AND t.withdrawn_at IS NULL AND r.withdrawn_at IS NULL
+			  AND t.supersedes_id IS NULL
 		),
 		minted AS (
 			SELECT COUNT(*) AS n FROM invites WHERE created_by = $1

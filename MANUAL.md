@@ -805,6 +805,10 @@ buttons.
   hit directly. Mislabelling is the expected failure mode here, not a rare
   one — the parser only ever *suggests* a kind, it never overrides an
   uploader.
+  "Versions" lists the whole chain with uploaders, withdrawn versions and
+  how much text each changed, with "Put back" per version and "Pause
+  changes" (`POST /mod/track/{id}/lock`, `/unlock`): while paused, every
+  new revision is refused with `423`, a moderator's too.
 - `/mod/release/{id}` — a minimal page for withdrawing or restoring a whole
   release (`WithdrawRelease`/`RestoreRelease`, cascading to every one of its
   active tracks exactly like `release withdraw`/`release restore`). The
@@ -1020,10 +1024,33 @@ both allowed.
 Either decline still stores the upload as an ordinary new track — nothing
 is lost, it simply isn't folded into the target's history — and the
 response says which rule fired and by how much; see API.md's `divergence`,
-`revision_declined` and `revision_hint` fields for the exact shape. Only an
-*accepted* supersede spends the separate `MOANSUBS_REVISION_RATE_PER_HOUR`
-budget above — a declined one is rate-limited as an ordinary upload
-instead.
+`revision_declined` and `revision_hint` fields for the exact shape. Every attempt
+spends the separate `MOANSUBS_REVISION_RATE_PER_HOUR` budget above, on top
+of the ordinary upload one.
+
+On the web:
+
+- **Suggest a fix** (`/track/{id}/fix`, beside every download on a release
+  page) opens the current text for editing, shows what would change, and
+  only then offers to publish. A proposal one of the rules above would
+  decline is not stored: the page says why and offers to add it as a
+  separate subtitle. A machine-made subtitle stays labelled after a fix.
+- **Earlier versions** are listed under a revised track, each with a diff
+  against the one before (`/track/{id}/diff`, first 200 changes) and, for
+  anyone logged in, **Put back** (`POST /release/{id}/revert`). Putting a
+  version back adds a new revision with its text. The divergence limit
+  does not apply, since a string of small bad edits must be undoable in one
+  step. A machine-made version cannot replace a human-made one this way
+  either.
+- A name appears in the history only for versions whose uploader asked for
+  credit; `/mod/track/{id}` names everyone.
+- `/me` lists uploads whose current version is someone else's, and
+  `/me/track/{id}` lets an uploader change the kind and authorship of their
+  own track, or withdraw it and bring it back. A moderator's withdrawal
+  cannot be undone there (`self_withdrawn`, migration 0029).
+
+Only tracks that start a chain earn invites, and the flagged queue lists
+only current versions.
 
 ## Counters (`GET /api/v1/stats`, API.md)
 
@@ -1063,7 +1090,7 @@ Independent counters, all pure telemetry — none of them is an access log:
 - **Page views.** Every rendered human page bumps one `views.<page>`
   counter, on the same in-memory-then-flush path as the lookup counters
   above. The vocabulary is fixed in code — `index`, `browse`, `search`,
-  `release`, `u`, `upload`, `login`, `register`, `me`, `agegate`, `contact`, plus
+  `release`, `u`, `upload`, `fix`, `track_diff`, `login`, `register`, `me`, `agegate`, `contact`, plus
   `mod` and `admin`, which each collapse their whole family of screens into
   one number. It counts renders, not people: a reload counts again, and a
   form that comes back with an error counts the re-render. Nothing about

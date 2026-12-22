@@ -200,7 +200,8 @@ type FlaggedTrack struct {
 // spec draws the spam line separately and lower, since one credible spam
 // report is a much lower bar than a merely mediocre subtitle. Withdrawn
 // tracks are excluded: a takedown is already the operator's resolution,
-// so there is nothing left to triage. Ordered by down count, worst first.
+// so there is nothing left to triage. So are superseded revisions, whose
+// complaints are about a body nobody is offered any more. Ordered by down count, worst first.
 func (s *Store) ListFlaggedTracks(ctx context.Context, minDown int) ([]FlaggedTrack, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT t.id, t.release_id, t.lang, a.name, t.up, t.down,
@@ -209,7 +210,7 @@ func (s *Store) ListFlaggedTracks(ctx context.Context, minDown int) ([]FlaggedTr
 		        GROUP BY v.reason ORDER BY COUNT(*) DESC, v.reason LIMIT 1)
 		FROM subtitle_tracks t
 		LEFT JOIN accounts a ON a.id = t.uploader_id
-		WHERE t.withdrawn_at IS NULL
+		WHERE `+trackIsHead("t")+`
 		  AND ((t.down >= $1 AND t.down > t.up)
 		       OR EXISTS (SELECT 1 FROM track_votes v WHERE v.track_id = t.id AND v.reason = 'spam'))
 		ORDER BY t.down DESC, t.id ASC`, minDown)
@@ -241,7 +242,7 @@ func (s *Store) CountFlaggedTracks(ctx context.Context, minDown int) (int, error
 	if err := s.pool.QueryRow(ctx, `
 		SELECT COUNT(*)
 		FROM subtitle_tracks t
-		WHERE t.withdrawn_at IS NULL
+		WHERE `+trackIsHead("t")+`
 		  AND ((t.down >= $1 AND t.down > t.up)
 		       OR EXISTS (SELECT 1 FROM track_votes v WHERE v.track_id = t.id AND v.reason = 'spam'))`, minDown,
 	).Scan(&n); err != nil {

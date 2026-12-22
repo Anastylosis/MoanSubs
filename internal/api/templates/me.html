@@ -75,12 +75,25 @@
   <button type="submit">Change password</button>
 </form>
 
+{{if .Revised}}
+<h2>Changed by someone else</h2>
+<p class="hint">Uploads of yours that now have a newer version by another account. If a change is wrong, put yours back from the release page's history.</p>
+<table>
+  <thead><tr><th>Language</th><th>Release</th><th>Now</th><th></th></tr></thead>
+  <tbody>
+  {{range .Revised}}
+  <tr><td><span class="tag">{{.Lang}}</span></td><td><a href="/release/{{.ReleaseID}}">{{.Release}}</a></td><td>revision {{.Revision}}, <span class="mono">{{.Date}}</span>{{if .By}} by {{.By}}{{end}}</td><td><a href="/track/{{.HeadID}}/diff">What changed</a></td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+
 <h2>Your uploads</h2>
 {{if not .Tracks}}
 <p class="empty">Nothing yet. <a href="/upload">Upload a subtitle</a>, or push your sidecars from the Stash plugin.</p>
 {{else}}
 <table>
-  <thead><tr><th>Language</th><th>Release</th><th>Uploaded</th><th class="n">Downloads</th><th>Status</th></tr></thead>
+  <thead><tr><th>Language</th><th>Release</th><th>Uploaded</th><th class="n">Downloads</th><th>Status</th><th></th></tr></thead>
   <tbody>
   {{range .Tracks}}
   <tr>
@@ -88,7 +101,8 @@
     <td>{{if .ReleaseTitle}}<a href="/release/{{.ReleaseID}}">{{.ReleaseTitle}}</a>{{else if .ReleaseStem}}<a href="/release/{{.ReleaseID}}">{{.ReleaseStem}}</a>{{else}}<span class="mono">release {{.ReleaseID}}</span> <span class="note">(no title yet)</span>{{end}}</td>
     <td class="mono">{{.CreatedAt.Format "2006-01-02"}}</td>
     <td class="n">{{num .Downloads}}</td>
-    <td>{{if .Withdrawn}}<span class="bad">withdrawn</span>{{else}}active{{end}}</td>
+    <td>{{if .Withdrawn}}<span class="bad">withdrawn</span>{{else if .Superseded}}replaced by a newer version{{else}}active{{end}}</td>
+    <td><a href="/me/track/{{.TrackID}}">Manage</a></td>
   </tr>
   {{end}}
   </tbody>

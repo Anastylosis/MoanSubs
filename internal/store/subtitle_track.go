@@ -89,7 +89,6 @@ func trackIsHead(alias string) string {
 		WHERE hx.root_id = ` + alias + `.root_id AND hx.withdrawn_at IS NULL)`
 }
 
-// CreateSubtitleTrack inserts t and returns its assigned id.
 // FindIdenticalTrack returns the id of an existing track with the same
 // release, language and byte-identical body, or 0 when none exists. Backs
 // the upload endpoint's idempotency: bulk seeding must be re-runnable
@@ -598,7 +597,7 @@ func (s *Store) WithdrawTrack(ctx context.Context, id int64, reason string) erro
 		r = &reason
 	}
 	tag, err := s.pool.Exec(ctx,
-		`UPDATE subtitle_tracks SET withdrawn_at = now(), withdrawn_reason = $2 WHERE id = $1`, id, r)
+		`UPDATE subtitle_tracks SET withdrawn_at = now(), withdrawn_reason = $2, self_withdrawn = false WHERE id = $1`, id, r)
 	if err != nil {
 		return fmt.Errorf("store: WithdrawTrack: %w", err)
 	}
@@ -609,10 +608,14 @@ func (s *Store) WithdrawTrack(ctx context.Context, id int64, reason string) erro
 }
 
 // RestoreTrack clears a track's withdrawn state. Returns ErrNotFound when no
-// such track exists.
+// such track exists, and ErrNotHead when another live revision has taken its
+// place in the chain since.
 func (s *Store) RestoreTrack(ctx context.Context, id int64) error {
 	tag, err := s.pool.Exec(ctx,
-		`UPDATE subtitle_tracks SET withdrawn_at = NULL, withdrawn_reason = NULL WHERE id = $1`, id)
+		`UPDATE subtitle_tracks SET withdrawn_at = NULL, withdrawn_reason = NULL, self_withdrawn = false WHERE id = $1`, id)
+	if isSuccessorConflict(err) {
+		return ErrNotHead
+	}
 	if err != nil {
 		return fmt.Errorf("store: RestoreTrack: %w", err)
 	}

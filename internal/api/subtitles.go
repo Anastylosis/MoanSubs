@@ -723,11 +723,8 @@ func (s *Server) ingestSupersede(ctx context.Context, account *store.Account, ta
 	}
 	report := subtitle.Divergence(targetCues, proposed)
 
-	switch {
-	case report.PureRetime:
-		return s.plainTrackWithDecline(ctx, track, "retime", report, s.RevisionRetimeHint)
-	case report.TextDivergence > s.RevisionMaxDivergence:
-		return s.plainTrackWithDecline(ctx, track, "too_different", report, false)
+	if reason := s.revisionDecline(report); reason != "" {
+		return s.plainTrackWithDecline(ctx, track, reason, report, reason == "retime" && s.RevisionRetimeHint)
 	}
 
 	newID, newRevision, err := s.Store.SupersedeTrack(ctx, target.ID, track)

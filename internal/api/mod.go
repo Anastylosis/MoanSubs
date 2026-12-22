@@ -394,11 +394,13 @@ type modVoteRow struct {
 }
 
 type modTrackData struct {
-	Title   string
-	Detail  modTrackDetailView
-	Votes   []modVoteRow
-	Preview string
-	Error   string
+	Title     string
+	Detail    modTrackDetailView
+	Votes     []modVoteRow
+	Preview   string
+	Error     string
+	Revisions []modRevisionRow
+	Locked    bool
 	// Kinds: subtitle.ValidKinds, for the correction form's <select>.
 	Kinds []string
 }
@@ -453,6 +455,13 @@ func (s *Server) renderModTrack(w http.ResponseWriter, r *http.Request, ares *au
 		voteRows = append(voteRows, row)
 	}
 
+	revisions, locked, err := s.modRevisions(ctx, id)
+	if err != nil {
+		log.Printf("api: modRevisions: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+
 	preview := ""
 	if track, terr := s.Store.GetSubtitleTrack(ctx, id); terr != nil {
 		log.Printf("api: GetSubtitleTrack (mod track preview): %v", terr)
@@ -461,12 +470,14 @@ func (s *Server) renderModTrack(w http.ResponseWriter, r *http.Request, ares *au
 	}
 
 	s.renderPage(w, withAuth(r, ares), status, "mod_track.html", modTrackData{
-		Title:   "Track #" + strconv.FormatInt(id, 10),
-		Detail:  newModTrackDetailView(detail),
-		Votes:   voteRows,
-		Preview: preview,
-		Error:   formErr,
-		Kinds:   subtitle.ValidKinds,
+		Title:     "Track #" + strconv.FormatInt(id, 10),
+		Detail:    newModTrackDetailView(detail),
+		Votes:     voteRows,
+		Preview:   preview,
+		Revisions: revisions,
+		Locked:    locked,
+		Error:     formErr,
+		Kinds:     subtitle.ValidKinds,
 	}, true)
 }
 
@@ -556,7 +567,8 @@ func (s *Server) handleModTrackWithdraw(w http.ResponseWriter, r *http.Request) 
 // handleModTrackRestore implements POST /mod/track/{id}/restore (WP-C7b):
 // the web front end onto store.RestoreTrack.
 func (s *Server) handleModTrackRestore(w http.ResponseWriter, r *http.Request) {
-	if _, ok := s.requireWebRole(w, r, "mod"); !ok {
+	ares, ok := s.requireWebRole(w, r, "mod")
+	if !ok {
 		return
 	}
 	if !checkOrigin(w, r) {
@@ -569,6 +581,10 @@ func (s *Server) handleModTrackRestore(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := s.Store.RestoreTrack(r.Context(), id); err != nil {
+		if errors.Is(err, store.ErrNotHead) {
+			s.renderModTrack(w, r, ares, id, http.StatusConflict, "another version has taken this one's place since; withdraw that one first")
+			return
+		}
 		if errors.Is(err, store.ErrNotFound) {
 			http.NotFound(w, r)
 			return

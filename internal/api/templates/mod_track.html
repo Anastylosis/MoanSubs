@@ -31,6 +31,26 @@
   <button type="submit" class="quiet">Correct kind</button>
 </form>
 
+<h2>Versions</h2>
+<table>
+  <thead><tr><th>Revision</th><th>Uploader</th><th>When</th><th class="n">Text changed</th><th></th></tr></thead>
+  <tbody>
+  {{range .Revisions}}
+  <tr>
+    <td><a href="/mod/track/{{.ID}}">{{.Revision}} <span class="note">#{{.ID}}</span></a>{{if .Current}} <span class="tag">current</span>{{end}}{{if .Withdrawn}} <span class="bad">withdrawn</span>{{end}}</td>
+    <td>{{if .Uploader}}<a href="/u/{{.Uploader}}">{{.Uploader}}</a>{{else}}(none){{end}}</td>
+    <td class="mono">{{.Date}}</td>
+    <td class="n">{{.Divergence}}</td>
+    <td>{{if not (or .Current .Withdrawn $.Locked)}}<form method="post" action="/release/{{$.Detail.ReleaseID}}/revert" class="inline"><input type="hidden" name="track_id" value="{{.ID}}"><button type="submit" class="quiet sm">Put back</button></form>{{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+<form method="post" action="/mod/track/{{.Detail.ID}}/{{if .Locked}}unlock{{else}}lock{{end}}" class="actions">
+  <button type="submit" class="quiet">{{if .Locked}}Allow changes again{{else}}Pause changes{{end}}</button>
+  <p class="hint">Pausing stops new versions from everyone, moderators included. For two people undoing each other.</p>
+</form>
+
 <h2>Votes</h2>
 {{if not .Votes}}
 <p class="empty">No votes yet.</p>

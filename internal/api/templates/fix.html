@@ -1,0 +1,29 @@
+{{define "fix.html"}}
+<header class="head">
+  <h1>Suggest a fix</h1>
+  <p><span class="tag">{{.Lang}}</span> subtitle for <a href="/release/{{.ReleaseID}}">{{.ReleaseTitle}}</a></p>
+</header>
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+{{if .Checked}}
+<h2>What changes</h2>
+{{if eq .Declined "retime"}}<div class="notice">This only moves the timing of every line by the same amount, so it can't replace the current version. If the subtitle doesn't line up with this very file, you can add yours as a separate subtitle.</div>
+{{else if .Declined}}<div class="notice">{{.Divergence}} of the text is different; a fix may change up to {{.MaxAllowed}}. This is more of a new subtitle than a fix, but you can add it as a separate one.</div>
+{{else}}<p class="hint">{{num .Diff.Changed}} line{{if ne .Diff.Changed 1}}s{{end}} changed, {{.Divergence}} of the text. Publishing makes this the version everyone gets. The old one stays in the history and anyone can put it back.</p>{{end}}
+{{template "cue-diff" .Diff}}
+{{else}}
+<p class="prose">Correct the text below, then check it. Nothing is published until you confirm. Fixes stay small: typos, wrong words, a few lines off in time.</p>
+{{end}}
+<form method="post" action="/track/{{.TrackID}}/fix" enctype="multipart/form-data" class="stack wide">
+  <label for="body">Subtitle text</label>
+  <textarea id="body" name="body" rows="24" class="mono" spellcheck="true">
+{{.Body}}</textarea>
+  <label for="file">Or send a corrected file <span class="opt">replaces the text above</span></label>
+  <input type="file" id="file" name="file" accept=".srt,.vtt">
+  <label class="check"><input type="checkbox" name="credit" value="on"{{if .Credit}} checked{{end}}> Credit me for this version by name</label>
+  {{if .Generated}}<p class="hint">This subtitle is machine-made, and stays labelled that way after a fix.</p>{{end}}
+  <div class="actions">
+    <button type="submit" name="action" value="check"{{if .Checked}} class="quiet"{{end}}>{{if .Checked}}Check again{{else}}Check my changes{{end}}</button>
+    {{if .Checked}}{{if .Declined}}<button type="submit" name="action" value="separate">Add as a separate subtitle</button>{{else}}<button type="submit" name="action" value="publish">Publish the fix</button>{{end}}{{end}}
+  </div>
+</form>
+{{end}}

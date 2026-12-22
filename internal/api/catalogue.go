@@ -52,6 +52,11 @@ type catalogueTrack struct {
 	Fits         int
 	Misfits      int
 	SyncVerified bool
+	// RootID, History (live versions, newest first) and Locked describe the
+	// revision chain; only the release page fills the last two.
+	RootID  int64
+	History []revisionView
+	Locked  bool
 	// IsOwn, MyVote and MyFit are the release page's per-track viewer state
 	// (WP-C5, WP-fitweb): populated only by renderReleasePage, for a
 	// logged-in viewer, after buildCatalogueRelease returns — browse and
@@ -392,7 +397,7 @@ func buildCatalogueRelease(r store.Release, tracks []store.SubtitleTrackSummary,
 	for _, t := range tracks {
 		source := generatedSource(t.Generated, t.DeclaredGenerated)
 		out.Tracks = append(out.Tracks, catalogueTrack{
-			ID: t.ID, Lang: t.Lang,
+			ID: t.ID, Lang: t.Lang, RootID: t.RootID,
 			Generated: t.Generated || t.DeclaredGenerated, GeneratedSource: source,
 			ProvenanceLine: provenanceLine(source, t.Provenance),
 			Downloads:      t.Downloads,
@@ -455,6 +460,7 @@ Disallow: /me
 Disallow: /mod
 Disallow: /register
 Disallow: /search
+Disallow: /track/
 Disallow: /upload
 `
 
@@ -856,6 +862,10 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 		rendered.StashLinks = buildStashLinks(stashIDsByRelease[release.ID])
 	}
 
+	if err := s.applyChains(ctx, rendered.Tracks); err != nil {
+		log.Printf("api: applyChains: %v", err)
+	}
+
 	data := releasePageData{Title: rendered.Title, Release: rendered, Error: formError}
 	data.Siblings = s.siblingViews(ctx, release.ID)
 	if r.URL.Query().Has("preview") {
@@ -879,6 +889,9 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 		if err != nil {
 			ares = nil
 		}
+	}
+	if msg := releaseDone[r.URL.Query().Get("done")]; msg != "" {
+		data.Notice = msg
 	}
 	if r.URL.Query().Get("removal") == "sent" {
 		data.Notice = "Removal request sent. It reaches this node's moderators directly; nothing about it is shown publicly."
@@ -912,6 +925,13 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 	}
 
 	s.renderPage(w, r, status, "release.html", data, false)
+}
+
+// releaseDone is the one-line result of an action that redirected back here.
+var releaseDone = map[string]string{
+	"fixed":    "Your fix is live. The previous version is in the history below.",
+	"added":    "Your subtitle was added as a separate one.",
+	"reverted": "The earlier version is current again.",
 }
 
 // viewerProposal reads what accountID has already claimed about a release,

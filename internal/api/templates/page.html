@@ -239,6 +239,11 @@
 
   /* Real subtitle text, as a player shows it. */
   pre.preview { background: #0b0a0b; color: #f4f1f2; padding: 1rem 1.2rem; border-radius: 6px; overflow-x: auto; font-size: .85rem; line-height: 1.5; }
+  .history { list-style: none; padding: 0; margin: .4rem 0; } .history li { margin: .35rem 0; }
+  .diff td { white-space: pre-wrap; overflow-wrap: anywhere; vertical-align: top; width: 50%; }
+  .diff small { display: block; color: var(--muted); }
+  .diff ins { text-decoration: none; color: var(--ok); } .diff del { color: var(--danger); }
+  textarea { width: 100%; }
   .sub pre.preview { white-space: pre-wrap; overflow-wrap: anywhere; }
 
   @media (max-width: 42rem) {

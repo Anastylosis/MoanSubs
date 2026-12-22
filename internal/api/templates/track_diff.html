@@ -1,0 +1,24 @@
+{{define "track_diff.html"}}
+<header class="head">
+  <h1>{{.Title}}</h1>
+  <p>Track {{.TrackID}} replaced track {{.ParentID}}. {{num .Diff.Changed}} line{{if ne .Diff.Changed 1}}s{{end}} changed. <a href="/release/{{.ReleaseID}}">Back to the release</a></p>
+</header>
+{{template "cue-diff" .Diff}}
+{{end}}
+
+{{define "cue-diff"}}
+{{if .Rows}}
+<table class="diff">
+  <thead><tr><th>Before</th><th>After</th></tr></thead>
+  <tbody>
+  {{range .Rows}}
+  <tr>
+    <td>{{if .OldAt}}<small class="mono">{{.OldAt}}</small><del>{{.Old}}</del>{{else}}<span class="note">not there</span>{{end}}</td>
+    <td>{{if .NewAt}}<small class="mono">{{.NewAt}}</small><ins>{{.New}}</ins>{{else}}<span class="note">removed</span>{{end}}</td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+{{if .Hidden}}<p class="hint">The first {{len .Rows}} changes are shown; {{num .Hidden}} more are not.</p>{{end}}
+{{end}}
+{{end}}

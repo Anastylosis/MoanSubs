@@ -100,7 +100,7 @@
   {{range $t := .Release.Tracks}}
   <tr>
     <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if ne $t.Kind "default"}} <span class="tag">{{if eq $t.Kind "other"}}{{$t.KindLabel}}{{else}}{{$t.Kind}}{{end}}</span>{{end}}{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI — declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} — {{$t.ProvenanceLine}}{{end}}</span>{{end}}{{if $t.CreditedTo}} <span class="note">by {{$t.CreditedTo}}</span>{{end}}</td>
-    <td class="nw"><a href="/api/v1/subtitles/{{$t.ID}}?format=srt">Download .srt</a> · <a href="/release/{{$.Release.ID}}?preview={{$t.ID}}#preview" rel="nofollow">Preview</a></td>
+    <td class="nw"><a href="/api/v1/subtitles/{{$t.ID}}?format=srt">Download .srt</a> · <a href="/release/{{$.Release.ID}}?preview={{$t.ID}}#preview" rel="nofollow">Preview</a>{{if not $t.Locked}} · <a href="/track/{{$t.ID}}/fix" rel="nofollow">Suggest a fix</a>{{end}}</td>
     <td class="n" data-label="Downloads">{{num $t.Downloads}}</td>
     <td class="n" data-label="Votes"><span class="tally"><span class="up">+{{$t.Up}}</span> / <span class="down">−{{$t.Down}}</span></span></td>
     <td>
@@ -166,6 +166,20 @@
   {{end}}{{end}}
   <tr>
     <td colspan="7" class="sub">
+      {{if gt (len $t.History) 1}}
+      <details class="plain">
+        <summary>{{with index $t.History 0}}Revision {{.Revision}}, {{.Date}}{{if .By}}, by {{.By}}{{end}}{{end}} — see earlier versions</summary>
+        <ul class="history">
+        {{range $i, $h := $t.History}}
+          <li><span class="mono">{{$h.Date}}</span> Revision {{$h.Revision}} <span class="note">#{{$h.ID}}{{if $h.By}} by {{$h.By}}{{end}}{{if eq $i 0}}, current{{end}}</span>
+          {{if $h.HasDiff}}<a href="/track/{{$h.ID}}/diff" rel="nofollow">What changed</a>{{end}}
+          {{if $i}}<a href="/api/v1/subtitles/{{$h.ID}}?format=srt" rel="nofollow">Download .srt</a>
+          {{if and $.LoggedIn (not $t.Locked)}}<form method="post" action="/release/{{$.Release.ID}}/revert" class="inline"><input type="hidden" name="track_id" value="{{$h.ID}}"><button type="submit" class="quiet sm">Put back</button></form>{{end}}{{end}}</li>
+        {{end}}
+        </ul>
+      </details>
+      {{end}}
+      {{if $t.Locked}}<p class="note">A moderator has paused changes to this subtitle for now.</p>{{end}}
       <details class="plain">
         <summary>Report this subtitle / request removal</summary>
         <p class="hint">For a claim you want a paper trail on, email is

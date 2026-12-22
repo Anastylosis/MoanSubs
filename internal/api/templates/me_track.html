@@ -1,0 +1,34 @@
+{{define "me_track.html"}}
+<header class="head">
+  <h1>{{.Title}}</h1>
+  <p><span class="tag">{{.Lang}}</span> for <a href="/release/{{.ReleaseID}}">{{.ReleaseTitle}}</a>. <a href="/me">Back to your account</a></p>
+</header>
+{{if .Error}}<div class="error">{{.Error}}</div>{{end}}
+{{if .Notice}}<div class="notice">{{.Notice}}</div>{{end}}
+{{if .Withdrawn}}
+{{if .CanRestore}}
+<p class="prose">You withdrew this subtitle. Nobody can find or download it.</p>
+<form method="post" action="/me/track/{{.TrackID}}"><button type="submit" name="action" value="restore">Bring it back</button></form>
+{{else}}<p class="prose">This subtitle was withdrawn by a moderator, so it can't be brought back from here.</p>{{end}}
+{{else}}
+<form method="post" action="/me/track/{{.TrackID}}" class="stack">
+  <label for="kind">Type</label>
+  <select id="kind" name="kind">{{range .Kinds}}<option value="{{.}}"{{if eq . $.Kind}} selected{{end}}>{{.}}</option>{{end}}</select>
+  <label for="kind_label">Label <span class="opt">only for "other"</span></label>
+  <input type="text" id="kind_label" name="kind_label" value="{{.KindLabel}}" maxlength="40">
+  <h3>Authorship</h3>
+  <label class="check"><input type="radio" name="authorship" value="shared"{{if eq .Authorship "shared"}} checked{{end}}> I'm sharing a file I found</label>
+  <label class="check"><input type="radio" name="authorship" value="credited"{{if eq .Authorship "credited"}} checked{{end}}> I made this — credit me</label>
+  <label class="check"><input type="radio" name="authorship" value="uncredited"{{if eq .Authorship "uncredited"}} checked{{end}}> I made this — don't credit me</label>
+  {{if .Detected}}<p class="hint">Detected as machine-made from the file itself, so it is labelled that way.</p>
+  {{else if .Declared}}<p class="hint">Labelled AI-generated because you said so. That can't be taken back.</p>
+  {{else}}<label class="check"><input type="checkbox" name="generated" value="on"> This subtitle is AI-generated <span class="opt">can't be taken back</span></label>{{end}}
+  <button type="submit" name="action" value="save">Save</button>
+</form>
+<h2>Fix the text</h2>
+<p class="prose"><a href="/track/{{.TrackID}}/fix">Edit the subtitle</a>. Votes and downloads carry over to the new version.</p>
+<h2>Withdraw it</h2>
+<p class="prose">Hides this version from everyone. If it replaced an earlier version, that one becomes current again. You can bring it back later.</p>
+<form method="post" action="/me/track/{{.TrackID}}"><button type="submit" name="action" value="withdraw" class="quiet">Withdraw this subtitle</button></form>
+{{end}}
+{{end}}

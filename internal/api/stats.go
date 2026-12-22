@@ -38,7 +38,7 @@ var lookupLevels = []string{"oshash", "phash", "batch", "exact", "match", "stash
 var pageViewNames = []string{
 	"index", "browse", "search", "release", "u", "upload",
 	"login", "register", "me", "agegate", "mod", "admin", "contact",
-	"terms", "privacy",
+	"terms", "privacy", "fix", "track_diff",
 }
 
 // pageViewName maps a renderPage body template to the counter it bumps. The
@@ -52,7 +52,7 @@ func pageViewName(body string) string {
 		return "admin"
 	case strings.HasPrefix(name, "mod_"):
 		return "mod"
-	case name == "me_delete":
+	case name == "me_delete", name == "me_track":
 		return "me"
 	}
 	return name

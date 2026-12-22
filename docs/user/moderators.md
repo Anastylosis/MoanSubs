@@ -27,6 +27,11 @@ state, and a form to correct its **kind** if it's mislabeled — expect
 this to come up regularly, since kind is trusted from whoever uploaded
 it and never overridden automatically.
 
+The page also lists every **version** of the subtitle, with who made it and
+how much text changed. **Put back** makes an earlier one current. If two
+people keep undoing each other, **Pause changes** stops new versions from
+everyone, you included, until you allow them again.
+
 ## Pinning names
 
 A release's title, studio, performers, and date are never a single

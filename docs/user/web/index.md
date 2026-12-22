@@ -20,6 +20,25 @@ stretch without text. It is enough to spot the wrong scene, the wrong
 language or an unfinished file. It can't tell you whether the timing fits
 your copy: the site never sees your video.
 
+## Fixing a subtitle
+
+Found a typo or a line that's off? **Suggest a fix** beside a subtitle opens
+its text for editing (you need an account). **Check my changes** shows what
+would change; nothing is published until you confirm. Your version then
+becomes the one everyone gets, and votes and downloads carry over.
+
+Fixes are meant to stay small. If too much changes, or if you only moved the
+timing of the whole file, the page offers to add yours as a separate
+subtitle instead.
+
+Every earlier version stays listed under the subtitle, with what changed
+each time. **Put back** makes an old version current again, so a bad change
+is one click to undo.
+
+Your account page lists your uploads that someone else has changed since.
+**Manage** beside an upload lets you correct its kind or credit, or withdraw
+it.
+
 ## Registering
 
 Click **Create one** on the front page, or go to `/register`. All it

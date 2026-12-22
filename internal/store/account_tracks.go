@@ -24,6 +24,8 @@ type AccountTrack struct {
 	// their own contribution, not a stranger, so unlike every other track
 	// read path this one deliberately includes withdrawn tracks.
 	Withdrawn bool
+	// Superseded is a live track a later live revision has replaced.
+	Superseded bool
 }
 
 // TracksByAccount returns every track accountID has ever uploaded, newest
@@ -31,7 +33,10 @@ type AccountTrack struct {
 // comment) — the Withdrawn field is what the page uses to flag it.
 func (s *Store) TracksByAccount(ctx context.Context, accountID int64) ([]AccountTrack, error) {
 	rows, err := s.pool.Query(ctx, `
-		SELECT t.id, t.release_id, t.lang, r.title, r.stem, t.downloads, t.created_at, t.withdrawn_at IS NOT NULL
+		SELECT t.id, t.release_id, t.lang, r.title, r.stem, t.downloads, t.created_at, t.withdrawn_at IS NOT NULL,
+		       t.withdrawn_at IS NULL AND EXISTS (
+		           SELECT 1 FROM subtitle_tracks n
+		           WHERE n.root_id = t.root_id AND n.revision > t.revision AND n.withdrawn_at IS NULL)
 		FROM subtitle_tracks t
 		JOIN releases r ON r.id = t.release_id
 		WHERE t.uploader_id = $1
@@ -45,7 +50,7 @@ func (s *Store) TracksByAccount(ctx context.Context, accountID int64) ([]Account
 	for rows.Next() {
 		var t AccountTrack
 		if err := rows.Scan(&t.TrackID, &t.ReleaseID, &t.Lang, &t.ReleaseTitle, &t.ReleaseStem,
-			&t.Downloads, &t.CreatedAt, &t.Withdrawn); err != nil {
+			&t.Downloads, &t.CreatedAt, &t.Withdrawn, &t.Superseded); err != nil {
 			return nil, fmt.Errorf("store: TracksByAccount: scanning: %w", err)
 		}
 		out = append(out, t)
