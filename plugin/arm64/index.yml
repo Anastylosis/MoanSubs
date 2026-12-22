@@ -1,9 +1,9 @@
 - id: moansubs
   name: moansubs
-  version: "0.7.0"
-  date: "2026-10-29 20:43:18"
-  path: https://github.com/Anastylosis/MoanSubs/releases/download/v0.7.0/moansubs-plugin-v0.7.0-linux-arm64.zip
-  sha256: c4d09087e2bee746d4d5df2ce36ebaac64bf4e2b4ea102aefb438ac7da0f0f51
+  version: "0.8.0"
+  date: "2026-12-22 14:28:57"
+  path: https://github.com/Anastylosis/MoanSubs/releases/download/v0.8.0/moansubs-plugin-v0.8.0-linux-arm64.zip
+  sha256: f02531aee7c6f83e28245cd7ac8f1b9f7290cf60e4e6e804dfe3715c6750da90
   requires: []
   metadata:
     description: >-
