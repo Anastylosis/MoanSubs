@@ -291,8 +291,13 @@
     if (result.note) {
       out.push('<div class="alert alert-info py-1 px-2">' + esc(result.note) + "</div>");
     }
+    const hidden = Number(result.hidden_generated) || 0;
+    if (hidden) {
+      out.push('<div class="text-muted small mb-1">' + hidden + " machine-generated " +
+        (hidden === 1 ? "track" : "tracks") + " hidden by your setting</div>");
+    }
     if (!result.candidates.length) {
-      out.push('<div class="text-muted">No subtitles found for this scene.</div>');
+      out.push('<div class="text-muted">' + (hidden ? "No human-made" : "No") + " subtitles found for this scene.</div>");
     }
     result.candidates.forEach((c) => {
       const delta = Math.round(c.duration_delta_ms / 100) / 10;

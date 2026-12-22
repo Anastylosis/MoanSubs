@@ -32,10 +32,13 @@ type downloadAllStats struct {
 	// NoMatch is a scene the server had nothing for, or nothing in a
 	// requested language — the ordinary answer for most of a library on a
 	// young node, not a failure.
-	NoMatch int      `json:"no_match"`
-	Errors  int      `json:"errors"`
-	DryRun  bool     `json:"dry_run,omitempty"`
-	Notes   []string `json:"notes,omitempty"`
+	NoMatch int `json:"no_match"`
+	// SkippedGenerated is a scene that only had machine-made subtitles to
+	// offer while skip_generated was on: found, but not wanted.
+	SkippedGenerated int      `json:"skipped_generated,omitempty"`
+	Errors           int      `json:"errors"`
+	DryRun           bool     `json:"dry_run,omitempty"`
+	Notes            []string `json:"notes,omitempty"`
 }
 
 func (st *downloadAllStats) note(format string, args ...any) {
@@ -121,8 +124,8 @@ pageLoop:
 	if written == "" {
 		written = "nothing"
 	}
-	logInfo("download_all done: %d scenes scanned, %s %s, %d skipped (caption exists), %d no match, %d errors",
-		st.ScenesScanned, verb, written, st.Skipped, st.NoMatch, st.Errors)
+	logInfo("download_all done: %d scenes scanned, %s %s, %d skipped (caption exists), %d skipped (machine-generated only), %d no match, %d errors",
+		st.ScenesScanned, verb, written, st.Skipped, st.SkippedGenerated, st.NoMatch, st.Errors)
 	return st, nil
 }
 
@@ -214,8 +217,19 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 			candidates = hashCandidates
 		}
 
+		var dropped []client.TrackSummary
+		if a.skipGenerated {
+			candidates, dropped = dropGenerated(candidates)
+		}
+		noMatch := func() {
+			if len(selectTracksForDownload(dropped, a.languages, a.downloadAllLanguages)) > 0 {
+				st.SkippedGenerated++
+			} else {
+				st.NoMatch++
+			}
+		}
 		if len(candidates) == 0 {
-			st.NoMatch++
+			noMatch()
 			continue
 		}
 
@@ -223,7 +237,7 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 		sortTracksByPreference(top.Release.Tracks, a.languages, a.preferredKind)
 		tracks := selectTracksForDownload(top.Release.Tracks, a.languages, a.downloadAllLanguages)
 		if len(tracks) == 0 {
-			st.NoMatch++
+			noMatch()
 			continue
 		}
 

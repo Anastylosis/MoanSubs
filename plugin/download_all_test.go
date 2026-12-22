@@ -695,3 +695,44 @@ func TestSelectTracksForDownload(t *testing.T) {
 		t.Errorf("all-languages selection = %+v, want tracks 1 and 3 (first per base)", got)
 	}
 }
+
+// skip_generated passes machine-made tracks over, and tells "found only
+// those" apart from "found nothing".
+func TestDownloadAll_SkipGenerated(t *testing.T) {
+	const onlyAI, mixed, nothing = "0123456789abcdef", "1123456789abcdef", "2123456789abcdef"
+	run := func(skip bool) *downloadAllStats {
+		st := bulkStash(t, []bulkFakeScene{
+			{id: "1", path: sceneFile(t, "a.mp4"), oshash: onlyAI},
+			{id: "2", path: sceneFile(t, "b.mp4"), oshash: mixed},
+			{id: "3", path: sceneFile(t, "c.mp4"), oshash: nothing},
+		})
+		defer st.Close()
+		ms := bulkServer(t, map[string]bulkRelease{
+			onlyAI[:5]: {id: 1, oshash: onlyAI, tracks: []map[string]any{{"id": 5, "lang": "en", "generated": true}}},
+			mixed[:5]: {id: 2, oshash: mixed, tracks: []map[string]any{
+				{"id": 6, "lang": "en", "generated": true}, {"id": 7, "lang": "en"},
+			}},
+		}, nil, nil, nil)
+		defer ms.Close()
+		a := bulkApp(st.URL, ms.URL, []string{"en"}, false, false)
+		a.skipGenerated = skip
+		return downloadAllOK(t, mustDownloadAll(t, a, true))
+	}
+	if got := run(false); got.Downloaded["en"] != 2 || got.SkippedGenerated != 0 || got.NoMatch != 1 {
+		t.Errorf("setting off: %+v", got)
+	}
+	if got := run(true); got.Downloaded["en"] != 1 || got.SkippedGenerated != 1 || got.NoMatch != 1 {
+		t.Errorf("setting on: %+v", got)
+	}
+}
+
+func TestDropGenerated_KeepsHumanTracksAndCounts(t *testing.T) {
+	in := []Candidate{
+		{Release: client.Release{ID: 1, Tracks: []client.TrackSummary{{ID: 1, Generated: true}}}},
+		{Release: client.Release{ID: 2, Tracks: []client.TrackSummary{{ID: 2, Generated: true}, {ID: 3}}}},
+	}
+	kept, dropped := dropGenerated(in)
+	if len(dropped) != 2 || len(kept) != 1 || len(kept[0].Release.Tracks) != 1 || kept[0].Release.Tracks[0].ID != 3 {
+		t.Errorf("kept %+v, dropped %+v", kept, dropped)
+	}
+}

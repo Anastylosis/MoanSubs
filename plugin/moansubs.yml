@@ -47,6 +47,10 @@ settings:
     displayName: Preferred subtitle kind
     description: One of default, cc, sdh, forced, other. Sorts and preselects alongside the language preference. Empty means default.
     type: STRING
+  skip_generated:
+    displayName: Skip machine-generated subtitles
+    description: Leave unticked to be offered machine-generated (AI) subtitles like any other. Ticked, the per-scene panel hides them and says how many, and bulk downloads pass them over.
+    type: BOOLEAN
   download_all_languages:
     displayName: Download all languages (bulk tasks)
     description: The bulk download task fetches every language a release has instead of stopping at the preferred ones. No effect on the per-scene panel, which always lists everything.

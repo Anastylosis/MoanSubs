@@ -78,6 +78,7 @@ want to upload or vote.
 | **Full-hash lookup** | Off by default. Sends complete fingerprints to the server for wider fuzzy matching (Hamming ≤8 instead of ≤4) — reveals your exact hashes to the node operator. Separate from this setting: a scene's own stash-box ids, when Stash has any, go along on every lookup either way. |
 | **Preferred languages** | Empty by default. BCP-47 tags in preference order, comma-separated (e.g. `en,pl`). Sorts the per-scene panel's tracks so a preferred language's tracks come first — it never hides any track in the panel (the bulk download task, however, needs this or **Download all languages** set, or it errors out), and an unparseable entry is dropped with a log line rather than disabling the rest of the list. |
 | **Preferred subtitle kind** | Empty (meaning `default`). One of `default`, `cc`, `sdh`, `forced`, `other`. Breaks a tie between same-language tracks in the sort above — e.g. prefer `sdh` over `default` when both exist for your top language. |
+| **Skip machine-generated subtitles** | Off: AI subtitles are offered like any other. On, the per-scene panel hides them and says how many, and the bulk download passes them over; scenes with nothing else are counted separately in its summary. |
 | **Download all languages (bulk tasks)** | Off. The bulk download task fetches every language a release has instead of stopping at **Preferred languages**. No effect on the per-scene panel, which always lists everything. The bulk download refuses to run unless this is on or **Preferred languages** is set (`download_all: set "languages" or enable ...`). |
 | **Replace existing captions (bulk tasks)** | Off. Governs unattended/bulk download paths only — the per-scene panel always warns, names the file, and requires a second *Overwrite* click before replacing anything on disk. |
 
@@ -113,7 +114,7 @@ across different people's libraries is nearly never.
   the unremarkable common case that gets no badge at all. The **Preferred
   languages** and **Preferred subtitle kind** settings sort each
   candidate's tracks so your preference comes first; every track still
-  shows, in every case — a preference sorts and preselects, it never hides
+  shows, unless **Skip machine-generated subtitles** is on — a preference sorts and preselects, it never hides
   anything you came to find.
 - **Votes**: each track row shows its tallies — `↓<downloads> ▲<up>
   ▼<down>` — plus ▲/▼ buttons, shown whenever the server advertises the

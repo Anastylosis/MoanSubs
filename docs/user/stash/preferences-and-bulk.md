@@ -13,8 +13,10 @@ tracks appear in — they never hide anything:
   preferring `sdh` over `default` when both exist. Leave it empty to mean
   `default`.
 
-Every track still shows up regardless of these settings — they sort and
-preselect, that's all. The one exception is the library-wide download task,
+Every track still shows up regardless of these two — they sort and
+preselect, that's all. **Skip machine-generated subtitles** is the setting
+that hides: ticked, the panel leaves out AI subtitles and says how many, and
+the library-wide download passes them over. It is off to begin with. The one exception is the library-wide download task,
 which also uses **Preferred languages** to decide what to fetch; see
 [Bulk switches](#bulk-switches).
 

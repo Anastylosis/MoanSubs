@@ -91,6 +91,9 @@ type app struct {
 	preferredKind           string
 	downloadAllLanguages    bool
 	replaceExistingCaptions bool
+	// skipGenerated is the one preference that hides tracks, in the panel
+	// and in bulk downloads alike; both say how many.
+	skipGenerated bool
 	// version is the moansubs server's GET /api/v1/version answer, fetched
 	// and cached on first use by serverVersion. One process serves one
 	// task invocation, so this is at most one extra round trip per task,
@@ -135,6 +138,7 @@ func newApp(ctx context.Context, input PluginInput) (*app, error) {
 	preferredKindRaw, _ := settings["preferred_kind"].(string)
 	downloadAllLanguages, _ := settings["download_all_languages"].(bool)
 	replaceExistingCaptions, _ := settings["replace_existing_captions"].(bool)
+	skipGenerated, _ := settings["skip_generated"].(bool)
 
 	// Probed once per task process. An introspection failure reads as
 	// "no", which is the conservative answer: it only downgrades a
@@ -150,6 +154,7 @@ func newApp(ctx context.Context, input PluginInput) (*app, error) {
 		preferredKind:           parsePreferredKind(preferredKindRaw),
 		downloadAllLanguages:    downloadAllLanguages,
 		replaceExistingCaptions: replaceExistingCaptions,
+		skipGenerated:           skipGenerated,
 	}, nil
 }
 
@@ -474,6 +479,28 @@ type searchResult struct {
 	// buttons need one, and unlike Features this isn't something the
 	// server can tell the client.
 	HasToken bool `json:"has_token"`
+	// HiddenGenerated counts tracks skip_generated left out.
+	HiddenGenerated int `json:"hidden_generated,omitempty"`
+}
+
+// dropGenerated removes machine-made tracks, and candidates left with none,
+// returning what it removed.
+func dropGenerated(candidates []Candidate) (kept []Candidate, dropped []client.TrackSummary) {
+	for _, c := range candidates {
+		var tracks []client.TrackSummary
+		for _, t := range c.Release.Tracks {
+			if t.Generated {
+				dropped = append(dropped, t)
+			} else {
+				tracks = append(tracks, t)
+			}
+		}
+		if len(tracks) > 0 {
+			c.Release.Tracks = tracks
+			kept = append(kept, c)
+		}
+	}
+	return kept, dropped
 }
 
 func (a *app) search(ctx context.Context, sceneID string) (any, error) {
@@ -555,6 +582,11 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	// out a real hash match.
 	if len(res.Candidates) == 0 {
 		res.Candidates = a.nameMatchFallback(ctx, scene, path, durationMs)
+	}
+	if a.skipGenerated {
+		var dropped []client.TrackSummary
+		res.Candidates, dropped = dropGenerated(res.Candidates)
+		res.HiddenGenerated = len(dropped)
 	}
 	if res.Candidates == nil {
 		res.Candidates = []Candidate{}
