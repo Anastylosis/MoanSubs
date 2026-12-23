@@ -156,11 +156,16 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 		refs = append(refs, ref)
 	}
 
-	m := subs.NewIndex(refs, subs.NewVocab(creatorNames)).Match(subs.Subtitle{
-		Stem:    queryName,
-		Runtime: time.Duration(req.DurationMs) * time.Millisecond,
-		Date:    req.Date,
-	}, 5)
+	// The candidates were picked by the query's own words, so how common a word
+	// is among them says nothing. The duration is the video's, not a last cue.
+	m := subs.NewIndex(refs, subs.IndexOptions{
+		Vocab:    subs.NewVocab(creatorNames),
+		Selected: true,
+	}).Match(subs.Subtitle{
+		Stem:        queryName,
+		VideoLength: time.Duration(req.DurationMs) * time.Millisecond,
+		Date:        req.Date,
+	}, subs.MatchOptions{Candidates: 5})
 
 	ranked := make([]store.Release, 0, len(m.Candidates))
 	for _, c := range m.Candidates {
@@ -187,7 +192,7 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 			Score:   c.Score,
 			NameSim: c.NameSim,
 			DeltaMs: c.Delta.Milliseconds(),
-			Reasons: c.Reasons,
+			Reasons: c.Explain(),
 		})
 	}
 	// A "hit" is a verdict other than UNMATCHED (WP-A2 spec) — a weaker bar
@@ -207,20 +212,10 @@ func matchRetrievalKeys(blob string) (tokens, codes []string) {
 	if blobRunes := []rune(blob); len(blobRunes) > MaxSearchQueryLen {
 		blob = string(blobRunes[:MaxSearchQueryLen])
 	}
-	for t := range subs.Tokens(blob) {
-		if len(tokens) >= MaxSearchQueryTokens {
-			break
-		}
-		tokens = append(tokens, t)
-	}
-	for c := range subs.Codes(blob) {
-		if len(codes) >= MaxSearchQueryTokens {
-			break
-		}
-		codes = append(codes, c)
-	}
-	return tokens, codes
+	return atMost(subs.Tokens(blob), MaxSearchQueryTokens), atMost(subs.Codes(blob), MaxSearchQueryTokens)
 }
+
+func atMost(list []string, n int) []string { return list[:min(n, len(list))] }
 
 // creatorNamesCacheTTL is how long Server caches store.CreatorNames' result
 // (WP-S8): that query is a DISTINCT+unnest scan across every release, run

@@ -55,19 +55,7 @@ func (s *Server) handleSearchAPI(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var tokens, codes []string
-	for t := range subs.Tokens(q) {
-		if len(tokens) >= MaxSearchQueryTokens {
-			break
-		}
-		tokens = append(tokens, t)
-	}
-	for c := range subs.Codes(q) {
-		if len(codes) >= MaxSearchQueryTokens {
-			break
-		}
-		codes = append(codes, c)
-	}
+	tokens, codes := atMost(subs.Tokens(q), MaxSearchQueryTokens), atMost(subs.Codes(q), MaxSearchQueryTokens)
 	// A query that tokenizes to nothing (punctuation, say) would otherwise
 	// run an overlap against two empty arrays and match everything.
 	if len(tokens) == 0 && len(codes) == 0 {

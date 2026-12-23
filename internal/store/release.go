@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 	"time"
 
@@ -83,8 +82,8 @@ func nameColumns(r Release) (tokens, codes []string) {
 	// Field by field, as subs.NewIndex does: joined, only the last name would
 	// lose what tools add to its end, and a code could form across two of them.
 	for _, name := range nameParts(r) {
-		tokens = slices.AppendSeq(tokens, maps.Keys(subs.Tokens(name)))
-		codes = slices.AppendSeq(codes, maps.Keys(subs.Codes(name)))
+		tokens = append(tokens, subs.Tokens(name)...)
+		codes = append(codes, subs.Codes(name)...)
 	}
 	slices.Sort(tokens)
 	slices.Sort(codes)

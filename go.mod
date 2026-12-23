@@ -5,7 +5,7 @@ go 1.26.12
 require (
 	github.com/Anastylosis/mediahash v0.2.0
 	github.com/Anastylosis/stash-go v1.1.0
-	github.com/Anastylosis/subtitlematch v0.3.0
+	github.com/Anastylosis/subtitlematch v0.4.0
 	github.com/jackc/pgx/v5 v5.13.0
 	github.com/spf13/cobra v1.10.2
 	golang.org/x/text v0.45.0

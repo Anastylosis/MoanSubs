@@ -4,8 +4,8 @@ github.com/Anastylosis/stash-go v1.1.0 h1:vTAMrU+lYW4j4pLLDjQiKQB9KahBRtFHhou8pb
 github.com/Anastylosis/stash-go v1.1.0/go.mod h1:KVTlDG99A9Hd6xenE1GWXdXmvZb2RniNSo5VyZ1Q1HI=
 github.com/Anastylosis/stashbox-go v0.2.0 h1:fc+BwTqZtTObcP/w8/LVxP+Lcdcv7rptVnaA+crvwWw=
 github.com/Anastylosis/stashbox-go v0.2.0/go.mod h1:SB2rt5oPJKr8UtodkpsfQ9vT2eRUgZot72oBAYmvro8=
-github.com/Anastylosis/subtitlematch v0.3.0 h1:qgopbvXfm41GjH+kNeuBTdEyedB03fBa0r7cDF8QI9Q=
-github.com/Anastylosis/subtitlematch v0.3.0/go.mod h1:wma39PJ+DYHbdInCRlAi/paO0/eFUXqk9NNpUZwkXrI=
+github.com/Anastylosis/subtitlematch v0.4.0 h1:yCO48mnNWXQpN4jvkDy6J4/bxztDb/1GUzVTGXK8+TE=
+github.com/Anastylosis/subtitlematch v0.4.0/go.mod h1:wma39PJ+DYHbdInCRlAi/paO0/eFUXqk9NNpUZwkXrI=
 github.com/agnivade/levenshtein v1.2.2 h1:fI8RgiztYX1Nn5pBHHqQ9EMCCklhrmXqPRIedFmx5M4=
 github.com/agnivade/levenshtein v1.2.2/go.mod h1:QVVI16kDrtSuwcpd0p1+xMC6Z/VfhtCyDIjcwga4/DU=
 github.com/coder/websocket v1.8.15 h1:6B2JPeOGlpff2Uz6vOEH1Vzpi0iUz20A+lPVhPHtNUA=

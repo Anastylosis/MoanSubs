@@ -323,8 +323,8 @@ func (s *Server) recordUploadMetadata(ctx context.Context, releaseID, accountID 
 // "overruns by more than the module's tolerance", which is why this reads
 // the sign rather than restating the threshold here.
 func checkRuntimeFit(rendered string, durationMs int64) *apiError {
-	subRuntime, ok := subs.Runtime(strings.NewReader(rendered))
-	if !ok {
+	subRuntime, err := subs.Runtime(strings.NewReader(rendered))
+	if err != nil {
 		return nil
 	}
 	score, delta := subs.RuntimeFit(subRuntime, time.Duration(durationMs)*time.Millisecond)

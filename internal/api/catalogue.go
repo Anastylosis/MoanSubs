@@ -744,19 +744,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	// is capped at MaxSearchQueryTokens (WP-P3): q is already bounded above,
 	// so this is a second, cheap guard rather than the thing doing the real
 	// work of keeping the overlap query small.
-	var tokens, codes []string
-	for t := range subs.Tokens(q) {
-		if len(tokens) >= MaxSearchQueryTokens {
-			break
-		}
-		tokens = append(tokens, t)
-	}
-	for c := range subs.Codes(q) {
-		if len(codes) >= MaxSearchQueryTokens {
-			break
-		}
-		codes = append(codes, c)
-	}
+	tokens, codes := atMost(subs.Tokens(q), MaxSearchQueryTokens), atMost(subs.Codes(q), MaxSearchQueryTokens)
 
 	ctx := r.Context()
 	releases, err := s.Store.SearchReleases(ctx, tokens, codes, lang, human)
