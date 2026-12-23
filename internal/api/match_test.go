@@ -282,7 +282,7 @@ func TestHandleMatch_OverlongStemIsAcceptedNotRejected(t *testing.T) {
 	}
 }
 
-// matchRetrievalKeys caps both lists at MaxSearchQueryTokens even when the
+// matchRetrievalKeys and rarest cap what is looked up at MaxSearchQueryTokens even when the
 // input tokenizes to far more than that — the retrieval query must never
 // grow with an attacker-chosen name's token density.
 func TestMatchRetrievalKeys_CapsTokensAndCodes(t *testing.T) {
@@ -293,8 +293,11 @@ func TestMatchRetrievalKeys_CapsTokensAndCodes(t *testing.T) {
 	blob := strings.Join(words, " ")
 
 	tokens, codes := matchRetrievalKeys(blob, "", "", nil)
-	if len(tokens) > MaxSearchQueryTokens {
-		t.Errorf("len(tokens) = %d, want <= %d", len(tokens), MaxSearchQueryTokens)
+	if len(tokens) > maxCountedTokens {
+		t.Errorf("len(tokens) = %d, want <= %d", len(tokens), maxCountedTokens)
+	}
+	if n := len(rarest(tokens, nil)); n != min(len(tokens), MaxSearchQueryTokens) {
+		t.Errorf("%d of %d tokens looked up, want <= %d", n, len(tokens), MaxSearchQueryTokens)
 	}
 	if len(codes) > MaxSearchQueryTokens {
 		t.Errorf("len(codes) = %d, want <= %d", len(codes), MaxSearchQueryTokens)
@@ -408,5 +411,45 @@ func TestMatch_MetadatalessReleaseInvisible(t *testing.T) {
 	if out.Verdict != "UNMATCHED" || len(out.Candidates) != 0 {
 		t.Errorf("got verdict=%s with %d candidates, want UNMATCHED with none",
 			out.Verdict, len(out.Candidates))
+	}
+}
+
+func TestRarest(t *testing.T) {
+	with := map[string]int{"harbor": 15000, "quiet": 9000, "lantern": 3}
+	if got := rarest([]string{"harbor", "lantern", "quiet"}, with); !slices.Equal(got, []string{"lantern", "quiet"}) {
+		t.Errorf("%v", got)
+	}
+	if got := rarest([]string{"harbor"}, map[string]int{"harbor": 90000}); len(got) != 1 {
+		t.Errorf("%v, want the only one", got)
+	}
+}
+
+// Two words that much of the database has prove nothing, however few candidates
+// come back; the same two in a database of other titles do.
+func TestMatch_CommonWordsOfTheDatabase(t *testing.T) {
+	for want, title := range map[string]string{"LIKELY": "Quiet Harbor %d", "CONFIRMED": "Velvet Compass %d"} {
+		ts, st, _ := newTestServer(t)
+		title := func(i int) string { return fmt.Sprintf(title, i) }
+		add := func(oshash, title string, duration int64) {
+			oh := mustOSHash(t, oshash)
+			if _, err := st.CreateRelease(context.Background(), store.Release{OSHash: oh, DurationMs: duration, Title: &title}); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for i := range 600 {
+			add(fmt.Sprintf("dddd%012x", i), title(i+1), 900_000)
+		}
+		add("eeee000000000001", "Quiet Harbor Lantern", 3_600_000)
+
+		resp := doPostJSON(t, ts, "/api/v1/match", map[string]any{"stem": "Quiet Harbor", "duration_ms": 3_600_000})
+		var out struct {
+			Verdict string `json:"verdict"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+			t.Fatal(err)
+		}
+		if out.Verdict != want {
+			t.Errorf("verdict %s, want %s", out.Verdict, want)
+		}
 	}
 }

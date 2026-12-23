@@ -411,7 +411,7 @@ func TestStore_WithdrawnRelease_HidesTracksFromEveryLookup(t *testing.T) {
 	if got, err := s.LookupByPHashFuzzy(ctx, ph, 0); err != nil || len(got) != 1 {
 		t.Fatalf("LookupByPHashFuzzy before withdraw: got=%+v err=%v, want 1 release", got, err)
 	}
-	if got, err := s.LookupByNameCandidates(ctx, []string{"withdrawn"}, nil); err != nil || len(got) != 1 {
+	if got, err := s.LookupByNameCandidates(ctx, []string{"withdrawn"}, []string{"withdrawn"}, nil); err != nil || len(got) != 1 {
 		t.Fatalf("LookupByNameCandidates before withdraw: got=%+v err=%v, want 1 release", got, err)
 	}
 	if got, err := s.TrackSummariesByReleaseIDs(ctx, []int64{releaseID}); err != nil || len(got[releaseID]) != 1 {
@@ -431,7 +431,7 @@ func TestStore_WithdrawnRelease_HidesTracksFromEveryLookup(t *testing.T) {
 	if got, err := s.LookupByPHashFuzzy(ctx, ph, 0); err != nil || len(got) != 0 {
 		t.Errorf("LookupByPHashFuzzy after withdraw: got=%+v err=%v, want empty", got, err)
 	}
-	if got, err := s.LookupByNameCandidates(ctx, []string{"withdrawn"}, nil); err != nil || len(got) != 0 {
+	if got, err := s.LookupByNameCandidates(ctx, []string{"withdrawn"}, []string{"withdrawn"}, nil); err != nil || len(got) != 0 {
 		t.Errorf("LookupByNameCandidates after withdraw: got=%+v err=%v, want empty", got, err)
 	}
 	if got, err := s.TrackSummariesByReleaseIDs(ctx, []int64{releaseID}); err != nil || len(got[releaseID]) != 0 {

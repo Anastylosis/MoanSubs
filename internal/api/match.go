@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -107,7 +108,20 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 	// can expand into.
 	tokens, codes := matchRetrievalKeys(req.Stem, req.Title, req.Studio, req.Performers)
 
-	candidates, err := s.Store.LookupByNameCandidates(ctx, tokens, codes)
+	named, err := s.namedReleases(ctx)
+	if err != nil {
+		log.Printf("api: CountNamed: %v", err)
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+	with, err := s.Store.NameWordCounts(ctx, tokens, max(minWordCountLimit, named/10))
+	if err != nil {
+		log.Printf("api: NameWordCounts: %v", err)
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
+
+	candidates, err := s.Store.LookupByNameCandidates(ctx, rarest(tokens, with), tokens, codes)
 	if err != nil {
 		log.Printf("api: LookupByNameCandidates: %v", err)
 		writeError(w, http.StatusInternalServerError, "internal error")
@@ -155,11 +169,13 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 		refs = append(refs, ref)
 	}
 
-	// The candidates were picked by the query's own words, so how common a word
-	// is among them says nothing. The duration is the video's, not a last cue.
+	// The candidates were picked by the query's own words, so how common a word is
+	// has to come from the whole database.
+	// The duration is the video's, not a last cue.
 	m := subs.NewIndex(refs, subs.IndexOptions{
 		Vocab:    subs.NewVocab(creatorNames),
 		Selected: true,
+		Library:  &subs.WordCounts{Scenes: named, With: with},
 	}).Match(subs.Subtitle{
 		Stem:        queryName,
 		VideoLength: time.Duration(req.DurationMs) * time.Millisecond,
@@ -223,7 +239,32 @@ func matchRetrievalKeys(stem, title, studio string, performers []string) (tokens
 		scene.Performers = append(scene.Performers, cut(p))
 	}
 	tokens, codes = subs.Keys(scene)
-	return atMost(tokens, MaxSearchQueryTokens), atMost(codes, MaxSearchQueryTokens)
+	return atMost(tokens, maxCountedTokens), atMost(codes, MaxSearchQueryTokens)
+}
+
+const (
+	// maxCountedTokens is how many tokens of a name are counted; few names have
+	// more, and those looked up are the rarest MaxSearchQueryTokens of them.
+	maxCountedTokens = 64
+	// minWordCountLimit is where counting a word stops in a small database. In a
+	// large one it is a tenth: more common than that makes no difference.
+	minWordCountLimit = 5000
+	// maxPostings is how many releases the looked up tokens may have together. A
+	// word that half of the database has finds nothing the others do not.
+	maxPostings = 20000
+)
+
+// rarest picks the tokens to look up, at least one.
+func rarest(tokens []string, with map[string]int) []string {
+	out := slices.Clone(tokens)
+	slices.SortStableFunc(out, func(a, b string) int { return with[a] - with[b] })
+	total := 0
+	for i, t := range out {
+		if total += with[t]; i > 0 && total > maxPostings {
+			return atMost(out[:i], MaxSearchQueryTokens)
+		}
+	}
+	return atMost(out, MaxSearchQueryTokens)
 }
 
 func atMost(list []string, n int) []string { return list[:min(n, len(list))] }
@@ -251,4 +292,21 @@ func (s *Server) creatorNames(ctx context.Context) ([]string, error) {
 	s.creatorNamesCache = names
 	s.creatorNamesCacheUntil = time.Now().Add(creatorNamesCacheTTL)
 	return names, nil
+}
+
+// namedReleases returns how many releases have a name, cached like creatorNames.
+func (s *Server) namedReleases(ctx context.Context) (int, error) {
+	s.namedMu.Lock()
+	defer s.namedMu.Unlock()
+
+	if time.Now().Before(s.namedCacheUntil) {
+		return s.namedCache, nil
+	}
+	n, err := s.Store.CountNamed(ctx)
+	if err != nil {
+		return 0, err
+	}
+	s.namedCache = n
+	s.namedCacheUntil = time.Now().Add(creatorNamesCacheTTL)
+	return n, nil
 }

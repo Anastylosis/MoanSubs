@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"slices"
 	"testing"
 )
 
@@ -99,7 +100,7 @@ func TestStore_LookupByNameCandidates(t *testing.T) {
 
 	// Token overlap finds the titled release. "reluctant" survives
 	// subs.Tokens; "the" is a stop word and must not be relied on.
-	got, err := s.LookupByNameCandidates(ctx, []string{"reluctant"}, nil)
+	got, err := s.LookupByNameCandidates(ctx, []string{"reluctant"}, []string{"reluctant"}, nil)
 	if err != nil {
 		t.Fatalf("LookupByNameCandidates (token): %v", err)
 	}
@@ -110,7 +111,7 @@ func TestStore_LookupByNameCandidates(t *testing.T) {
 	// Code overlap finds the coded release: subs.Codes normalizes
 	// "venu00765" to VENU-765 at write time, so the query key is the
 	// normalized form.
-	got, err = s.LookupByNameCandidates(ctx, nil, []string{"VENU-765"})
+	got, err = s.LookupByNameCandidates(ctx, nil, nil, []string{"VENU-765"})
 	if err != nil {
 		t.Fatalf("LookupByNameCandidates (code): %v", err)
 	}
@@ -120,7 +121,7 @@ func TestStore_LookupByNameCandidates(t *testing.T) {
 
 	// A metadata-less release is invisible to name matching, and empty
 	// inputs are a no-op, not an everything-match.
-	got, err = s.LookupByNameCandidates(ctx, nil, nil)
+	got, err = s.LookupByNameCandidates(ctx, nil, nil, nil)
 	if err != nil {
 		t.Fatalf("LookupByNameCandidates (empty): %v", err)
 	}
@@ -155,5 +156,43 @@ func TestStore_CreatorNames(t *testing.T) {
 		if !want[n] {
 			t.Errorf("CreatorNames contains unexpected %q", n)
 		}
+	}
+}
+
+func TestStore_NameWordCounts(t *testing.T) {
+	s := openTestStore(t)
+	ctx := context.Background()
+	for osh, title := range map[string]string{
+		"cccc000000000001": "Quiet Harbor", "cccc000000000002": "Quiet Orchard", "cccc000000000003": "Velvet Compass",
+	} {
+		createWithMetadata(t, s, Release{OSHash: mustOSHash(t, osh), DurationMs: 1, Title: strPtr(title)})
+	}
+	createWithMetadata(t, s, Release{OSHash: mustOSHash(t, "cccc000000000004"), DurationMs: 1})
+	if n, err := s.CountNamed(ctx); n != 3 || err != nil {
+		t.Errorf("CountNamed = %d, %v; want 3, since one has no name", n, err)
+	}
+	with, err := s.NameWordCounts(ctx, []string{"quiet", "harbor", "lantern"}, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(with) != 3 || with["quiet"] != 2 || with["harbor"] != 1 || with["lantern"] != 0 {
+		t.Errorf("%v", with)
+	}
+	if with, _ := s.NameWordCounts(ctx, []string{"quiet"}, 1); with["quiet"] != 1 {
+		t.Errorf("limited: %v", with)
+	}
+	// Searched by one word, ordered by all, the shortest name first.
+	createWithMetadata(t, s, Release{OSHash: mustOSHash(t, "cccc000000000005"), DurationMs: 1, Title: strPtr("Quiet Orchard Lantern Evening")})
+	createWithMetadata(t, s, Release{OSHash: mustOSHash(t, "cccc000000000006"), DurationMs: 1, Title: strPtr("Orchard Quiet")})
+	got, err := s.LookupByNameCandidates(ctx, []string{"quiet"}, []string{"quiet", "orchard"}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var titles []string
+	for _, r := range got {
+		titles = append(titles, *r.Title)
+	}
+	if want := []string{"Quiet Orchard", "Orchard Quiet", "Quiet Orchard Lantern Evening", "Quiet Harbor"}; !slices.Equal(titles, want) {
+		t.Errorf("%v, want %v", titles, want)
 	}
 }

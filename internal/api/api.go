@@ -442,6 +442,11 @@ type Server struct {
 	creatorNamesCache      []string
 	creatorNamesCacheUntil time.Time
 
+	// namedReleases, the same way.
+	namedMu         sync.Mutex
+	namedCache      int
+	namedCacheUntil time.Time
+
 	// homepageCacheMu guards homepageCached/homepageCachedUntil,
 	// homepage.go's 5-minute cache (WP-S8) over the front page's three list
 	// queries.
