@@ -386,6 +386,11 @@ guessing one.
 Applies pending migrations and exits. Useful for pre-flighting an upgrade;
 `serve` does the same thing at startup, so running it is never required.
 
+An upgrade that changes how names are read (a new `KeyVersion` in
+subtitlematch) also computes the search words and codes of every release again
+here, once, in one transaction. Do not run an older `moansubs` against the
+database after that: it would store words the new one does not look for.
+
 ### `moansubs account create <name>`
 
 Creates an upload account and prints its API token **exactly once** — only

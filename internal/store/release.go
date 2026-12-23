@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"sort"
-	"strings"
+	"maps"
+	"slices"
 	"time"
 
 	"github.com/Anastylosis/MoanSubs/hash"
@@ -80,34 +80,28 @@ func phashColumns(r Release) (phashBig *int64, b0, b1, b2, b3, b4 *int16) {
 // releases keep NULL retrieval columns and stay outside the partial GIN
 // indexes. Sorted for deterministic storage.
 func nameColumns(r Release) (tokens, codes []string) {
-	blob := nameBlob(r)
-	if strings.TrimSpace(blob) == "" {
-		return nil, nil
+	// Field by field, as subs.NewIndex does: joined, only the last name would
+	// lose what tools add to its end, and a code could form across two of them.
+	for _, name := range nameParts(r) {
+		tokens = slices.AppendSeq(tokens, maps.Keys(subs.Tokens(name)))
+		codes = slices.AppendSeq(codes, maps.Keys(subs.Codes(name)))
 	}
-	for t := range subs.Tokens(blob) {
-		tokens = append(tokens, t)
-	}
-	for c := range subs.Codes(blob) {
-		codes = append(codes, c)
-	}
-	sort.Strings(tokens)
-	sort.Strings(codes)
-	return tokens, codes
+	slices.Sort(tokens)
+	slices.Sort(codes)
+	return slices.Compact(tokens), slices.Compact(codes)
 }
 
-// nameBlob joins r's name metadata the same way subs.NewIndex builds a
-// scene's token blob: stem, title, studio, performers. The release date is
-// deliberately absent — it isn't a name (the scorer compares it as a
-// separate signal, not via tokens).
-func nameBlob(r Release) string {
+// nameParts lists the names subs.NewIndex reads from a scene: stem, title,
+// studio, performers. The release date is deliberately absent — it isn't a name
+// (the scorer compares it as a separate signal, not via tokens).
+func nameParts(r Release) []string {
 	parts := make([]string, 0, 3+len(r.Performers))
 	for _, p := range []*string{r.Stem, r.Title, r.Studio} {
 		if p != nil {
 			parts = append(parts, *p)
 		}
 	}
-	parts = append(parts, r.Performers...)
-	return strings.Join(parts, " ")
+	return append(parts, r.Performers...)
 }
 
 // CreateRelease inserts r and returns its assigned id. The 5 MIH block

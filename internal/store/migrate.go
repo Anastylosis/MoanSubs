@@ -90,7 +90,7 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 			return err
 		}
 	}
-	return nil
+	return refreshNameKeys(ctx, pool)
 }
 
 // migrationNames lists the embedded .sql files in filename order.
