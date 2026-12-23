@@ -21,8 +21,8 @@ git tag -a v0.3.0 -m "v0.3.0"
 git push origin v0.3.0
 ```
 
-The tag's annotation is rendered as a callout at the top of the release page,
-above the commit list — use it for what the commits cannot say on their own:
+The tag's annotation opens the release page, with the commits folded away
+below it — use it for what the commits cannot say on their own:
 
 ```bash
 git tag -a v0.3.0 -m "adds the work grouping UI
@@ -31,8 +31,8 @@ Existing releases and tracks are unaffected; migration 0019 is additive."
 git push origin v0.3.0
 ```
 
-The first line becomes the bold heading and the rest the body. A lightweight
-tag (`git tag v0.3.0`) simply omits the callout.
+The first line becomes the title and the rest the text. A lightweight
+tag (`git tag v0.3.0`) leaves only the commits.
 
 Every release also opens a linked **Discussion** in the *Announcements*
 category, seeded with the release body. Two consequences worth knowing:
