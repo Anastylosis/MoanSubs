@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"time"
 
 	"github.com/Anastylosis/MoanSubs/hash"
@@ -72,35 +71,24 @@ func phashColumns(r Release) (phashBig *int64, b0, b1, b2, b3, b4 *int16) {
 }
 
 // nameColumns computes the precomputed retrieval keys (migration 0003)
-// from r's name metadata via subs.Tokens/subs.Codes — the shared
+// from r's name metadata via subs.Keys — the shared
 // subtitlematch module is the single source of truth for tokenization, same
 // pattern as phashColumns.
 // Both return nil when r carries no name metadata at all, so metadata-less
 // releases keep NULL retrieval columns and stay outside the partial GIN
 // indexes. Sorted for deterministic storage.
 func nameColumns(r Release) (tokens, codes []string) {
-	// Field by field, as subs.NewIndex does: joined, only the last name would
-	// lose what tools add to its end, and a code could form across two of them.
-	for _, name := range nameParts(r) {
-		tokens = append(tokens, subs.Tokens(name)...)
-		codes = append(codes, subs.Codes(name)...)
+	scene := subs.SceneRef{Performers: r.Performers}
+	if r.Stem != nil {
+		scene.Stem = *r.Stem
 	}
-	slices.Sort(tokens)
-	slices.Sort(codes)
-	return slices.Compact(tokens), slices.Compact(codes)
-}
-
-// nameParts lists the names subs.NewIndex reads from a scene: stem, title,
-// studio, performers. The release date is deliberately absent — it isn't a name
-// (the scorer compares it as a separate signal, not via tokens).
-func nameParts(r Release) []string {
-	parts := make([]string, 0, 3+len(r.Performers))
-	for _, p := range []*string{r.Stem, r.Title, r.Studio} {
-		if p != nil {
-			parts = append(parts, *p)
-		}
+	if r.Title != nil {
+		scene.Title = *r.Title
 	}
-	return append(parts, r.Performers...)
+	if r.Studio != nil {
+		scene.Studio = *r.Studio
+	}
+	return subs.Keys(scene)
 }
 
 // CreateRelease inserts r and returns its assigned id. The 5 MIH block

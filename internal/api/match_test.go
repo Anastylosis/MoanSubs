@@ -292,7 +292,7 @@ func TestMatchRetrievalKeys_CapsTokensAndCodes(t *testing.T) {
 	}
 	blob := strings.Join(words, " ")
 
-	tokens, codes := matchRetrievalKeys(blob)
+	tokens, codes := matchRetrievalKeys(blob, "", "", nil)
 	if len(tokens) > MaxSearchQueryTokens {
 		t.Errorf("len(tokens) = %d, want <= %d", len(tokens), MaxSearchQueryTokens)
 	}
@@ -306,12 +306,19 @@ func TestMatchRetrievalKeys_CapsTokensAndCodes(t *testing.T) {
 // that boundary must never appear.
 func TestMatchRetrievalKeys_TruncatesLongInputLikeSearch(t *testing.T) {
 	blob := strings.Repeat("a", MaxSearchQueryLen) + " markertoken"
-	tokens, _ := matchRetrievalKeys(blob)
+	tokens, _ := matchRetrievalKeys(blob, "", "", nil)
 	for _, tok := range tokens {
 		if strings.Contains(tok, "markertoken") {
 			t.Errorf("tokens = %v, want the input truncated to %d runes before %q",
 				tokens, MaxSearchQueryLen, "markertoken")
 		}
+	}
+}
+
+// A name without words is found by itself.
+func TestMatchRetrievalKeys_NumbersOnly(t *testing.T) {
+	if tokens, _ := matchRetrievalKeys("01", "", "", nil); len(tokens) != 1 {
+		t.Errorf("tokens = %v", tokens)
 	}
 }
 

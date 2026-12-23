@@ -100,13 +100,12 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Retrieval keys come from the full blob (name + creator evidence),
+	// Retrieval keys come from all names (name + creator evidence),
 	// exactly the token set NewIndex would index this query under — capped
 	// the same way /search caps its own q (WP-S8), since nothing else here
 	// bounds how many tokens an attacker-chosen name/stem/performers list
 	// can expand into.
-	blob := strings.Join(append([]string{req.Stem, req.Title, req.Studio}, req.Performers...), " ")
-	tokens, codes := matchRetrievalKeys(blob)
+	tokens, codes := matchRetrievalKeys(req.Stem, req.Title, req.Studio, req.Performers)
 
 	candidates, err := s.Store.LookupByNameCandidates(ctx, tokens, codes)
 	if err != nil {
@@ -208,11 +207,23 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 // entries per list, truncated silently rather than rejected. Without this, a
 // pathological stem/title/studio/performers combination turns one request
 // into an unbounded GIN array-overlap scan.
-func matchRetrievalKeys(blob string) (tokens, codes []string) {
-	if blobRunes := []rune(blob); len(blobRunes) > MaxSearchQueryLen {
-		blob = string(blobRunes[:MaxSearchQueryLen])
+func matchRetrievalKeys(stem, title, studio string, performers []string) (tokens, codes []string) {
+	left := MaxSearchQueryLen
+	cut := func(name string) string {
+		runes := []rune(name)
+		runes = runes[:min(left, len(runes))]
+		left -= len(runes)
+		return string(runes)
 	}
-	return atMost(subs.Tokens(blob), MaxSearchQueryTokens), atMost(subs.Codes(blob), MaxSearchQueryTokens)
+	scene := subs.SceneRef{Stem: cut(stem), Title: cut(title), Studio: cut(studio)}
+	for _, p := range performers {
+		if left == 0 {
+			break
+		}
+		scene.Performers = append(scene.Performers, cut(p))
+	}
+	tokens, codes = subs.Keys(scene)
+	return atMost(tokens, MaxSearchQueryTokens), atMost(codes, MaxSearchQueryTokens)
 }
 
 func atMost(list []string, n int) []string { return list[:min(n, len(list))] }
