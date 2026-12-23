@@ -306,7 +306,7 @@ server-side.
 #### Stash-box lookups (`Find on stash-box`)
 
 Next to the `stash_endpoint` select, `/upload` offers a "Find on
-stash-box" button (`internal/stashbox`'s minimal GraphQL client,
+stash-box" button (`internal/stashbox`, over `stashbox-go`,
 `POST /api/v1/stashbox/lookup`): given the fingerprint already on the
 form (or a pasted scene id in `stash_id`, which wins), it looks the scene
 up on the selected endpoint and fills in title/date/studio/performers/

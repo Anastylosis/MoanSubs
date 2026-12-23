@@ -34,7 +34,7 @@ func (f *fakeBox) handler(t *testing.T) http.HandlerFunc {
 		if ct := r.Header.Get("Content-Type"); ct != "application/json" {
 			t.Errorf("Content-Type = %q, want application/json", ct)
 		}
-		var req gqlRequest
+		var req struct{ Query string }
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			t.Fatalf("decoding request body: %v", err)
 		}
@@ -44,7 +44,7 @@ func (f *fakeBox) handler(t *testing.T) http.HandlerFunc {
 			return
 		}
 		if f.gqlErr != "" {
-			_ = json.NewEncoder(w).Encode(gqlResponse{Errors: []gqlError{{Message: f.gqlErr}}})
+			_ = json.NewEncoder(w).Encode(map[string]any{"errors": []map[string]string{{"message": f.gqlErr}}})
 			return
 		}
 
@@ -56,7 +56,7 @@ func (f *fakeBox) handler(t *testing.T) http.HandlerFunc {
 			field, payload = "findScenesBySceneFingerprints", json.RawMessage("["+string(f.scenes)+"]")
 		case strings.Contains(req.Query, "findScene("):
 			field, payload = "findScene", f.scene
-		case strings.Contains(req.Query, "searchScene"):
+		case strings.Contains(req.Query, "searchScene("):
 			field, payload = "searchScene", f.scenes
 		default:
 			t.Fatalf("unrecognized query: %s", req.Query)
@@ -68,11 +68,11 @@ func (f *fakeBox) handler(t *testing.T) http.HandlerFunc {
 		if err != nil {
 			t.Fatalf("marshaling data: %v", err)
 		}
-		_ = json.NewEncoder(w).Encode(gqlResponse{Data: data})
+		_ = json.NewEncoder(w).Encode(map[string]json.RawMessage{"data": data})
 	}
 }
 
-const wireScene = `{"id":"c72cba4a-1e2b-4f0e-8f3a-1234567890ab","title":"A Scene","date":"2024-01-02",` +
+const wireScene = `{"id":"c72cba4a-1e2b-4f0e-8f3a-1234567890ab","title":"A Scene","release_date":"2024-01-02",` +
 	`"studio":{"name":"A Studio"},"performers":[{"performer":{"name":"Alice"}},{"performer":{"name":"Bob"}}]}`
 
 func wantScene() Scene {
@@ -193,7 +193,7 @@ func TestClient_GraphQLErrorSurfaces(t *testing.T) {
 
 	c := New(ts.URL, "k")
 	c.AllowPrivate = true
-	_, err := c.FindSceneByFingerprint(context.Background(), "OSHASH", "x", 0)
+	_, err := c.FindSceneByFingerprint(context.Background(), "OSHASH", "abc123", 0)
 	if err == nil || !strings.Contains(err.Error(), "malformed fingerprint") {
 		t.Errorf("FindSceneByFingerprint error = %v, want it to mention the GraphQL error", err)
 	}

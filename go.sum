@@ -2,6 +2,8 @@ github.com/Anastylosis/mediahash v0.1.0 h1:t4la5dvzfuUOPnZNTzsdH4meL64xVeb9e99c/
 github.com/Anastylosis/mediahash v0.1.0/go.mod h1:NhWpDrAH5Z8Y8vUeix4UV1MCzAHfrFH7vNwJGrNcYtE=
 github.com/Anastylosis/stash-go v1.1.0 h1:vTAMrU+lYW4j4pLLDjQiKQB9KahBRtFHhou8pbHzSiY=
 github.com/Anastylosis/stash-go v1.1.0/go.mod h1:KVTlDG99A9Hd6xenE1GWXdXmvZb2RniNSo5VyZ1Q1HI=
+github.com/Anastylosis/stashbox-go v0.2.0 h1:fc+BwTqZtTObcP/w8/LVxP+Lcdcv7rptVnaA+crvwWw=
+github.com/Anastylosis/stashbox-go v0.2.0/go.mod h1:SB2rt5oPJKr8UtodkpsfQ9vT2eRUgZot72oBAYmvro8=
 github.com/Anastylosis/subtitlematch v0.2.0 h1:0JGExIni1N+hBzPrQ+4Ak7j3fOy/jM//OGRgIw902Qw=
 github.com/Anastylosis/subtitlematch v0.2.0/go.mod h1:0YKmaHxxYAp8P+aPlnXMgaZoNMnPOM0C5QGu0u6f5d0=
 github.com/agnivade/levenshtein v1.2.2 h1:fI8RgiztYX1Nn5pBHHqQ9EMCCklhrmXqPRIedFmx5M4=

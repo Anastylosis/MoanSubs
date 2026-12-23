@@ -320,8 +320,8 @@ you configured.
 ### Dependencies
 
 Dependencies are minimal by policy: pgx/v5, cobra, x/text and yaml.v3,
-plus two in-house modules (`stash-go` for Stash transport, `subtitlematch`
-for the name scorer). Adding one is a decision, not a convenience — a
+plus our own modules (such as `stash-go` for Stash transport, `stashbox-go`
+for stash-box lookups and `subtitlematch` for the name scorer). Adding one is a decision, not a convenience — a
 smaller dependency graph is a smaller supply-chain surface. CI runs
 `govulncheck` and image scans as informational checks; findings are triaged
 deliberately rather than auto-failing builds.

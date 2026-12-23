@@ -1,17 +1,19 @@
-// Package stashbox is a minimal GraphQL client for a stash-box instance
-// (stashdb.org and its siblings) -- stdlib net/http only, no web or
+// Package stashbox looks scenes up on a stash-box instance (stashdb.org and
+// its siblings) through stashbox-go, flattening
+// its scenes and refusing to dial private addresses.
 package stashbox
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
-	"io"
 	"net"
 	"net/http"
 	"syscall"
 	"time"
+
+	sbox "github.com/Anastylosis/stashbox-go"
 )
 
 // DefaultTimeout bounds one request to a stash-box: a stranger's
@@ -70,20 +72,6 @@ type Scene struct {
 	Performers []string `json:"performers"`
 }
 
-type gqlRequest struct {
-	Query     string         `json:"query"`
-	Variables map[string]any `json:"variables"`
-}
-
-type gqlError struct {
-	Message string `json:"message"`
-}
-
-type gqlResponse struct {
-	Data   json.RawMessage `json:"data"`
-	Errors []gqlError      `json:"errors"`
-}
-
 func (c *Client) httpClient() *http.Client {
 	if c.HTTPClient != nil {
 		return c.HTTPClient
@@ -129,89 +117,30 @@ func isPrivateOrLocalAddress(ip net.IP) bool {
 		ip.IsPrivate()
 }
 
-// do executes one GraphQL query/variables pair against c.Endpoint and
-// decodes the named top-level field of the response's data into out.
-func (c *Client) do(ctx context.Context, query string, variables map[string]any, field string, out any) error {
-	body, err := json.Marshal(gqlRequest{Query: query, Variables: variables})
-	if err != nil {
-		return fmt.Errorf("stashbox: encoding request: %w", err)
-	}
+// box is the client for one call: the shared library, over httpClient.
+func (c *Client) box() *sbox.Client {
+	return sbox.NewClient(c.Endpoint, sbox.WithAPIKey(c.APIKey), sbox.WithHTTPClient(c.httpClient()),
+		sbox.WithUserAgent("moansubs"), sbox.WithMaxResponseBytes(4<<20), sbox.WithSceneFields(sceneFields))
+}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.Endpoint, bytes.NewReader(body))
-	if err != nil {
-		return fmt.Errorf("stashbox: building request: %w", err)
-	}
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("ApiKey", c.APIKey)
-
-	resp, err := c.httpClient().Do(req)
-	if err != nil {
-		return fmt.Errorf("stashbox: request to %s: %w", c.Endpoint, err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
-		return fmt.Errorf("stashbox: %s answered with a redirect (%d): %w", c.Endpoint, resp.StatusCode, ErrRedirected)
-	}
-	switch resp.StatusCode {
-	case http.StatusUnauthorized:
+// wireError adds this package's sentinels to the library's.
+func wireError(err error) error {
+	switch {
+	case errors.Is(err, sbox.ErrUnauthorized):
 		return ErrUnauthorized
-	case http.StatusTooManyRequests:
+	case errors.Is(err, sbox.ErrRateLimited):
 		return ErrRateLimited
+	case errors.Is(err, sbox.ErrRedirect):
+		return fmt.Errorf("%w: %w", ErrRedirected, err)
 	}
-
-	raw, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	if err != nil {
-		return fmt.Errorf("stashbox: reading response: %w", err)
-	}
-	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("stashbox: %s answered %d", c.Endpoint, resp.StatusCode)
-	}
-
-	var gr gqlResponse
-	if err := json.Unmarshal(raw, &gr); err != nil {
-		return fmt.Errorf("stashbox: decoding response: %w", err)
-	}
-	if len(gr.Errors) > 0 {
-		return fmt.Errorf("stashbox: %s", gr.Errors[0].Message)
-	}
-
-	var fields map[string]json.RawMessage
-	if err := json.Unmarshal(gr.Data, &fields); err != nil {
-		return fmt.Errorf("stashbox: decoding data: %w", err)
-	}
-	value, ok := fields[field]
-	if !ok || string(value) == "null" {
-		return nil
-	}
-	if err := json.Unmarshal(value, out); err != nil {
-		return fmt.Errorf("stashbox: decoding %s: %w", field, err)
-	}
-	return nil
+	return err
 }
 
-const sceneFragment = `id title date studio { name } performers { performer { name } }`
+// sceneFields asks for no more than Scene holds; ThePornDB has gaps in the rest.
+const sceneFields = ` id title release_date studio { name } performers { performer { name } } `
 
-// sceneWire is the wire shape a stash-box scene actually comes back as
-// (studio and each performer are objects, not bare strings) -- Scene is
-// what the rest of this codebase wants, so every query decodes into this
-// first and flattens it.
-type sceneWire struct {
-	ID     string `json:"id"`
-	Title  string `json:"title"`
-	Date   string `json:"date"`
-	Studio *struct {
-		Name string `json:"name"`
-	} `json:"studio"`
-	Performers []struct {
-		Performer struct {
-			Name string `json:"name"`
-		} `json:"performer"`
-	} `json:"performers"`
-}
-
-func (w sceneWire) flatten() Scene {
-	s := Scene{ID: w.ID, Title: w.Title, Date: w.Date}
+func flatten(w sbox.Scene) Scene {
+	s := Scene{ID: w.ID, Title: w.Title, Date: w.ReleaseDate}
 	if w.Studio != nil {
 		s.Studio = w.Studio.Name
 	}
@@ -222,25 +151,16 @@ func (w sceneWire) flatten() Scene {
 }
 
 // FindSceneByFingerprint looks up scenes by a single fingerprint;
-// algorithm is one of "OSHASH", "PHASH", "MD5". Uses
-// findScenesBySceneFingerprints, the query Stash itself sends: the older
-// findScenesByFingerprint is absent on ThePornDB's compatible API.
+// algorithm is "OSHASH" or "PHASH". The library sends no duration: ThePornDB
+// lacks the field, and a hash hit is strong evidence on its own.
 func (c *Client) FindSceneByFingerprint(ctx context.Context, algorithm, hash string, _ int) ([]Scene, error) {
-	const query = `query($fingerprints: [[FingerprintQueryInput!]!]!) {
-		findScenesBySceneFingerprints(fingerprints: $fingerprints) { ` + sceneFragment + ` }
-	}`
-	// No duration in the input: ThePornDB's FingerprintQueryInput lacks the
-	// field, and a hash hit is strong evidence on its own.
-	fingerprint := map[string]any{"hash": hash, "algorithm": algorithm}
-	var wire [][]sceneWire
-	if err := c.do(ctx, query, map[string]any{"fingerprints": [][]map[string]any{{fingerprint}}}, "findScenesBySceneFingerprints", &wire); err != nil {
-		return nil, err
+	found, err := c.box().FindScenesByFingerprints(ctx, [][]sbox.Hash{{{Algorithm: sbox.Algorithm(algorithm), Value: hash}}})
+	if err != nil {
+		return nil, wireError(err)
 	}
 	var out []Scene
-	for _, group := range wire {
-		for _, w := range group {
-			out = append(out, w.flatten())
-		}
+	for _, w := range found[0] {
+		out = append(out, flatten(w))
 	}
 	return out, nil
 }
@@ -249,33 +169,31 @@ func (c *Client) FindSceneByFingerprint(ctx context.Context, algorithm, hash str
 // WP-C9b spec). Returns (nil, nil) when the id doesn't exist on this
 // endpoint -- an unknown id is an empty result, not an error.
 func (c *Client) FindScene(ctx context.Context, id string) (*Scene, error) {
-	const query = `query($id: ID!) {
-		findScene(id: $id) { ` + sceneFragment + ` }
-	}`
-	var wire *sceneWire
-	if err := c.do(ctx, query, map[string]any{"id": id}, "findScene", &wire); err != nil {
-		return nil, err
+	w, found, err := c.box().FindScene(ctx, id)
+	if err != nil || !found {
+		return nil, wireError(err)
 	}
-	if wire == nil {
-		return nil, nil
-	}
-	scene := wire.flatten()
+	scene := flatten(*w)
 	return &scene, nil
 }
 
 // SearchScene runs a free-text title search -- the fallback when neither a
-// fingerprint nor a UUID is at hand.
+// fingerprint nor a UUID is at hand. It sends the older searchScene itself:
+// ThePornDB lacks the searchScenes that the library calls.
 func (c *Client) SearchScene(ctx context.Context, term string) ([]Scene, error) {
-	const query = `query($term: String!) {
-		searchScene(term: $term) { ` + sceneFragment + ` }
-	}`
-	var wire []sceneWire
-	if err := c.do(ctx, query, map[string]any{"term": term}, "searchScene", &wire); err != nil {
-		return nil, err
+	data, err := c.box().Execute(ctx, `query($term: String!) { searchScene(term: $term) {`+sceneFields+`} }`, map[string]any{"term": term})
+	if err != nil {
+		return nil, wireError(err)
 	}
-	out := make([]Scene, len(wire))
-	for i, w := range wire {
-		out[i] = w.flatten()
+	var r struct {
+		SearchScene []sbox.Scene `json:"searchScene"`
+	}
+	if err := json.Unmarshal(data, &r); err != nil {
+		return nil, fmt.Errorf("stashbox: decoding searchScene: %w", err)
+	}
+	out := make([]Scene, len(r.SearchScene))
+	for i, w := range r.SearchScene {
+		out[i] = flatten(w)
 	}
 	return out, nil
 }
