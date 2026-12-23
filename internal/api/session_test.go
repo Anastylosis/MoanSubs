@@ -444,7 +444,7 @@ func TestRotateToken_WrongOriginRejected(t *testing.T) {
 	// The old token must still work — a rejected rotation must not have
 	// happened.
 	upload := doUpload(t, ts, oldToken, map[string]any{
-		"oshash": "b0b0b0b0b0b0b0b0", "duration_ms": 4000, "lang": "en", "body": basicSRT,
+		"oshash": "b0b0b0b0b0b0b0b0", "duration_ms": 14000, "lang": "en", "body": basicSRT,
 	})
 	defer func() { _ = upload.Body.Close() }()
 	if upload.StatusCode != http.StatusCreated {
