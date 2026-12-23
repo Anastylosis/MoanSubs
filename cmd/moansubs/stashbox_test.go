@@ -25,7 +25,7 @@ type fakeBox struct {
 
 func boxScene(id, title, date string) map[string]any {
 	return map[string]any{
-		"id": id, "title": title, "date": date,
+		"id": id, "title": title, "release_date": date,
 		"studio":     map[string]any{"name": "Studio X"},
 		"performers": []map[string]any{{"performer": map[string]any{"name": "Ann"}}},
 	}
