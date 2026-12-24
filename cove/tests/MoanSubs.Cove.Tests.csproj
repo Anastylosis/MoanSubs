@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <!-- Cove supplies its assemblies to an extension; a test has to bring them. -->
+    <CoveStripHostProvidedAssemblies>false</CoveStripHostProvidedAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <ProjectReference Include="../src/MoanSubs.Cove.csproj" />
+    <Using Include="Xunit" />
+    <None Include="../../testdata/matching/cases.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

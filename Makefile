@@ -32,6 +32,14 @@ plugin: ## Build the Stash plugin exec binary for linux/amd64 and linux/arm64 in
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -ldflags="-s -w" -o plugin/dist/moansubs-plugin-linux-amd64 ./plugin
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build -trimpath -ldflags="-s -w" -o plugin/dist/moansubs-plugin-linux-arm64 ./plugin
 
+.PHONY: cove
+cove: ## Build the Cove extension ZIP into ./dist-cove/ (needs the .NET 10 SDK).
+	scripts/cove-package.sh 0.0.0
+
+.PHONY: cove-test
+cove-test: ## Run the Cove extension's tests (needs the .NET 10 SDK).
+	cd cove && dotnet test --project tests
+
 .PHONY: test
 test: ## Run unit tests with race detector.
 	# With DATABASE_URL set, each package gets its own database

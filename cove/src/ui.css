@@ -1,0 +1,16 @@
+.moansubs { display: flex; flex-direction: column; gap: 0.6rem; padding: 1rem; font-size: 0.875rem; }
+.moansubs a { color: var(--color-accent); }
+.moansubs-line, .moansubs-track { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.moansubs-line:empty { display: none; }
+.moansubs-muted { color: var(--color-secondary); font-size: 0.8rem; }
+.moansubs-card, .moansubs-note { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.6rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.4rem; background: var(--color-card); overflow-wrap: anywhere; }
+.moansubs-note { align-items: flex-start; }
+.moansubs-note.moansubs-good { border-color: #2f9e5b; }
+.moansubs-note.moansubs-bad { border-color: #d64545; }
+.moansubs-badge { padding: 0.05rem 0.45rem; border: 1px solid var(--color-border); border-radius: 0.3rem; font-size: 0.75rem; }
+.moansubs-badge.moansubs-good { border-color: #2f9e5b; }
+.moansubs-badge.moansubs-warn { border-color: #c98a1b; }
+.moansubs-button { padding: 0.25rem 0.75rem; border: 1px solid var(--color-border); border-radius: 0.3rem; background: var(--color-surface); color: var(--color-foreground); cursor: pointer; }
+.moansubs-button:hover:not(:disabled) { background: var(--color-card-hover); }
+.moansubs-button:disabled { opacity: 0.5; cursor: default; }
+.moansubs-push { margin-left: auto; }

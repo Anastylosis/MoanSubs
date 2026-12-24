@@ -30,8 +30,9 @@ go.work.sum
 
 # GoReleaser output
 dist/
-# scripts/plugin-package.sh output
+# scripts/plugin-package.sh and scripts/cove-package.sh output
 dist-plugin/
+dist-cove/
 
 # Editor/IDE
 .idea/

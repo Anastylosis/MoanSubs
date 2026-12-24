@@ -1,0 +1,47 @@
+{
+  "id": "com.anastylosis.moansubs",
+  "name": "MoanSubs",
+  "version": "0.0.0",
+  "description": "Search and download subtitles for your videos from a MoanSubs server.",
+  "author": "Anastylosis",
+  "url": "https://github.com/Anastylosis/MoanSubs",
+  "kind": "extension",
+  "categories": ["metadata", "integration"],
+  "minCoveVersion": "1.9.0",
+  "entryDll": "MoanSubs.Cove.dll",
+  "jsBundle": "ui.mjs",
+  "cssBundle": "ui.css",
+  "settings": [
+    {
+      "name": "server_url",
+      "type": "STRING",
+      "displayName": "MoanSubs server URL",
+      "description": "Leave empty for the public node (https://moansubs.org)."
+    },
+    {
+      "name": "languages",
+      "type": "STRING",
+      "displayName": "Preferred languages",
+      "description": "Language tags in order of preference, separated by commas (e.g. en,pl). Sorts the tracks, never hides one."
+    },
+    {
+      "name": "preferred_kind",
+      "type": "STRING",
+      "displayName": "Preferred subtitle kind",
+      "description": "One of default, cc, sdh, forced, other. Sorts after the language."
+    },
+    {
+      "name": "skip_generated",
+      "type": "BOOLEAN",
+      "displayName": "Hide machine-generated subtitles",
+      "description": "The tab says how many it left out."
+    },
+    {
+      "name": "exact_mode",
+      "type": "BOOLEAN",
+      "displayName": "Full-hash lookup",
+      "description": "Finds looser matches, but shows the server operator the exact fingerprints of your files."
+    }
+  ],
+  "permissions": { "network": ["moansubs.org"], "scraperRuntime": [], "downloaderRuntime": [] }
+}

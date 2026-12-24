@@ -8,6 +8,9 @@
 # Docs (not needed in build)
 *.md
 
+# Its own .NET project, not part of the server
+cove/
+
 # Build artifacts
 dist/
 /moansubs
