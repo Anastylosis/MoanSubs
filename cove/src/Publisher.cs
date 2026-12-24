@@ -155,6 +155,17 @@ internal sealed class Publisher(MoanSubsClient client)
         }
     }
 
+    /// <param name="withTitle">The server shows the title to everyone, so it goes along only when told.</param>
+    public async Task<RequestResult> RequestAsync(VideoInfo video, string? lang, bool withTitle, CancellationToken ct)
+    {
+        var oshash = Hashes.ParseOshash(video.Oshash)
+            ?? throw new MoanSubsException("This video has no oshash yet. Rescan it in Cove first.");
+        lang = Text(lang, int.MaxValue) ?? throw new MoanSubsException("Say which language you want.");
+        return await client.RequestAsync(new(oshash,
+            Hashes.ParsePhash(video.Phash) is { } p ? Hashes.FormatPhash(p) : null,
+            video.DurationMs, lang, withTitle ? Text(video.Title, 300) : null), ct);
+    }
+
     public async Task RequireDetailsAsync(CancellationToken ct)
     {
         if (!await client.HasAsync("metadata", ct))

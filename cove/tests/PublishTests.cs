@@ -262,6 +262,23 @@ public sealed class PublishTests : IDisposable
     }
 
     [Fact]
+    public async Task Request_sends_the_title_only_when_told()
+    {
+        _answers["POST /api/v1/requests"] = _ => (200, """{"id":1,"lang":"de","people":3,"available":true,"release_id":7}""");
+        var publisher = new Publisher(Client());
+        Assert.Equal(new("de", 3, true, "https://subs.example.test/release/7"), await publisher.RequestAsync(Video(1), " de ", false, Ct));
+        var body = Sent("POST /api/v1/requests");
+        Assert.Equal("de", body.GetProperty("lang").GetString());
+        Assert.False(body.TryGetProperty("title", out _));
+
+        _sent.Clear();
+        await publisher.RequestAsync(Video(1), "de", true, Ct);
+        Assert.Equal("Example 1", Sent("POST /api/v1/requests").GetProperty("title").GetString());
+        await Assert.ThrowsAsync<MoanSubsException>(() => publisher.RequestAsync(Video(1), " ", true, Ct));
+        await Assert.ThrowsAsync<MoanSubsException>(() => new Publisher(Client(null)).RequestAsync(Video(1), "de", false, Ct));
+    }
+
+    [Fact]
     public async Task Fit_and_take_it_back()
     {
         const string path = "/api/v1/subtitles/5/fit";

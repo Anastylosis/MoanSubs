@@ -162,6 +162,12 @@ internal sealed class MoanSubsClient(HttpClient http, string baseUrl, string? to
         SendAsync<Preview>(HttpMethod.Get,
             $"/api/v1/subtitles/{id}/preview" + (forRelease > 0 ? $"?for_release={forRelease}" : ""), null, false, ct);
 
+    public async Task<RequestResult> RequestAsync(SubtitleRequest request, CancellationToken ct)
+    {
+        var r = await SendAsync<RequestAnswer>(HttpMethod.Post, "/api/v1/requests", request, true, ct);
+        return new(r.Lang, r.People, r.Available, r is { Available: true, ReleaseId: > 0 } ? $"{_base}/release/{r.ReleaseId}" : null);
+    }
+
     /// <summary>Says whether a track lined up with a release: 1, -1, or 0 to take the report back.</summary>
     public async Task<FitCounts> FitAsync(long track, long release, int value, CancellationToken ct)
     {

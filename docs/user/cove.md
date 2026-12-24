@@ -50,9 +50,20 @@ the same file, orange for another encode. For this, the extension looks up the
 videos on every page of cards you open. It sends the same shortened fingerprints
 as a search, never whole ones, and no names.
 
+## Asking for a subtitle
+
+When nothing is found, or nothing in one of your preferred languages, a form under
+the results lets you ask for it. The website's **Requests** page then lists the
+video, with the number of people who want it.
+
+That page is public. The video's title is shown there only if you tick the box;
+without it, people see "Untitled video" and the length, which tells them little.
+If the server has a
+subtitle in that language already, you get a link to it instead.
+
 ## Sharing and voting
 
-Both need an account on the server. Copy its upload token from the website's
+These and asking for a subtitle need an account on the server. Copy its upload token from the website's
 `/me` page to **Settings → Extensions → MoanSubs account**. The Subtitles tab
 then has:
 
@@ -105,7 +116,7 @@ away, or keeps refusing for two hours, the job fails and says how far it got.
 |---|---|
 | Search, preview | permission to see the video |
 | Badges | permission to see all videos |
-| Download, share, vote, say whether one fits | permissions to write files and to scan the library |
+| Download, share, vote, ask for a subtitle, say whether one fits | permissions to write files and to scan the library |
 | Token, settings, jobs | permission to configure extensions |
 
 ## Settings

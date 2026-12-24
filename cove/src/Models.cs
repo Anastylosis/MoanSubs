@@ -169,6 +169,11 @@ internal sealed record Preview
     public List<List<PreviewLine>>? Sections { get; init; }
 }
 
+/// <summary>The title is optional, because the server shows it to everyone.</summary>
+internal sealed record SubtitleRequest(string Oshash, string? Phash, long DurationMs, string Lang, string? Title);
+
+internal sealed record RequestAnswer(string Lang, int People, bool Available, long ReleaseId);
+
 internal sealed record FitRequest(long ReleaseId, bool Fits);
 
 internal sealed record FitCounts(int Fits, int Misfits);
@@ -203,8 +208,12 @@ internal sealed record Candidate
 }
 
 /// <param name="Features">What the server can do, for what the tab may offer.</param>
+/// <param name="Languages">The preference, so the tab can tell that one of them is missing.</param>
 internal sealed record SearchResult(
-    List<Candidate> Candidates, int HiddenGenerated, bool PhashKnown, IReadOnlyList<string> Features);
+    List<Candidate> Candidates, int HiddenGenerated, bool PhashKnown, IReadOnlyList<string> Features, IReadOnlyList<string> Languages);
+
+/// <param name="Available">There is one already, at <paramref name="Url"/>, and nothing was asked.</param>
+internal sealed record RequestResult(string Lang, int People, bool Available, string? Url);
 
 /// <summary>What the badge on a video card says; no confidence when there is nothing.</summary>
 internal sealed record BadgeStatus(int Matches, string? Best);

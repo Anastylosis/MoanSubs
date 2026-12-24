@@ -169,6 +169,51 @@ function FitLine({ path, c, hasToken }) {
     error ? h("div", { className: "moansubs-note moansubs-bad", role: "status" }, error) : null);
 }
 
+const baseLang = (lang) => String(lang).toLowerCase().split(/[-_]/)[0];
+
+// The preferred languages that none of the candidates has, or null when there is nothing to ask for.
+function wanted(result) {
+  const found = new Set(result.candidates.flatMap((c) => (c.release.tracks || []).map((t) => baseLang(t.lang))));
+  const missing = result.languages.filter((l) => !found.has(baseLang(l)));
+  return result.candidates.length && !missing.length ? null : missing;
+}
+
+function RequestForm({ path, missing, hasToken }) {
+  const [lang, setLang] = useState(missing[0] || "");
+  const [title, setTitle] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [answer, setAnswer] = useState(null);
+
+  async function ask() {
+    setBusy(true);
+    setAnswer(null);
+    try {
+      const r = await send(path, "POST", { lang, withTitle: title });
+      const link = r.available && /^https?:/.test(r.url || "") ? r.url : null;
+      setAnswer(r.available
+        ? ["The server has one already" + (link ? ": " : "."), link && h("a", { key: "a", href: link, target: "_blank", rel: "noopener noreferrer" }, link)]
+        : "Asked for " + r.lang + ". " + (r.people === 1 ? "You are the first." : r.people + " people want it."));
+    } catch (e) {
+      setAnswer(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return h("div", { className: "moansubs-card" },
+    h("div", null, "Ask for a subtitle in another language, or for the first one. The server shows how many people want it."),
+    h("div", { className: "moansubs-line" },
+      h("input", { className: "moansubs-input", "aria-label": "Language", placeholder: "Language, such as en", maxLength: 35, value: lang, onChange: (e) => setLang(e.target.value) }),
+      h("label", null,
+        h("input", { type: "checkbox", checked: title, onChange: (e) => setTitle(e.target.checked) }),
+        " Show this video's title publicly, so that people know what to look for"),
+      button("Request", {
+        disabled: busy || !hasToken || !lang.trim(), onClick: ask,
+        title: hasToken ? undefined : "Asking needs an upload token; see Settings → Extensions.",
+      })),
+    answer ? h("div", { role: "status" }, answer) : null);
+}
+
 function TrackRow({ track, c, path, busy, can, voting, onDownload }) {
   const vote = useVote(track);
   const [preview, setPreview] = useState(null);
@@ -342,6 +387,7 @@ function SubtitlesTab({ entityId }) {
   });
 
   const can = (name) => !!result && result.features.includes(name);
+  const missing = result && share && can("requests") ? wanted(result) : null;
   const hidden = result ? result.hidden_generated : 0;
   return h("div", { className: "moansubs" },
     h("div", { className: "moansubs-line" },
@@ -372,7 +418,8 @@ function SubtitlesTab({ entityId }) {
       ? result.candidates.map((c, i) =>
           h(CandidateCard, { key: c.release.id + "-" + c.sibling_of + "-" + i, c, busy: !!busy, can, onDownload: download,
             path: ROOT + entityId + "/subtitles", voting: share ? { hasToken: share.has_token } : null }))
-      : null);
+      : null,
+    missing ? h(RequestForm, { key: entityId, path: ROOT + entityId + "/request", missing, hasToken: share.has_token }) : null);
 }
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -453,8 +500,8 @@ function AccountPanel() {
 
   return h("div", { className: "moansubs" },
     h("div", { className: "moansubs-muted" },
-      "Sharing and voting need the upload token of a MoanSubs account; finding and downloading do not. "
-      + "Everyone who may download here then shares and votes with that account. The token is not shown again."),
+      "Sharing, voting and asking for subtitles need the upload token of a MoanSubs account; finding and downloading do not. "
+      + "Everyone who may download here then uses that account. The token is not shown again."),
     h("div", { className: "moansubs-line" },
       h("input", {
         className: "moansubs-input", type: "password", autoComplete: "off", "aria-label": "Upload token",
