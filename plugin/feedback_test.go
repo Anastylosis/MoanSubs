@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -58,6 +59,41 @@ func TestContribute_WaitsForTheLimit(t *testing.T) {
 	st := &contributeStats{}
 	if err := a.sendMetadata(context.Background(), []client.MetadataEntry{{OSHash: "0123456789abcdef"}}, st); err != nil || st.Recorded != 1 || st.Errors != 0 {
 		t.Errorf("err = %v, stats %+v; want it recorded", err, st)
+	}
+}
+
+func TestFit(t *testing.T) {
+	var calls []string
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			ReleaseID int64 `json:"release_id"`
+			Fits      bool  `json:"fits"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		calls = append(calls, r.Method+" "+r.URL.RequestURI())
+		if r.Method == http.MethodDelete {
+			w.WriteHeader(http.StatusNoContent)
+			return
+		}
+		if body.ReleaseID != 7 || body.Fits {
+			t.Errorf("body = %+v, want release 7 and no fit", body)
+		}
+		_, _ = w.Write([]byte(`{"fits":1,"misfits":2}`))
+	}))
+	defer ts.Close()
+	a := &app{ms: client.New(ts.URL, "tok")}
+	res, err := a.fit(context.Background(), 5, 7, -1)
+	if err != nil || res != (fitResult{Fits: 1, Misfits: 2}) {
+		t.Errorf("fit = %+v, %v", res, err)
+	}
+	if _, err := a.fit(context.Background(), 5, 7, 0); err != nil {
+		t.Error(err)
+	}
+	if len(calls) != 2 || calls[1] != "DELETE /api/v1/subtitles/5/fit?release_id=7" {
+		t.Errorf("calls = %q", calls)
+	}
+	if _, err := a.fit(context.Background(), 5, 7, 2); err == nil {
+		t.Error("a value of 2 was accepted")
 	}
 }
 

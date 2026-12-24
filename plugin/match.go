@@ -101,6 +101,11 @@ type Candidate struct {
 	// a guess that looks like a measurement is how a subtitle ends up
 	// quietly three seconds out with nothing on screen to explain it.
 	SiblingOffsetSource string `json:"sibling_offset_source,omitempty"`
+	// SiblingFits and SiblingMisfits count the people who said whether it
+	// lined up; SiblingVerified is the server's verdict on them.
+	SiblingFits     int  `json:"sibling_fits,omitempty"`
+	SiblingMisfits  int  `json:"sibling_misfits,omitempty"`
+	SiblingVerified bool `json:"sibling_verified,omitempty"`
 }
 
 // rankCandidates filters bucket results down to real matches, client-side.
@@ -226,6 +231,7 @@ func siblingCandidates(r client.Release, deltaMs int64) []Candidate {
 			HammingDistance: -1, DurationDeltaMs: deltaMs,
 			CrossRelease: true,
 			SiblingOf:    sb.ReleaseID,
+			SiblingFits:  sb.Fits, SiblingMisfits: sb.Misfits, SiblingVerified: sb.SyncVerified,
 		}
 		if sb.OffsetMs != nil {
 			c.SiblingSyncKnown = true

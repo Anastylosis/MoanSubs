@@ -40,6 +40,14 @@ on for this server, you'll also see tallies and ▲/▼ buttons – see
 their times, how many lines there are, and the longest gap. The times are the
 ones you would get, with any sync shift applied. It writes nothing.
 
+## Does it fit?
+
+A subtitle made for another cut also has **Fits** and **Doesn't fit**. Once you
+have watched it with your file, press the one that is true: the next person with
+the same file sees the count. Press it again to take it back. For a subtitle made
+for your own file, vote it down with **Out of sync** instead. Both need an upload
+token.
+
 ## Downloading
 
 Click **Download** on the track you want. This writes a sidecar file next

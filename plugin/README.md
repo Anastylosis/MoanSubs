@@ -128,6 +128,9 @@ across different people's libraries is nearly never.
   restriction.
 - **Preview** opens a few lines of a track with their times, shifted the way
   the download would be. Shown when the server advertises `preview`.
+- **Fits / Doesn't fit** appear on a track made for another cut (feature
+  `fit`) and report on that track and the release the local file matched.
+  Other rows have no such pairing on the server.
 - **Download** writes `<video stem>.<lang>.srt` next to the scene file and
   triggers a metadata scan when needed. Regional language tags lose their
   region in the filename (`pt-BR` → `.pt.srt`) because Stash only attaches

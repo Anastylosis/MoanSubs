@@ -410,11 +410,13 @@
             esc(t.id) + '" data-up="' + esc(t.up || 0) + '" data-down="' + esc(t.down || 0) +
             '" data-downloads="' + esc(t.downloads || 0) +
             '" data-for-release="' + esc(c.sibling_of ? c.release.id : "") +
-            '">' +
+            '" data-verified="' + esc(c.sibling_verified ? 1 : "") +
+            '" data-fits="' + esc(c.sibling_fits || 0) + '" data-misfits="' + esc(c.sibling_misfits || 0) + '">' +
             "<span>" + esc(t.lang) + "</span>" + kind + ai +
             ' <span class="text-muted small ml-2">' + esc(t.license) + "</span>" +
             ' <span class="moansubs-counts text-muted small ml-2"></span>' +
             ' <span class="moansubs-vote-controls ml-2"></span>' +
+            ' <span class="moansubs-fit-controls ml-2"></span>' +
             ' <button class="btn btn-sm btn-secondary ml-auto mr-1 moansubs-preview" style="display:none">Preview</button>' +
             ' <button class="btn btn-sm btn-primary moansubs-dl" data-track="' +
             esc(t.id) + '" data-for-release="' + esc(c.sibling_of ? c.release.id : "") +
@@ -438,6 +440,7 @@
     decorateTrackRows(panel, votesEnabled, !!result.has_token);
     const has = (name) => (result.features || []).indexOf(name) !== -1;
     if (has("preview")) offerPreviews(panel);
+    if (has("fit")) offerFits(panel, !!result.has_token);
   }
 
   // element builds a node from text, never from markup: what goes in here
@@ -498,6 +501,66 @@
     }
   }
 
+  // -- Fit reports -------------------------------------------------------------
+
+  // Only for a subtitle made for another cut. One made for this very file has
+  // the "Out of sync" vote, and for a mere near-phash match the server has no
+  // pairing to attach a report to.
+  function offerFits(panel, hasToken) {
+    panel.querySelectorAll(".moansubs-track-row").forEach((row) => {
+      if (!row.dataset.forRelease) return;
+      const host = row.querySelector(".moansubs-fit-controls");
+      let mine = 0;
+      const text = element("span", "text-muted small mr-1");
+      const yes = element("button", "btn btn-sm btn-outline-success mr-1", "Fits");
+      const no = element("button", "btn btn-sm btn-outline-danger", "Doesn't fit");
+      const draw = () => {
+        text.textContent = "in sync: " + row.dataset.fits + " yes, " + row.dataset.misfits + " no" +
+          (row.dataset.verified ? " (confirmed)" : "");
+        yes.classList.toggle("active", mine === 1);
+        no.classList.toggle("active", mine === -1);
+      };
+      const report = async (value) => {
+        clearRowError(row);
+        yes.disabled = no.disabled = true;
+        const next = mine === value ? 0 : value;
+        try {
+          const res = await runOp({
+            mode: "fit", track_id: row.dataset.track,
+            release_id: row.dataset.forRelease, value: String(next),
+          });
+          if (next) {
+            row.dataset.fits = res.fits;
+            row.dataset.misfits = res.misfits;
+          } else {
+            const key = mine === 1 ? "fits" : "misfits";
+            row.dataset[key] = Math.max(0, Number(row.dataset[key]) - 1);
+          }
+          mine = next;
+          draw();
+        } catch (err) {
+          showRowError(row, err.message);
+        } finally {
+          yes.disabled = no.disabled = false;
+        }
+      };
+      yes.title = "I watched it with this file, and it lines up. Press again to take it back.";
+      no.title = "I watched it with this file, and it does not line up. Press again to take it back.";
+      if (!hasToken) {
+        yes.disabled = no.disabled = true;
+        yes.title = no.title = "set an upload token to say whether it fits";
+      }
+      yes.onclick = () => report(1);
+      no.onclick = () => report(-1);
+      host.append(text, yes, no);
+      draw();
+    });
+  }
+
+  // forRelease is the release the local file actually matched, sent only
+  // when the chosen track belongs to a different cut so the server can
+  // retime it. Omitted otherwise: a track fetched for its own release
+  // needs no shift and must come back exactly as authored.
   async function download(panel, sceneId, trackId, overwrite, forRelease) {
     const body = panel.querySelector(".moansubs-body");
     const note = document.createElement("div");
