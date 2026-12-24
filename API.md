@@ -168,7 +168,9 @@ spends the anonymous lookup budget honestly, though: **each entry costs one
 `lookup` token**, not the request as a whole – a 100-entry batch spends 100
 of the per-IP 300/min budget. A batch whose entry count exceeds what's left
 in the bucket gets `429` and spends nothing at all, the same all-or-nothing
-charge every entry count gets.
+charge every entry count gets. On a node whose budget is smaller than the
+batch, the batch goes through once the bucket is full, and the bucket then
+stays empty until the rest is paid off.
 
 ### `POST /api/v1/lookup/exact`
 

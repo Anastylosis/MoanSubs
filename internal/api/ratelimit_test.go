@@ -537,3 +537,46 @@ func TestRateLimiterRetryAfterN(t *testing.T) {
 		t.Errorf("RetryAfterN(100) = %v, want ~50s (a full bucket)", got)
 	}
 }
+
+func TestRateLimiterAllowN_MoreThanTheBucketHolds(t *testing.T) {
+	l := NewRateLimiterPerMinute(6)
+	now := time.Unix(1_000_000, 0)
+	l.now = func() time.Time { return now }
+	if !l.AllowN("k", 9) {
+		t.Fatal("a full bucket refused a request it can never hold; no wait would ever help")
+	}
+	if got := l.RetryAfterN("k", 9); got < 89*time.Second || got > 91*time.Second {
+		t.Errorf("RetryAfterN(9) = %v, want ~90s: three tokens of debt and a full bucket", got)
+	}
+	now = now.Add(80 * time.Second)
+	if l.AllowN("k", 9) {
+		t.Error("allowed before the debt was paid and the bucket full")
+	}
+	now = now.Add(10 * time.Second)
+	if !l.AllowN("k", 9) {
+		t.Error("refused after exactly the wait it named")
+	}
+}
+
+func TestRateLimiter_ZeroAllowsNothing(t *testing.T) {
+	if NewRateLimiter(0).Allow("k") {
+		t.Error("a budget of 0 let a request through")
+	}
+}
+
+func TestRateLimiterPrune_KeepsADebt(t *testing.T) {
+	l := NewRateLimiterPerMinute(6)
+	now := time.Unix(1_000_000, 0)
+	l.now = func() time.Time { return now }
+	l.AllowN("debt", 12) // six short of empty: two minutes to full
+	now = now.Add(90 * time.Second)
+	l.prune(now)
+	if len(l.buckets) != 1 {
+		t.Error("the debt was forgotten before it was paid")
+	}
+	now = now.Add(32 * time.Second)
+	l.prune(now)
+	if len(l.buckets) != 0 {
+		t.Error("a full bucket was kept")
+	}
+}

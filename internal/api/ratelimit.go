@@ -177,6 +177,10 @@ func (l *RateLimiter) Allow(key string) bool {
 // the batch lookup endpoint charges one token per entry instead of one per
 // request, and that charge has to be atomic – n separate Allow calls could
 // interleave with another request's own spend on the same bucket).
+//
+// A request for more than the bucket can ever hold goes through once the
+// bucket is full, and leaves it in debt for the rest. Refusing it would be
+// refusing it for good, while RetryAfterN tells the client to come back.
 func (l *RateLimiter) AllowN(key string, n int) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -199,7 +203,7 @@ func (l *RateLimiter) AllowN(key string, n int) bool {
 		b.last = now
 	}
 
-	if b.tokens < float64(n) {
+	if l.burst <= 0 || b.tokens < min(float64(n), l.burst) {
 		return false
 	}
 	b.tokens -= float64(n)
@@ -282,9 +286,10 @@ func rateLimitError(limiter *RateLimiter, key, msg string) *apiError {
 // prune drops every bucket idle long enough to have refilled completely –
 // such a bucket is indistinguishable from a fresh one. Caller holds l.mu.
 func (l *RateLimiter) prune(now time.Time) {
-	idle := time.Duration(l.burst/l.rate*float64(time.Second)) + time.Second
 	for k, b := range l.buckets {
-		if now.Sub(b.last) > idle {
+		// From its own tokens: one in debt takes longer than an empty one.
+		full := time.Duration((l.burst-b.tokens)/l.rate*float64(time.Second)) + time.Second
+		if now.Sub(b.last) > full {
 			delete(l.buckets, k)
 		}
 	}
