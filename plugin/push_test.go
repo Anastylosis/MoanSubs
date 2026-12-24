@@ -461,3 +461,25 @@ func TestPush_RetriesUploadOn429ThenSucceeds(t *testing.T) {
 		t.Errorf("Errors = %d, want 0 — a 429 that eventually succeeds is not an error", res.Errors)
 	}
 }
+
+func TestPushScene_SkipsWhatIsNotUTF8(t *testing.T) {
+	var got map[string]any
+	ts := httptest.NewServer(capturingSubtitlesUpload(t, &got))
+	defer ts.Close()
+
+	scenePath := sceneFile(t, "clip.mp4")
+	latin2 := []byte("1\n00:00:01,000 --> 00:00:02,000\nza\xbf\xf3\xb3\xe6\n")
+	if err := os.WriteFile(filepath.Join(filepath.Dir(scenePath), "clip.pl.srt"), latin2, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	a := &app{ms: client.New(ts.URL, "tok")}
+	scene := &stash.Scene{ID: "1", Files: []stash.File{{
+		Path: scenePath, Duration: 60,
+		Fingerprints: []stash.Fingerprint{{Type: "oshash", Value: "0123456789abcdef"}},
+	}}}
+	st := &pushStats{}
+	a.pushScene(context.Background(), scene, false, "", "", "", false, st)
+	if got != nil || st.Skipped != 1 || st.Uploaded != 0 || len(st.Notes) != 1 {
+		t.Errorf("sent %v, stats %+v; want the file skipped with a note", got, st)
+	}
+}

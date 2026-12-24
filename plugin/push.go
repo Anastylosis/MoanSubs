@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	stash "github.com/Anastylosis/stash-go"
 
@@ -167,6 +168,13 @@ func (a *app) pushScene(ctx context.Context, scene *stash.Scene, dryRun bool, on
 		if err != nil {
 			st.Errors++
 			st.note("reading %s: %v", sc.Path, err)
+			continue
+		}
+		// JSON would replace the bad bytes, and the server would then store
+		// garbled text it should have refused.
+		if !utf8.Valid(body) {
+			st.Skipped++
+			st.note("skipped %s (not UTF-8; convert it first)", sc.Path)
 			continue
 		}
 		kind, kindLabel := sc.Kind, ""
