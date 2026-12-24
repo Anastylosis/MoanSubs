@@ -548,6 +548,9 @@ type searchResult struct {
 	HasToken bool `json:"has_token"`
 	// HiddenGenerated counts tracks skip_generated left out.
 	HiddenGenerated int `json:"hidden_generated,omitempty"`
+	// Languages is the preference, so the panel can tell that none of the
+	// candidates has one of them and offer to ask for it.
+	Languages []string `json:"languages,omitempty"`
 }
 
 // dropGenerated removes machine-made tracks, and candidates left with none,
@@ -634,6 +637,7 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 		PHashKnown: ph != nil,
 		Candidates: candidates,
 		HasToken:   a.ms.Token != "",
+		Languages:  a.languages,
 	}
 	if v, verr := a.serverVersion(ctx); verr == nil {
 		res.Features = v.Features

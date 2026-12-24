@@ -441,6 +441,7 @@
     const has = (name) => (result.features || []).indexOf(name) !== -1;
     if (has("preview")) offerPreviews(panel);
     if (has("fit")) offerFits(panel, !!result.has_token);
+    if (has("requests")) offerRequest(panel, sceneId, result);
   }
 
   // element builds a node from text, never from markup: what goes in here
@@ -555,6 +556,70 @@
       host.append(text, yes, no);
       draw();
     });
+  }
+
+  // -- Requests ----------------------------------------------------------------
+
+  const baseLang = (lang) => String(lang).toLowerCase().split(/[-_]/)[0];
+
+  // offerRequest shows up when nothing was found, or nothing in one of the
+  // preferred languages.
+  function offerRequest(panel, sceneId, result) {
+    const found = new Set();
+    result.candidates.forEach((c) => (c.release.tracks || []).forEach((t) => found.add(baseLang(t.lang))));
+    const missing = (result.languages || []).filter((l) => !found.has(baseLang(l)));
+    if (result.candidates.length && !missing.length) return;
+
+    const box = element("div", "moansubs-request card p-2 mb-2");
+    box.appendChild(element("div", "mb-1", "Ask for a subtitle in another language, or for the first one. The server shows how many people want it."));
+    const line = element("div", "d-flex align-items-center flex-wrap");
+    const lang = element("input", "form-control form-control-sm mr-2");
+    lang.placeholder = "Language, such as en";
+    lang.setAttribute("aria-label", "Language");
+    lang.style.maxWidth = "12rem";
+    lang.maxLength = 35;
+    lang.value = missing[0] || "";
+    const label = element("label", "mb-0 mr-2 small");
+    const title = element("input", "mr-1");
+    title.type = "checkbox";
+    label.append(title, "Show this scene's title publicly, so that people know what to look for");
+    const go = element("button", "btn btn-sm btn-primary", "Request");
+    if (!result.has_token) {
+      go.disabled = true;
+      go.title = "set an upload token to ask for a subtitle";
+    }
+    const answer = element("div", "small mt-1");
+    go.onclick = async () => {
+      answer.textContent = "";
+      if (!lang.value.trim()) {
+        answer.textContent = "Which language?";
+        return;
+      }
+      go.disabled = true;
+      try {
+        const res = await runOp({ mode: "request", scene_id: sceneId, lang: lang.value, with_title: title.checked });
+        if (res.available) {
+          answer.textContent = "The server has one already" + (res.url ? ": " : ".");
+          if (/^https?:/.test(res.url || "")) {
+            const a = element("a", "", res.url);
+            a.href = res.url;
+            a.target = "_blank";
+            a.rel = "noopener";
+            answer.appendChild(a);
+          }
+        } else {
+          answer.textContent = "Asked for " + res.lang + ". " +
+            (res.people === 1 ? "You are the first." : res.people + " people want it.");
+        }
+      } catch (err) {
+        answer.textContent = err.message;
+      } finally {
+        go.disabled = false;
+      }
+    };
+    line.append(lang, label, go);
+    box.append(line, answer);
+    panel.querySelector(".moansubs-body").appendChild(box);
   }
 
   // forRelease is the release the local file actually matched, sent only

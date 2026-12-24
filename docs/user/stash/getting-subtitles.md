@@ -48,6 +48,17 @@ the same file sees the count. Press it again to take it back. For a subtitle mad
 for your own file, vote it down with **Out of sync** instead. Both need an upload
 token.
 
+## Asking for a subtitle
+
+When nothing is found, or nothing in one of your **Preferred languages**, a form
+under the results lets you ask for it. The website's **Requests** page then lists
+the scene, with the number of people who want it. It needs an upload token.
+
+The page is public. The scene's title is shown there only if you tick the box;
+without it, people see "Untitled video" and the length, which tells them little.
+If the server has
+a subtitle in that language already, you get a link to it instead.
+
 ## Downloading
 
 Click **Download** on the track you want. This writes a sidecar file next

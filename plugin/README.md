@@ -131,6 +131,9 @@ across different people's libraries is nearly never.
 - **Fits / Doesn't fit** appear on a track made for another cut (feature
   `fit`) and report on that track and the release the local file matched.
   Other rows have no such pairing on the server.
+- **Request** appears when nothing was found, or nothing in one of the
+  **Preferred languages** (feature `requests`). The title is sent only with
+  its box ticked, because the server shows it publicly.
 - **Download** writes `<video stem>.<lang>.srt` next to the scene file and
   triggers a metadata scan when needed. Regional language tags lose their
   region in the filename (`pt-BR` → `.pt.srt`) because Stash only attaches

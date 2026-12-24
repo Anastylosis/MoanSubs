@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/Anastylosis/MoanSubs/client"
+	stash "github.com/Anastylosis/stash-go"
 )
 
 func TestWithRetry_PanelDoesNotKeepSomebodyWaiting(t *testing.T) {
@@ -59,6 +60,37 @@ func TestContribute_WaitsForTheLimit(t *testing.T) {
 	st := &contributeStats{}
 	if err := a.sendMetadata(context.Background(), []client.MetadataEntry{{OSHash: "0123456789abcdef"}}, st); err != nil || st.Recorded != 1 || st.Errors != 0 {
 		t.Errorf("err = %v, stats %+v; want it recorded", err, st)
+	}
+}
+
+func TestRequest(t *testing.T) {
+	scans := 0
+	st := downloadStash(t, "1", sceneFile(t, "clip.mp4"), &scans)
+	defer st.Close()
+	var got map[string]any
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/v1/requests" || r.Header.Get("Authorization") != "Bearer tok" {
+			t.Errorf("got %s with %q", r.URL.Path, r.Header.Get("Authorization"))
+		}
+		got = nil
+		_ = json.NewDecoder(r.Body).Decode(&got)
+		_, _ = w.Write([]byte(`{"id":1,"lang":"de","people":3,"available":true,"release_id":7}`))
+	}))
+	defer ts.Close()
+
+	a := &app{stash: stash.NewClient(st.URL), ms: client.New(ts.URL, "tok"), panel: true}
+	res, err := a.request(context.Background(), "1", " de ", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := (requestResult{Lang: "de", People: 3, Available: true, URL: ts.URL + "/release/7"}); res != want {
+		t.Errorf("result = %+v, want %+v", res, want)
+	}
+	if _, sent := got["title"]; sent || got["lang"] != "de" {
+		t.Errorf("sent %v; want the language, and no title nobody agreed to publish", got)
+	}
+	if _, err := (&app{ms: client.New(ts.URL, "")}).request(context.Background(), "1", "de", false); err == nil {
+		t.Error("no error without a token")
 	}
 }
 

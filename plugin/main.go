@@ -105,9 +105,9 @@ func dispatch(ctx context.Context, input PluginInput) (any, error) {
 	mode, _ := input.Args["mode"].(string)
 	switch mode {
 	case "probe", "search", "download", "download_all", "vote", "badge", "push", "push_status",
-		"push_all", "contribute", "contribute_all", "preview", "fit":
+		"push_all", "contribute", "contribute_all", "preview", "request", "fit":
 	default:
-		return nil, fmt.Errorf("unknown mode %q (want probe, search, download, download_all, vote, badge, push, push_status, push_all, contribute, contribute_all, preview or fit)", mode)
+		return nil, fmt.Errorf("unknown mode %q (want probe, search, download, download_all, vote, badge, push, push_status, push_all, contribute, contribute_all, preview, request or fit)", mode)
 	}
 
 	app, err := newApp(ctx, input)
@@ -119,6 +119,8 @@ func dispatch(ctx context.Context, input PluginInput) (any, error) {
 	switch mode {
 	case "preview":
 		return app.preview(ctx, argInt64(input.Args, "track_id"), argInt64(input.Args, "for_release"))
+	case "request":
+		return app.request(ctx, argString(input.Args, "scene_id"), argString(input.Args, "lang"), argBool(input.Args, "with_title"))
 	case "fit":
 		return app.fit(ctx, argInt64(input.Args, "track_id"), argInt64(input.Args, "release_id"), argInt64(input.Args, "value"))
 	case "probe":
