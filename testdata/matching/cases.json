@@ -55,13 +55,13 @@
     "no_phash": ["1 exact -1", "1 offer -1 sibling 7 shift 0", "1 offer -1 sibling 7 shift unknown"]
   },
   "sidecar": {
-    "video": "My [1080p] *Clip*.v2.mp4",
+    "video": "My [1080p] {Clip}.v2.mp4",
     "files": [
-      "My [1080p] *Clip*.v2.EN.srt", "My [1080p] *Clip*.v2.en.sdh.srt", "My [1080p] *Clip*.v2.pt-BR.vtt",
-      "My [1080p] *Clip*.v2.fr.CC.srt", "My [1080p] *Clip*.v2.de.forced.vtt",
-      "My [1080p] *Clip*.v2.srt", "My [1080p] *Clip*.v2..srt", "My [1080p] *Clip*.v2.sdh.srt", "My [1080p] *Clip*.v2.cc.srt",
-      "My [1080p] *Clip*.v2.pl.other.srt", "My [1080p] *Clip*.v2.pl.sdh.cc.srt", "My [1080p] *Clip*.v2.final.srt",
-      "My [1080p] *Clip*.v2.en.srt.bak", "My [1080p] *Clip*.v2.en.txt", "My [1080p] *Clip*.en.srt", "Other.en.srt"
+      "My [1080p] {Clip}.v2.EN.srt", "My [1080p] {Clip}.v2.en.sdh.srt", "My [1080p] {Clip}.v2.pt-BR.vtt",
+      "My [1080p] {Clip}.v2.fr.CC.srt", "My [1080p] {Clip}.v2.de.forced.vtt",
+      "My [1080p] {Clip}.v2.srt", "My [1080p] {Clip}.v2..srt", "My [1080p] {Clip}.v2.sdh.srt", "My [1080p] {Clip}.v2.cc.srt",
+      "My [1080p] {Clip}.v2.pl.other.srt", "My [1080p] {Clip}.v2.pl.sdh.cc.srt", "My [1080p] {Clip}.v2.final.srt",
+      "My [1080p] {Clip}.v2.en.srt.bak", "My [1080p] {Clip}.v2.en.txt", "My [1080p] {Clip}.en.srt", "Other.en.srt"
     ],
     "found": ["EN.srt EN default", "en.sdh.srt en sdh", "fr.CC.srt fr cc", "de.forced.vtt de forced", "pt-BR.vtt pt-BR default"]
   }
