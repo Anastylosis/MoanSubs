@@ -65,7 +65,7 @@ func TestStore_GetOrCreateRelease_RecordsStemOnly(t *testing.T) {
 		t.Errorf("Stem = %v, want first-stem recorded on the row", got.Stem)
 	}
 	if got.Title != nil {
-		t.Errorf("Title = %q, want nil — a title arrives as a proposal, not here", *got.Title)
+		t.Errorf("Title = %q, want nil – a title arrives as a proposal, not here", *got.Title)
 	}
 
 	// A later upload does not get to rewrite the stem either: it is the

@@ -70,7 +70,7 @@ func TestDiscoverSidecars(t *testing.T) {
 }
 
 // A stem full of glob metacharacters must be matched literally, not as a
-// pattern — bracketed release tags are everywhere in real libraries.
+// pattern – bracketed release tags are everywhere in real libraries.
 func TestDiscoverSidecars_MetacharStemIsMatchedLiterally(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("POSIX-only: `*` and `?` are illegal in Windows filenames, so the fixture cannot be created there")
@@ -91,8 +91,8 @@ func TestDiscoverSidecars_MetacharStemIsMatchedLiterally(t *testing.T) {
 
 // The filename inference table (WP-K3 spec): a Plex/Emby-style kind suffix
 // is recognized and stripped before the language is parsed, falling back to
-// "default" when there is none. "other" is never inferred — it needs a
-// free-text label a filename can't carry — and a filename with more than
+// "default" when there is none. "other" is never inferred – it needs a
+// free-text label a filename can't carry – and a filename with more than
 // one extra segment is an unrecognized pattern, skipped the same way an
 // unparseable language always was.
 func TestDiscoverSidecars_FilenameKindInference(t *testing.T) {
@@ -226,7 +226,7 @@ func TestPush_NoToken_FailsBeforeSceneLookup(t *testing.T) {
 }
 
 // The button the UI half offers must promise exactly what pushScene would
-// actually upload — same discovery rules, same skips — or it advertises
+// actually upload – same discovery rules, same skips – or it advertises
 // files the push then silently drops.
 func TestSceneSidecarStatus(t *testing.T) {
 	dir := t.TempDir()
@@ -266,7 +266,7 @@ func TestSceneSidecarStatus(t *testing.T) {
 		t.Errorf("fileless scene status = %+v, want no sidecars", got)
 	}
 
-	// Sidecars must marshal as [] rather than null — the UI half tests it
+	// Sidecars must marshal as [] rather than null – the UI half tests it
 	// with .length, and null would throw before the button is skipped.
 	blob, err := json.Marshal(sceneSidecarStatus(&stash.Scene{ID: "9"}, true))
 	if err != nil {
@@ -280,7 +280,7 @@ func TestSceneSidecarStatus(t *testing.T) {
 // push_status must survive mode validation; a typo'd mode must not.
 func TestDispatch_PushStatusIsAKnownMode(t *testing.T) {
 	// Empty input fails at newApp ("no server_connection"), which is one
-	// step past the mode switch — exactly the distinction under test.
+	// step past the mode switch – exactly the distinction under test.
 	_, err := dispatch(context.Background(), PluginInput{Args: map[string]any{"mode": "push_status"}})
 	if err == nil || strings.Contains(err.Error(), "unknown mode") {
 		t.Fatalf("dispatch(push_status) = %v, want a connection error, not an unknown mode", err)
@@ -336,7 +336,7 @@ func TestPushScene_SendsKindWhenServerSupportsKinds(t *testing.T) {
 }
 
 // A push to an older server that doesn't advertise "kinds" must omit the
-// field entirely rather than send it anyway — the additive-field contract
+// field entirely rather than send it anyway – the additive-field contract
 // every other capability check here follows.
 func TestPushScene_OmitsKindWhenServerLacksFeature(t *testing.T) {
 	scenePath := sceneFile(t, "clip.mp4")
@@ -365,7 +365,7 @@ func TestPushScene_OmitsKindWhenServerLacksFeature(t *testing.T) {
 }
 
 // The panel's kind select overrides every sidecar's filename-inferred kind
-// for that push — set only on the single-scene "push" mode, never push_all.
+// for that push – set only on the single-scene "push" mode, never push_all.
 func TestPush_KindOverrideAppliesToTheSidecar(t *testing.T) {
 	scenePath := sceneFile(t, "clip.mp4")
 	dir := filepath.Dir(scenePath)
@@ -392,7 +392,7 @@ func TestPush_KindOverrideAppliesToTheSidecar(t *testing.T) {
 	}
 }
 
-// An override must be validated before anything is dialled — the same
+// An override must be validated before anything is dialled – the same
 // vocabulary an upload would enforce anyway, but rejected here up front
 // instead of wasting a round trip on a guaranteed 400.
 func TestPush_KindOverrideValidated(t *testing.T) {
@@ -458,7 +458,7 @@ func TestPush_RetriesUploadOn429ThenSucceeds(t *testing.T) {
 		t.Errorf("Uploaded = %d, want 1", res.Uploaded)
 	}
 	if res.Errors != 0 {
-		t.Errorf("Errors = %d, want 0 — a 429 that eventually succeeds is not an error", res.Errors)
+		t.Errorf("Errors = %d, want 0 – a 429 that eventually succeeds is not an error", res.Errors)
 	}
 }
 

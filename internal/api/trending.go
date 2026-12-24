@@ -12,7 +12,7 @@ import (
 const (
 	// DefaultTrendingDays/MinTrendingDays/MaxTrendingDays bound
 	// GET /api/v1/trending's days param. The max matches
-	// store.DownloadDaysRetention (90 days) — asking for a wider window
+	// store.DownloadDaysRetention (90 days) – asking for a wider window
 	// than the table ever keeps would silently answer a narrower one.
 	DefaultTrendingDays = 7
 	MinTrendingDays     = 1
@@ -20,7 +20,7 @@ const (
 
 	// DefaultTrendingLimit/MinTrendingLimit/MaxTrendingLimit bound the
 	// limit param. Same ceiling as a lookup bucket response is expected to
-	// stay small for — this is a top-N list, not a paginated browse.
+	// stay small for – this is a top-N list, not a paginated browse.
 	DefaultTrendingLimit = 20
 	MinTrendingLimit     = 1
 	MaxTrendingLimit     = 100
@@ -29,7 +29,7 @@ const (
 // trendingEntry is one release in GET /api/v1/trending's response: the
 // shared lookupRelease shape plus the window sum it was ranked by.
 // WindowDownloads is carried alongside rather than folded into
-// lookupRelease itself — it's a property of this query (which window, what
+// lookupRelease itself – it's a property of this query (which window, what
 // rank), not of the release, and every other lookup endpoint's response
 // would otherwise gain a field that means nothing outside this one.
 type trendingEntry struct {
@@ -44,7 +44,7 @@ type trendingResponse struct {
 }
 
 // clampQueryInt reads query param name as an int, clamped to [min, max];
-// missing or unparseable falls back to def rather than 400 — a trending
+// missing or unparseable falls back to def rather than 400 – a trending
 // list has no wrong answer for a bad days/limit, only a default one.
 func clampQueryInt(r *http.Request, name string, def, lo, hi int) int {
 	v := r.URL.Query().Get(name)
@@ -64,11 +64,11 @@ func clampQueryInt(r *http.Request, name string, def, lo, hi int) int {
 	return n
 }
 
-// handleTrending implements GET /api/v1/trending?days=&limit= — the
+// handleTrending implements GET /api/v1/trending?days=&limit= – the
 // anonymous counterpart to the human site's own "trending this week" list
 // (homepage.go), built on the same store.TrendingReleasesWithCounts query
 // (migration 0019's aggregate-only per-day download counts: no IP, no
-// account, no event finer than a date — see store/trending.go). Anonymous,
+// account, no event finer than a date – see store/trending.go). Anonymous,
 // IP rate-limited like the other lookups.
 func (s *Server) handleTrending(w http.ResponseWriter, r *http.Request) {
 	key := limiterKey(s.clientIP(r))

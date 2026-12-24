@@ -14,7 +14,7 @@ type versionResponse struct {
 	Version  string   `json:"version"`
 	Features []string `json:"features"`
 	// StashEndpoints is the node's stash-box endpoint allow-list (WP-R6,
-	// Server.StashEndpoints) verbatim — a single "*" entry means any
+	// Server.StashEndpoints) verbatim – a single "*" entry means any
 	// http(s) endpoint. The plugin's clientStashIDs filters what it
 	// sends on a push against this, rather than racing the server's own
 	// 400 one id at a time; a node predating this field (nil here) is
@@ -25,7 +25,7 @@ type versionResponse struct {
 // handleVersion implements GET /api/v1/version: lets the plugin discover
 // this node's version and feature set up front, so it can degrade a
 // missing feature (skip with one log line) instead of discovering it as a
-// 404 mid-task. Anonymous and unthrottled — unlike every other endpoint it
+// 404 mid-task. Anonymous and unthrottled – unlike every other endpoint it
 // never touches the database, so it costs nothing to poll once per task.
 func (s *Server) handleVersion(w http.ResponseWriter, _ *http.Request) {
 	writeJSON(w, http.StatusOK, versionResponse{

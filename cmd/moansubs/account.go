@@ -86,7 +86,7 @@ func openStore(cmd *cobra.Command, what string) (*store.Store, context.Context, 
 }
 
 // accountCreateCmd mints an account without going through the public
-// registration endpoint — the only route on a node that has registration
+// registration endpoint – the only route on a node that has registration
 // closed, and the way the operator's own account gets made.
 var accountCreateCmd = &cobra.Command{
 	Use:   "create <name>",
@@ -107,7 +107,7 @@ var accountCreateCmd = &cobra.Command{
 
 		out := cmd.OutOrStdout()
 		_, _ = fmt.Fprintf(out, "Account %q created (id %d).\n", args[0], id)
-		_, _ = fmt.Fprintln(out, "API token — store this now, it will not be shown again:")
+		_, _ = fmt.Fprintln(out, "API token – store this now, it will not be shown again:")
 		_, _ = fmt.Fprintln(out, token)
 		return nil
 	},
@@ -156,7 +156,7 @@ var accountListCmd = &cobra.Command{
 // attribution and the name cannot be re-registered by someone else.
 //
 // Disabling also kills any live browser sessions (WP-C1,
-// DeleteSessionsForAccount) — a revoked account should not still be logged
+// DeleteSessionsForAccount) – a revoked account should not still be logged
 // in somewhere until its session cookie happens to expire. Enabling
 // deliberately does not recreate anything: `enable` undoes the upload
 // block, not "log the account back in everywhere".
@@ -210,7 +210,7 @@ var accountEnableCmd = &cobra.Command{
 	RunE:  setDisabled(false, "enable"),
 }
 
-// accountRotateTokenCmd rotates an account's API token — the action to take
+// accountRotateTokenCmd rotates an account's API token – the action to take
 // when a token has leaked. The old token becomes invalid immediately; the new
 // token is shown once. Deliberately does not touch anything but token_hash:
 // rotation is "my token leaked", not "log me out".
@@ -236,7 +236,7 @@ var accountRotateTokenCmd = &cobra.Command{
 
 		out := cmd.OutOrStdout()
 		_, _ = fmt.Fprintf(out, "Token rotated for account %q.\n", args[0])
-		_, _ = fmt.Fprintln(out, "New API token — store this now, it will not be shown again:")
+		_, _ = fmt.Fprintln(out, "New API token – store this now, it will not be shown again:")
 		_, _ = fmt.Fprintln(out, token)
 		return nil
 	},
@@ -246,7 +246,7 @@ var accountPurgeReason string
 
 // accountPurgeCmd is the escalation past `account disable`: withdraws every
 // track the account ever uploaded, deletes every release_stash_ids row it
-// added, disables it, and kills its sessions — store.PurgeAccount's one tx
+// added, disables it, and kills its sessions – store.PurgeAccount's one tx
 // (WP-P10), so a leaked/abusive account's whole contribution, including any
 // wrong stash-box id it attached, comes down in one step instead of an
 // operator hunting down each row by hand.
@@ -280,12 +280,12 @@ var accountPurgeCmd = &cobra.Command{
 	},
 }
 
-// validAccountRoles mirrors migration 0009's CHECK constraint — checked
+// validAccountRoles mirrors migration 0009's CHECK constraint – checked
 // here too so a typo gets a clean CLI error instead of a raw
 // constraint-violation message from Postgres.
 var validAccountRoles = map[string]bool{"user": true, "mod": true, "admin": true}
 
-// accountRoleCmd is the operator's only way to grant mod/admin (WP-C7a) —
+// accountRoleCmd is the operator's only way to grant mod/admin (WP-C7a) –
 // nothing in this package uses the distinction yet beyond the CLI's own
 // gating of who may disable someone else's invite code; WP-C7b's
 // moderation surfaces are the actual consumer.
@@ -323,7 +323,7 @@ var accountRoleCmd = &cobra.Command{
 // Separate from the role ladder deliberately: mod and admin are about
 // moderating other people's contributions, while trust here is about
 // vouching for your own. A seeding account that pushes a curated library
-// is the case this exists for — trusted, with no business moderating
+// is the case this exists for – trusted, with no business moderating
 // anyone.
 var accountTrustCmd = &cobra.Command{
 	Use:   "trust <name>",
@@ -367,7 +367,7 @@ func setTrusted(cmd *cobra.Command, name string, trusted bool) error {
 // accountSetPasswordCmd is WP-C8's answer to "an account with no password
 // (API-created, or a pre-existing row) can't log in": an operator sets one
 // on the account's behalf. The password is read from stdin rather than a
-// flag — a flag value lands in shell history, which defeats the purpose of
+// flag – a flag value lands in shell history, which defeats the purpose of
 // a password an operator is setting on someone else's behalf.
 var accountSetPasswordCmd = &cobra.Command{
 	Use:   "set-password <name>",
@@ -404,7 +404,7 @@ var accountSetPasswordCmd = &cobra.Command{
 
 // accountShowCmd prints one account's details, including two facts derived
 // rather than stored directly (has a password? is the token
-// recoverable?) — WP-C8 spec's exact field list.
+// recoverable?) – WP-C8 spec's exact field list.
 var accountShowCmd = &cobra.Command{
 	Use:   "show <name>",
 	Short: "Show one account's details",

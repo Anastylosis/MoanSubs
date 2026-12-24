@@ -13,7 +13,7 @@ import (
 )
 
 // openTestStore returns a Store connected to DATABASE_URL, skipping the
-// test entirely when it's unset — CI sets it against a real Postgres
+// test entirely when it's unset – CI sets it against a real Postgres
 // service container; local runs without it stay green (PLAN.md
 // Verification / repo scaffold note in the task brief).
 func openTestStore(t *testing.T) *Store {
@@ -83,7 +83,7 @@ func TestMigrate_IdempotentOnRerun(t *testing.T) {
 
 // TestMigrate_ConcurrentCallsDoNotRace is WP-P9's named test: two Migrate
 // calls racing the same DB must serialize on the advisory lock rather
-// than both trying to apply the same not-yet-recorded migration — both
+// than both trying to apply the same not-yet-recorded migration – both
 // return nil, and every embedded migration is recorded exactly once.
 func TestMigrate_ConcurrentCallsDoNotRace(t *testing.T) {
 	s := openTestStore(t)
@@ -214,7 +214,7 @@ func TestStore_CreateAndGetReleaseByOshash(t *testing.T) {
 
 // TestStore_PHashLeadingZeroRoundTrip is PLAN.md's named test: insert a
 // release with a leading-zero phash (the unpadded-string case from Stash)
-// and read it back identical — same uint64, through actual Postgres.
+// and read it back identical – same uint64, through actual Postgres.
 func TestStore_PHashLeadingZeroRoundTrip(t *testing.T) {
 	s := openTestStore(t)
 	ctx := context.Background()
@@ -261,7 +261,7 @@ func TestStore_PHashLeadingZeroRoundTrip(t *testing.T) {
 
 // TestStore_PHashHighBitSetRoundTrip is PLAN.md's other named test: a
 // phash with the high bit set must survive the signed-bigint round trip
-// through actual Postgres (hash rule 2 — the value goes negative as a
+// through actual Postgres (hash rule 2 – the value goes negative as a
 // bigint, and must come back exactly as the same uint64).
 func TestStore_PHashHighBitSetRoundTrip(t *testing.T) {
 	s := openTestStore(t)
@@ -286,7 +286,7 @@ func TestStore_PHashHighBitSetRoundTrip(t *testing.T) {
 		t.Fatalf("got.PHash = %v, want %#x", got.PHash, v)
 	}
 
-	// Also confirm what's actually stored is negative at the SQL level —
+	// Also confirm what's actually stored is negative at the SQL level –
 	// this is the whole point of "signed bigint", not an implementation
 	// detail to hide.
 	var stored int64
@@ -336,7 +336,7 @@ func TestStore_LookupByBlockFindsNearDuplicate(t *testing.T) {
 	ctx := context.Background()
 
 	base := hash.PHash(0x0123456789abcdef)
-	// Flip 3 low bits — distance 3, well within the <=4 pigeonhole
+	// Flip 3 low bits – distance 3, well within the <=4 pigeonhole
 	// guarantee, and different from base in the general case.
 	near := hash.PHash(uint64(base) ^ 0b111)
 
@@ -394,7 +394,7 @@ func TestStore_LookupByBlock_InvalidIndex(t *testing.T) {
 }
 
 // TestStore_PHashFuzzyLookup is PLAN.md's named test: the bit_count fuzzy
-// lookup returns correct distances, verified against real Postgres 16 —
+// lookup returns correct distances, verified against real Postgres 16 –
 // this is exactly the expression PLAN.md flags as needing verification
 // ("verify this expression actually works on Postgres 16 in your tests").
 func TestStore_PHashFuzzyLookup(t *testing.T) {

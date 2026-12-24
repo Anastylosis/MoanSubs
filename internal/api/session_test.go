@@ -19,7 +19,7 @@ import (
 
 // testAccountPassword is every test account's password (WP-C8 removed
 // token login on the web, so every session-based test now needs a real
-// one) — long enough to satisfy MinPasswordLen with room to spare.
+// one) – long enough to satisfy MinPasswordLen with room to spare.
 const testAccountPassword = "correct horse battery staple"
 
 // jarClient returns an http.Client that keeps cookies between requests
@@ -42,7 +42,7 @@ func jarClient(t *testing.T) *http.Client {
 
 // doLogin POSTs name+password to /login with an Origin header matching
 // ts's own host, exactly like a same-site browser form submission would
-// send — WP-C8 removed the token-login path entirely, so this is name and
+// send – WP-C8 removed the token-login path entirely, so this is name and
 // password now, not a bare token.
 func doLogin(t *testing.T, client *http.Client, ts *httptest.Server, name, password string) *http.Response {
 	t.Helper()
@@ -63,7 +63,7 @@ func doLogin(t *testing.T, client *http.Client, ts *httptest.Server, name, passw
 
 // createWebAccount registers name with testAccountPassword over the JSON
 // API (the same path a browser's own /register form ultimately calls) and
-// returns its API token — WP-C8 removed web token-login, so every test
+// returns its API token – WP-C8 removed web token-login, so every test
 // that used to log in with a bare token now needs a real password account
 // to log in with instead.
 func createWebAccount(t *testing.T, ts *httptest.Server, name string) (token string) {
@@ -133,7 +133,7 @@ func TestLogin_SetsCookieAndReachesMe(t *testing.T) {
 
 // A Bearer header carries no weight on /me (WP-P1): the same admin token
 // that reaches /api/v1/* fine must be invisible here, so the response is
-// exactly what a visitor with no session at all gets — a redirect to
+// exactly what a visitor with no session at all gets – a redirect to
 // /login, never a distinct message that would tell an attacker the token
 // itself was valid.
 func TestMe_BearerOnlyRedirectsToLogin(t *testing.T) {
@@ -207,7 +207,7 @@ func TestLogin_OversizedBodyRejected(t *testing.T) {
 }
 
 // Unknown name and wrong password must cost and answer identically (WP-C8
-// spec) — this is the other half of TestLogin_WrongPasswordRejected.
+// spec) – this is the other half of TestLogin_WrongPasswordRejected.
 func TestLogin_UnknownNameRejected(t *testing.T) {
 	st := openTestStore(t)
 	srv := NewServer(st)
@@ -223,7 +223,7 @@ func TestLogin_UnknownNameRejected(t *testing.T) {
 }
 
 // An account created via the API (or a pre-existing row) with no password
-// set cannot log in at all — WP-C8 spec — until an admin runs
+// set cannot log in at all – WP-C8 spec – until an admin runs
 // `account set-password`.
 func TestLogin_NoPasswordAccountCannotLogIn(t *testing.T) {
 	st := openTestStore(t)
@@ -289,7 +289,7 @@ func TestLogin_WrongOriginRejected(t *testing.T) {
 	}
 }
 
-// Disabling an account must kill its existing session too (WP-C1 spec) —
+// Disabling an account must kill its existing session too (WP-C1 spec) –
 // this is store.DeleteSessionsForAccount, exercised here the way
 // `moansubs account disable` calls it (SetAccountDisabled then
 // DeleteSessionsForAccount), not by going through the CLI itself.
@@ -350,7 +350,7 @@ func TestMe_NoCookieRedirectsToLogin(t *testing.T) {
 	}
 }
 
-// A garbage cookie value must behave like no cookie at all — a redirect,
+// A garbage cookie value must behave like no cookie at all – a redirect,
 // never a 500.
 func TestMe_InvalidCookieRedirectsToLogin(t *testing.T) {
 	st := openTestStore(t)
@@ -392,7 +392,7 @@ func TestLogout_ClearsCookieAndEndsTheSession(t *testing.T) {
 		t.Fatalf("POST /logout = %d, want 303", resp.StatusCode)
 	}
 
-	// The cookie jar must no longer be holding a usable session — a
+	// The cookie jar must no longer be holding a usable session – a
 	// subsequent /me should bounce back to /login.
 	meResp, err := client.Get(ts.URL + "/me")
 	if err != nil {
@@ -441,7 +441,7 @@ func TestRotateToken_WrongOriginRejected(t *testing.T) {
 		t.Errorf("POST /me/rotate-token with a cross-origin Origin = %d, want 403", resp.StatusCode)
 	}
 
-	// The old token must still work — a rejected rotation must not have
+	// The old token must still work – a rejected rotation must not have
 	// happened.
 	upload := doUpload(t, ts, oldToken, map[string]any{
 		"oshash": "b0b0b0b0b0b0b0b0", "duration_ms": 14000, "lang": "en", "body": basicSRT,
@@ -487,7 +487,7 @@ func TestRotateToken_SameOriginIssuesANewToken(t *testing.T) {
 }
 
 // POST /api/v1/subtitles applies the Origin check only when the caller
-// authenticated via the session cookie — a Bearer token is exempt (WP-C1
+// authenticated via the session cookie – a Bearer token is exempt (WP-C1
 // spec), since a cross-site form/script can set neither an Origin it
 // controls nor an Authorization header on a plain form navigation, and a
 // deliberate fetch()-based client sending its own token is not the CSRF
@@ -533,7 +533,7 @@ func TestUpload_ViaCookie_SameOriginSucceeds(t *testing.T) {
 }
 
 // A Bearer-authenticated upload is exempt from the Origin check even when
-// Origin is wrong — the check only ever applies to a cookie-authenticated
+// Origin is wrong – the check only ever applies to a cookie-authenticated
 // call (WP-C1 spec).
 func TestUpload_ViaBearer_OriginIgnored(t *testing.T) {
 	ts, _, token := newTestServer(t)
@@ -561,7 +561,7 @@ func TestUpload_ViaBearer_OriginIgnored(t *testing.T) {
 func TestChangePassword_KillsOtherSessionsButKeepsThisOne(t *testing.T) {
 	ts, _, client, _ := sessionServer(t)
 
-	// A second, independent login — the "other session" that changing the
+	// A second, independent login – the "other session" that changing the
 	// password must kill.
 	other := jarClient(t)
 	otherLogin := doLogin(t, other, ts, "webuser", testAccountPassword)

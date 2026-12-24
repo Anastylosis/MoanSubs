@@ -2,7 +2,7 @@
 //
 // The button is created here rather than sitting in the template, so a
 // visitor with JavaScript disabled sees exactly the page they saw before
-// this file existed — a selectable token and no dead control. That is the
+// this file existed – a selectable token and no dead control. That is the
 // same progressive-enhancement rule the upload fingerprinter follows.
 (function () {
   "use strict";

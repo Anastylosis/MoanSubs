@@ -24,7 +24,7 @@ const pluginID = "moansubs"
 
 // retryBackoffBase is the fallback doubling delay for a 429 with no
 // Retry-After (an older server, or a passthrough failure with no known
-// wait) — the starting point before it doubles each retry. A var so
+// wait) – the starting point before it doubles each retry. A var so
 // tests don't wait out real backoff delays.
 var retryBackoffBase = 2 * time.Second
 
@@ -33,13 +33,13 @@ var retryBackoffBase = 2 * time.Second
 const maxRetry429Attempts = 5
 
 // withRetry429 runs fn, backing off and retrying only on a 429 from the
-// moansubs server — every other error, including ctx cancellation, returns
+// moansubs server – every other error, including ctx cancellation, returns
 // immediately. Shared by the bulk download and bulk push tasks, the two
 // places that call the server once per item in a loop and could otherwise
 // hammer it at full speed, making things worse for every other client
 // sharing that budget.
 //
-// A 429 that names its own Retry-After is obeyed exactly — the server
+// A 429 that names its own Retry-After is obeyed exactly – the server
 // knows its window better than a client-side guess ever could. Only a 429
 // with no header (an older server, WP-backoff predates it) falls back to
 // the doubling schedule.
@@ -77,13 +77,13 @@ const DefaultServerURL = "https://moansubs.org"
 type app struct {
 	stash *stash.Client
 	// supportsCaptions is what Probe reports: whether this Stash can
-	// attach caption files at all. Nothing else needs it — the panel's own
-	// caption handling is a disk check, not a GraphQL one — so it is a
+	// attach caption files at all. Nothing else needs it – the panel's own
+	// caption handling is a disk check, not a GraphQL one – so it is a
 	// diagnostic, not a switch on the scene queries.
 	supportsCaptions bool
 	ms               *client.Client
 	// exactMode mirrors the opt-in "exact_mode" plugin setting (full-hash
-	// lookup; PLAN.md "Lookup" — never the default).
+	// lookup; PLAN.md "Lookup" – never the default).
 	exactMode bool
 	// Preferences only sort; the panel never hides a track. The two bulk
 	// flags are read by the bulk download task, never by the panel.
@@ -116,7 +116,7 @@ func newApp(ctx context.Context, input PluginInput) (*app, error) {
 	// Bootstrap with cookie auth to read settings; rebuild with the API key
 	// from settings for everything after (cookies expire mid-run on long
 	// tasks, stashapp/stash#5332). A rebuild rather than a setter because
-	// the client is immutable — swapping auth under in-flight requests is
+	// the client is immutable – swapping auth under in-flight requests is
 	// not a thing worth supporting.
 	st := stash.NewClient(baseURL, stash.WithCookie(cookie), stash.WithHTTPClient(stashHTTPClient()))
 	settings, err := st.PluginSettings(ctx, pluginID)
@@ -237,7 +237,7 @@ func stashHTTPClient() *http.Client {
 }
 
 // fingerprint is a file's fingerprint of the given kind, or "" when it has
-// none — the shape the upload payload wants, where an absent hash is simply
+// none – the shape the upload payload wants, where an absent hash is simply
 // a field that is not sent.
 func fingerprint(f stash.File, kind string) string {
 	v, _ := f.Fingerprint(kind)
@@ -265,7 +265,7 @@ func performerNames(s *stash.Scene) []string {
 	return out
 }
 
-// probeResult is diagnostic output for the "probe" mode — surfaced in the
+// probeResult is diagnostic output for the "probe" mode – surfaced in the
 // UI so a misconfigured install fails visibly, not silently.
 type probeResult struct {
 	StashOK          bool     `json:"stash_ok"`
@@ -321,7 +321,7 @@ func hasFeature(features []string, name string) bool {
 }
 
 // sceneKeys extracts the lookup keys from a scene's primary file, plus the
-// scene's own stash-box ids (WP-C9a level 0 "identity" match) — these come
+// scene's own stash-box ids (WP-C9a level 0 "identity" match) – these come
 // straight off s rather than the file, but are returned here so every
 // caller derives a scene's full lookup key set from one function.
 func sceneKeys(s *stash.Scene) (hash.OSHash, *hash.PHash, int64, string, []stash.StashID, error) {
@@ -356,7 +356,7 @@ func sceneKeys(s *stash.Scene) (hash.OSHash, *hash.PHash, int64, string, []stash
 }
 
 // clientStashIDs converts a scene's stash.StashID list (as read from
-// Stash's GraphQL) into client's wire shape — the same two fields, just a
+// Stash's GraphQL) into client's wire shape – the same two fields, just a
 // different package boundary (plugin/stash reads from Stash, the client package
 // writes to the moansubs server). Validates each ID, drops invalid ones,
 // drops any whose endpoint the server doesn't advertise in its
@@ -365,10 +365,10 @@ func sceneKeys(s *stash.Scene) (hash.OSHash, *hash.PHash, int64, string, []stash
 //
 // The allow-list check uses the cached serverVersion (one fetch per task,
 // same as everywhere else this reads it) rather than failing the push and
-// making the caller parse the server's 400 for which id it didn't like —
+// making the caller parse the server's 400 for which id it didn't like –
 // the endpoint field is right there in client.ServerVersion.
 // StashEndpoints nil (a server that predates the field, or a version fetch
-// that failed) means "no allow-list known" — send everything, the same
+// that failed) means "no allow-list known" – send everything, the same
 // behavior this had before WP-R6.
 func (a *app) clientStashIDs(ctx context.Context, ids []stash.StashID, sceneID string) []client.StashID {
 	if len(ids) == 0 {
@@ -423,7 +423,7 @@ func (a *app) clientStashIDs(ctx context.Context, ids []stash.StashID, sceneID s
 // the server (WP-C9a level 0, "identity"): a hit here is ranked above every
 // hash-based candidate with Confidence ConfidenceExact and a reason naming
 // which stash-box scene it matched, even when the release's hashes differ
-// from this scene's — that's exactly the case a hash-only comparison can't
+// from this scene's – that's exactly the case a hash-only comparison can't
 // see, since the same scene re-encoded still carries the same stash-box id.
 func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids []stash.StashID, oshash hash.OSHash, sceneDurationMs int64) []Candidate {
 	query := a.clientStashIDs(ctx, ids, sceneID)
@@ -445,7 +445,7 @@ func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids [
 			out = append(out, Candidate{
 				Release:         r,
 				Confidence:      ConfidenceExact,
-				HammingDistance: -1, // not applicable — matched by stash-box id, not a fingerprint
+				HammingDistance: -1, // not applicable – matched by stash-box id, not a fingerprint
 				DurationDeltaMs: sceneDurationMs - r.DurationMs,
 				CrossRelease:    r.OSHash != string(oshash), // the same scene, not the same file
 				Reasons:         []string{"same " + label + " scene"},
@@ -455,7 +455,7 @@ func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids [
 	return out
 }
 
-// fileStem returns a file's basename without its extension — the "primary
+// fileStem returns a file's basename without its extension – the "primary
 // query name" both the upload path and the name-match fallback send as
 // stem (internal/api's matchRequest/uploadRequest doc comments).
 func fileStem(path string) string {
@@ -476,7 +476,7 @@ type searchResult struct {
 	// trip per search (WP-C4). Best-effort: left nil if the version fetch
 	// fails, same degrade as probe.
 	Features []string `json:"features,omitempty"`
-	// HasToken reports whether an upload token is configured — the vote
+	// HasToken reports whether an upload token is configured – the vote
 	// buttons need one, and unlike Features this isn't something the
 	// server can tell the client.
 	HasToken bool `json:"has_token"`
@@ -521,7 +521,7 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	}
 
 	// Level 0, "identity": the scene's own stash-box ids, resolved BEFORE
-	// any hash lookup runs — they identify the same scene across every
+	// any hash lookup runs – they identify the same scene across every
 	// encode by construction, which beats even an exact oshash match (WP-C9a).
 	var stashCandidates []Candidate
 	if len(stashIDs) > 0 {
@@ -542,7 +542,7 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	hashCandidates := rankCandidates(releases, oh, ph, durationMs, fromExact)
 
 	// stash-identity hits are de-duplicated against hash hits by release id
-	// and always come first — the whole point of ranking them ahead is that
+	// and always come first – the whole point of ranking them ahead is that
 	// a stash-box hit stands even when hashes differ (a re-encode, say), so
 	// dropping it in favor of a hash hit on the same release would lose the
 	// stronger evidence, not just reorder it.
@@ -578,7 +578,7 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 		res.Note = "This scene has no phash. Enable phash generation in Stash (Settings → Tasks → Generate) for much better subtitle matching."
 	}
 	// The v2 no-phash fallback (PLAN.md "Matching" level 5) only ever runs
-	// once hash-based lookup (levels 1-4) came back completely empty —
+	// once hash-based lookup (levels 1-4) came back completely empty –
 	// name evidence is weaker than any fingerprint, so it must never crowd
 	// out a real hash match.
 	if len(res.Candidates) == 0 {
@@ -599,8 +599,8 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	return res, nil
 }
 
-// nameMatchFallback calls POST /api/v1/match — the v2 no-phash fallback
-// (PLAN.md "Matching" level 5) — once hash-based lookup found nothing.
+// nameMatchFallback calls POST /api/v1/match – the v2 no-phash fallback
+// (PLAN.md "Matching" level 5) – once hash-based lookup found nothing.
 // Every failure mode here degrades to "no fallback" rather than surfacing
 // an error to the search caller: an older server (ErrNoMatchEndpoint), a
 // scene with no usable name data, and any request error are all equally
@@ -706,7 +706,7 @@ func (a *app) download(ctx context.Context, args downloadArgs) (any, error) {
 		return nil, err
 	}
 	if lang.Normalized {
-		logWarning("language %q written as bare subtag %q — Stash caption filenames cannot carry a region", lang.Original, lang.Base)
+		logWarning("language %q written as bare subtag %q – Stash caption filenames cannot carry a region", lang.Original, lang.Base)
 	}
 
 	logProgress(0.5)
@@ -724,13 +724,13 @@ func (a *app) download(ctx context.Context, args downloadArgs) (any, error) {
 	}
 
 	if needsScan {
-		// Scan the containing directory on the Stash-side path — captions
+		// Scan the containing directory on the Stash-side path – captions
 		// are read-only in GraphQL, a scan is the only attach mechanism.
 		jobID, err := a.stash.MetadataScan(ctx, stash.ScanOptions{Paths: []string{filepath.Dir(scenePath)}})
 		if err != nil {
 			// The file is on disk and correct; a failed scan trigger is
 			// recoverable by hand, so degrade to a warning, not a failure.
-			logError("caption written but metadata scan failed: %v — run a scan manually", err)
+			logError("caption written but metadata scan failed: %v – run a scan manually", err)
 		} else {
 			res.ScanJobID = jobID
 		}
@@ -741,7 +741,7 @@ func (a *app) download(ctx context.Context, args downloadArgs) (any, error) {
 }
 
 // voteArgs is the "vote" mode's raw args (WP-C4). TrackID and Value arrive
-// as strings — argString already normalizes a Stash-passed JSON number to
+// as strings – argString already normalizes a Stash-passed JSON number to
 // its decimal string form, same trick download's TrackID relies on.
 type voteArgs struct {
 	TrackID string
@@ -751,8 +751,8 @@ type voteArgs struct {
 }
 
 // voteResult is the "vote" mode's output: the track's refreshed up/down
-// tallies. A retract (Value 0) has no counts of its own to report — the
-// server's DELETE answers 204 with nothing — so vote fetches them
+// tallies. A retract (Value 0) has no counts of its own to report – the
+// server's DELETE answers 204 with nothing – so vote fetches them
 // separately; either way the UI half only ever sees this one shape.
 type voteResult struct {
 	Up   int `json:"up"`

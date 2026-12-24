@@ -17,7 +17,7 @@ var adminCmd = &cobra.Command{
 // to keep credentials out of container logs, and would rather mint the
 // first admin account via `docker compose exec` instead, where the output
 // lands in their own terminal rather than anything collected by a log
-// shipper. Always passes enabled=true — the env var that disables the
+// shipper. Always passes enabled=true – the env var that disables the
 // automatic step at serve startup has no bearing on an explicit, manual
 // invocation of this command.
 var adminBootstrapCmd = &cobra.Command{

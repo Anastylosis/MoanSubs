@@ -1,6 +1,6 @@
 # Mirrors the org-wide defaults in Anastylosis/.github. Duplicated here on
 # purpose: Codecov only reads that global file once it has synced the .github
-# repository, and it has not — so the org copy is the intent and this is what
+# repository, and it has not – so the org copy is the intent and this is what
 # actually applies. Keep them in step.
 
 coverage:

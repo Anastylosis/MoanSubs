@@ -9,14 +9,14 @@ import (
 
 // nameCandidateLimit caps how many releases one name-match query can pull
 // back for scoring. match.go's in-memory Index used a per-token document-
-// frequency cap (tokenDFCap) for the same reason — junk tokens with huge
+// frequency cap (tokenDFCap) for the same reason – junk tokens with huge
 // postings lists dominate the cost without adding discrimination. A flat
 // LIMIT is the SQL-shaped equivalent at this database's scale; revisit
 // with a real DF-stats table only if candidate sets start saturating it.
 const nameCandidateLimit = 2000
 
 // LookupByNameCandidates returns the releases whose precomputed
-// name_tokens overlap rare or whose name_codes overlap codes — the
+// name_tokens overlap rare or whose name_codes overlap codes – the
 // candidate-retrieval half of the v2 token scorer (PLAN.md "Matching"
 // level 5). This is the Index's byToken/byCode postings lookup moved into
 // Postgres (GIN array-overlap instead of in-memory maps); scoring the
@@ -82,7 +82,7 @@ func (s *Store) NameWordCounts(ctx context.Context, tokens []string, limit int) 
 }
 
 // CreatorNames returns every distinct studio and performer name recorded
-// across releases — the server-side source for subs.NewVocab, replacing
+// across releases – the server-side source for subs.NewVocab, replacing
 // StashJanitor's live-library performer/studio query. Queried per match
 // request for now: at this database's scale the DISTINCT scan is
 // negligible, and a stale cached vocabulary mis-splitting a brand-new

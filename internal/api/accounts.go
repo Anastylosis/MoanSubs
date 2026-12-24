@@ -25,14 +25,14 @@ const (
 type registerRequest struct {
 	Name string `json:"name"`
 	// Password is optional on the JSON API (WP-C8: an API-only account can
-	// still be minted with no web login ability at all — an admin can
+	// still be minted with no web login ability at all – an admin can
 	// enable one later with `account set-password`), but required on the
 	// HTML form (handleRegisterSubmit passes passwordRequired=true to
 	// register). Same MinPasswordLen/MaxPasswordLen bounds either way.
 	Password string `json:"password"`
 	// Invite is required when the node's Registration is
 	// RegistrationInvite, ignored (but still redeemed and recorded, if
-	// non-empty) when it's RegistrationOpen — WP-C7a spec.
+	// non-empty) when it's RegistrationOpen – WP-C7a spec.
 	Invite string `json:"invite"`
 }
 
@@ -40,7 +40,7 @@ type registerResponse struct {
 	ID   int64  `json:"id"`
 	Name string `json:"name"`
 	// Token is the only time the plaintext token exists outside the
-	// registrant's memory — only its SHA-256 is stored, so a lost token
+	// registrant's memory – only its SHA-256 is stored, so a lost token
 	// means a new account, not a recovery.
 	Token string `json:"token"`
 }
@@ -51,7 +51,7 @@ type registerResponse struct {
 // The point is not politeness, it is that a name is an identity a stranger
 // picks: whitespace and control characters let one account render as another
 // in a terminal, and unrestricted Unicode invites homoglyph impersonation.
-// Letters stay Unicode-wide — a non-ASCII name is legitimate, an invisible
+// Letters stay Unicode-wide – a non-ASCII name is legitimate, an invisible
 // one is not.
 func validateAccountName(name string) (string, error) {
 	name = strings.TrimSpace(name)
@@ -74,7 +74,7 @@ func validateAccountName(name string) (string, error) {
 	return name, nil
 }
 
-// validatePassword enforces store.MinPasswordLen/MaxPasswordLen — the same
+// validatePassword enforces store.MinPasswordLen/MaxPasswordLen – the same
 // bounds registration, POST /me/password, and `account set-password` all
 // check, sourced from the store package so the three can't drift on the
 // numbers themselves.
@@ -87,14 +87,14 @@ func validatePassword(pw string) error {
 }
 
 // apiError is a handler failure carrying the status and the wording both a
-// JSON endpoint and its HTML-form equivalent should present — shared by
+// JSON endpoint and its HTML-form equivalent should present – shared by
 // registration and upload (WP-D1's ingest) so every path that can fail two
 // ways renders the same status/message pair regardless of which one it is.
 type apiError struct {
 	status int
 	msg    string
 	// retryAfter is a 429's honest wait, from the limiter that denied the
-	// request (RateLimiter.RetryAfter) — always > 0 when set, since it is
+	// request (RateLimiter.RetryAfter) – always > 0 when set, since it is
 	// only ever read right after a denial. Zero means either a non-429
 	// error or a 429 with no derivable wait (a passthrough of a third
 	// party's rate limit, e.g. stash-box's own 429): applyAPIErrorHeaders
@@ -104,7 +104,7 @@ type apiError struct {
 
 // applyAPIErrorHeaders sets any headers aerr's contents imply, before it is
 // rendered by whichever of writeError/renderPage/renderReleasePage/
-// renderUploadForm the caller is about to use — today that is only a rate
+// renderUploadForm the caller is about to use – today that is only a rate
 // limit's Retry-After.
 func applyAPIErrorHeaders(w http.ResponseWriter, aerr *apiError) {
 	if aerr.retryAfter > 0 {
@@ -113,29 +113,29 @@ func applyAPIErrorHeaders(w http.ResponseWriter, aerr *apiError) {
 }
 
 // writeAPIError renders aerr as a JSON error body, honoring
-// applyAPIErrorHeaders first — the one place "writeError(w, aerr.status,
+// applyAPIErrorHeaders first – the one place "writeError(w, aerr.status,
 // aerr.msg)" should be spelled from here on.
 func writeAPIError(w http.ResponseWriter, aerr *apiError) {
 	applyAPIErrorHeaders(w, aerr)
 	writeError(w, aerr.status, aerr.msg)
 }
 
-// register is the whole of registration — gate, rate limit, validate,
-// create — shared by POST /api/v1/accounts and the HTML form so the two can
+// register is the whole of registration – gate, rate limit, validate,
+// create – shared by POST /api/v1/accounts and the HTML form so the two can
 // never drift on what a valid name is, when a node is closed, or how an
 // invite code is handled.
 //
 // rawPassword is optional on the JSON API and required on the HTML form
 // (WP-C8): passwordRequired distinguishes the two so this one function
 // still gates both. A non-empty password is always validated
-// (MinPasswordLen/MaxPasswordLen) regardless of passwordRequired — a
+// (MinPasswordLen/MaxPasswordLen) regardless of passwordRequired – a
 // caller that *does* send one gets the same floor/ceiling either way.
 //
 // Rate-limited per IP rather than per account for the obvious reason: there
 // is no account yet. That makes the limit only as good as the client IP the
-// node can see — see clientIP's trust caveat. Behind a reverse proxy setting
+// node can see – see clientIP's trust caveat. Behind a reverse proxy setting
 // X-Forwarded-For it is sound; on a bare node it is advisory. The same
-// per-IP budget also covers invite-code guessing (WP-C7a spec) — every
+// per-IP budget also covers invite-code guessing (WP-C7a spec) – every
 // attempt, right code or wrong, costs one of this IP's registration
 // attempts, so there's no separate limiter to keep in sync with this one.
 func (s *Server) register(ctx context.Context, ip, rawName, rawInvite, rawPassword string, passwordRequired bool) (*registerResponse, *apiError) {
@@ -193,9 +193,9 @@ func (s *Server) register(ctx context.Context, ip, rawName, rawInvite, rawPasswo
 				return nil, &apiError{http.StatusForbidden, "invite code is not valid", 0}
 			}
 			// Open mode: a bad code riding along with an otherwise valid
-			// registration doesn't block it — here the code is
+			// registration doesn't block it – here the code is
 			// accountability, not a gate (WP-C7a spec: "a code sent
-			// anyway is still redeemed and recorded — it costs nothing").
+			// anyway is still redeemed and recorded – it costs nothing").
 			// An invalid one just means there's nothing to record.
 			if pwHash != "" {
 				id, token, createErr = s.Store.CreateAccountWithHash(ctx, name, pwHash)
@@ -220,7 +220,7 @@ func (s *Server) register(ctx context.Context, ip, rawName, rawInvite, rawPasswo
 
 // handleRegisterAccount implements POST /api/v1/accounts: self-service
 // registration, returning the account's upload token exactly once. password
-// is optional here (unlike the HTML form) — WP-C8 spec: "without it the
+// is optional here (unlike the HTML form) – WP-C8 spec: "without it the
 // account is API-only until an admin sets one".
 func (s *Server) handleRegisterAccount(w http.ResponseWriter, r *http.Request) {
 	var req registerRequest

@@ -12,7 +12,7 @@
 <details>
   <summary>Know what this is? Correct the details</summary>
   <p class="hint">What you send is recorded as your own account of this
-  scene, alongside everyone else's — it does not overwrite anyone. Leave a
+  scene, alongside everyone else's – it does not overwrite anyone. Leave a
   field blank to say nothing about it. These boxes hold what
   <em>you</em> have said before, not what the page currently shows, so
   sending does not sign your name to anyone else's claims.</p>
@@ -32,7 +32,7 @@
   </form>
   {{end}}
 
-  <p class="hint">Or look this scene up on a stash-box you have a personal key for — the result fills the boxes above for you to review, never sent on its own.</p>
+  <p class="hint">Or look this scene up on a stash-box you have a personal key for – the result fills the boxes above for you to review, never sent on its own.</p>
   <form method="post" action="/release/{{.Release.ID}}/stashbox/find" class="stack">
     <div class="two">
       <div>
@@ -76,7 +76,7 @@
         <div class="hint">lookup blocks
           <span class="tags">{{range $i, $b := .Release.PHashBlocks}}<code class="mono">b{{$i}}={{$b}}</code> {{end}}</span>
         </div>
-        {{else}}<span class="note">none on file — without one, only a byte-identical copy of the video can match this release</span>{{end}}
+        {{else}}<span class="note">none on file – without one, only a byte-identical copy of the video can match this release</span>{{end}}
       </td>
     </tr>
     {{if .Release.MD5}}<tr><th scope="row">md5</th><td><code class="mono">{{.Release.MD5}}</code></td></tr>{{end}}
@@ -99,7 +99,7 @@
   <tbody>
   {{range $t := .Release.Tracks}}
   <tr>
-    <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if ne $t.Kind "default"}} <span class="tag">{{if eq $t.Kind "other"}}{{$t.KindLabel}}{{else}}{{$t.Kind}}{{end}}</span>{{end}}{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI — declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} — {{$t.ProvenanceLine}}{{end}}</span>{{end}}{{if $t.CreditedTo}} <span class="note">by {{$t.CreditedTo}}</span>{{end}}</td>
+    <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if ne $t.Kind "default"}} <span class="tag">{{if eq $t.Kind "other"}}{{$t.KindLabel}}{{else}}{{$t.Kind}}{{end}}</span>{{end}}{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI – declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} – {{$t.ProvenanceLine}}{{end}}</span>{{end}}{{if $t.CreditedTo}} <span class="note">by {{$t.CreditedTo}}</span>{{end}}</td>
     <td class="nw"><a href="/api/v1/subtitles/{{$t.ID}}?format=srt">Download .srt</a> · <a href="/release/{{$.Release.ID}}?preview={{$t.ID}}#preview" rel="nofollow">Preview</a>{{if not $t.Locked}} · <a href="/track/{{$t.ID}}/fix" rel="nofollow">Suggest a fix</a>{{end}}</td>
     <td class="n" data-label="Downloads">{{num $t.Downloads}}</td>
     <td class="n" data-label="Votes"><span class="tally"><span class="up">+{{$t.Up}}</span> / <span class="down">−{{$t.Down}}</span></span></td>
@@ -110,7 +110,7 @@
         <span class="note">your upload</span>
       {{else if $t.MyVote}}
         <form method="post" action="/release/{{$.Release.ID}}/vote" class="inline">
-          <span class="note">your vote: {{if $t.MyVote.Up}}up{{else}}down{{if $t.MyVote.Reason}} — {{words $t.MyVote.Reason}}{{end}}{{end}}</span>
+          <span class="note">your vote: {{if $t.MyVote.Up}}up{{else}}down{{if $t.MyVote.Reason}} – {{words $t.MyVote.Reason}}{{end}}{{end}}</span>
           <input type="hidden" name="track_id" value="{{$t.ID}}">
           <input type="hidden" name="value" value="0">
           <button type="submit" class="quiet sm">Retract</button>
@@ -168,7 +168,7 @@
     <td colspan="7" class="sub">
       {{if gt (len $t.History) 1}}
       <details class="plain">
-        <summary>{{with index $t.History 0}}Revision {{.Revision}}, {{.Date}}{{if .By}}, by {{.By}}{{end}}{{end}} — see earlier versions</summary>
+        <summary>{{with index $t.History 0}}Revision {{.Revision}}, {{.Date}}{{if .By}}, by {{.By}}{{end}}{{end}} – see earlier versions</summary>
         <ul class="history">
         {{range $i, $h := $t.History}}
           <li><span class="mono">{{$h.Date}}</span> Revision {{$h.Revision}} <span class="note">#{{$h.ID}}{{if $h.By}} by {{$h.By}}{{end}}{{if eq $i 0}}, current{{end}}</span>
@@ -183,7 +183,7 @@
       <details class="plain">
         <summary>Report this subtitle / request removal</summary>
         <p class="hint">For a claim you want a paper trail on, email is
-        still the primary route ({{if contactShown}}<a href="/contact">contact</a>{{else}}<a href="https://github.com/Anastylosis/MoanSubs/blob/master/TAKEDOWN.md" target="_blank" rel="noopener">TAKEDOWN.md</a>{{end}}) —
+        still the primary route ({{if contactShown}}<a href="/contact">contact</a>{{else}}<a href="https://github.com/Anastylosis/MoanSubs/blob/master/TAKEDOWN.md" target="_blank" rel="noopener">TAKEDOWN.md</a>{{end}}) –
         this form is the other one, and needs no account. {{if $.LoggedIn}}Filing as {{$.ViewerName}}.{{else}}Filing
         anonymously.{{end}}</p>
         <form method="post" action="/release/{{$.Release.ID}}/removal">
@@ -207,7 +207,7 @@
   {{end}}
   </tbody>
 </table>
-<p class="hint">Downloads count every fetch, from the plugin or here. Votes need an account; a down-vote always says why. A fit report is a plainer claim — did this file line up with this release as actually served — and needs no reason either way; "sync verified" appears once at least 2 people have said it fits and nobody has said otherwise.</p>
+<p class="hint">Downloads count every fetch, from the plugin or here. Votes need an account; a down-vote always says why. A fit report is a plainer claim – did this file line up with this release as actually served – and needs no reason either way; "sync verified" appears once at least 2 people have said it fits and nobody has said otherwise.</p>
 {{end}}
 
 {{if .LoggedIn}}
@@ -223,13 +223,13 @@
 
 {{if .Siblings}}
 <h2>Also fits this video</h2>
-<p class="hint">Subtitles uploaded against another encode of the same video — a different rip, or one with a trimmed intro. A shift is applied on download when the sync is known; where it isn't, the file is offered as-is and may not line up.</p>
+<p class="hint">Subtitles uploaded against another encode of the same video – a different rip, or one with a trimmed intro. A shift is applied on download when the sync is known; where it isn't, the file is offered as-is and may not line up.</p>
 <table class="resp">
   <thead><tr><th>Language</th><th>From</th><th>Sync</th><th>File</th><th class="n">Downloads</th><th class="n">Fits</th><th>{{if $.LoggedIn}}Your report{{else}}&nbsp;{{end}}</th></tr></thead>
   <tbody>
   {{range $t := .Siblings}}
   <tr>
-    <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI — declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} — {{$t.ProvenanceLine}}{{end}}</span>{{end}}</td>
+    <td><span class="tag{{if $t.Generated}} auto{{end}}">{{$t.Lang}}</span>{{if eq $t.GeneratedSource "declared"}} <span class="note" title="The uploader said so; nothing here confirms it, unlike marker-based detection.">AI – declared by uploader</span>{{else if $t.Generated}} <span class="note" title="Detected from the file's own embedded marker and structured tool/model metadata.">machine-generated{{if $t.ProvenanceLine}} – {{$t.ProvenanceLine}}{{end}}</span>{{end}}</td>
     <td><a href="/release/{{$t.ReleaseID}}">release {{$t.ReleaseID}}</a></td>
     <td>{{if $t.SyncKnown}}<span class="tag">{{$t.OffsetText}}</span>{{if $t.SourceText}} <span class="note">{{$t.SourceText}}</span>{{end}}{{else}}<span class="note">sync unknown</span>{{end}}</td>
     <td class="nw"><a href="/api/v1/subtitles/{{$t.TrackID}}?format=srt&amp;for_release={{$.Release.ID}}">Download .srt</a> · <a href="/release/{{$.Release.ID}}?preview={{$t.TrackID}}#preview" rel="nofollow">Preview</a></td>

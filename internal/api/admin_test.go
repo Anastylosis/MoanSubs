@@ -73,7 +73,7 @@ func TestAdminAccountDisable_SelfDisableRefused(t *testing.T) {
 		t.Error("account was disabled despite the self-disable refusal")
 	}
 
-	// Confirms the account is still actually logged in — a refused
+	// Confirms the account is still actually logged in – a refused
 	// self-disable must not have killed the session either.
 	meResp, err := client.Get(ts.URL + "/me")
 	if err != nil {
@@ -119,7 +119,7 @@ func TestAdminAccountDisable_OtherAccountSucceeds(t *testing.T) {
 
 // A disable reason over 300 runes must be cut on a rune boundary, not a
 // byte offset: 299 ASCII bytes followed by two 3-byte "€" runes places byte
-// index 300 in the middle of the first "€" — reason[:300] would produce
+// index 300 in the middle of the first "€" – reason[:300] would produce
 // invalid UTF-8 and a 500 from Postgres; truncating by rune must not.
 func TestAdminAccountDisable_ReasonOver300MultibyteRunesTruncatesOnARuneBoundary(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)
@@ -169,7 +169,7 @@ func TestAdminAccountDisable_ReasonOver300MultibyteRunesTruncatesOnARuneBoundary
 
 // A Bearer header carries no weight on an admin POST either (WP-P1): a
 // leaked admin token must not be able to reach POST
-// /admin/accounts/{name}/role (or any other admin action) — a matching
+// /admin/accounts/{name}/role (or any other admin action) – a matching
 // Origin and a valid admin Bearer with no session cookie gets exactly the
 // no-session redirect, and the target account's role is untouched.
 func TestAdminAccountRole_BearerOnlyRedirectsToLogin(t *testing.T) {
@@ -205,7 +205,7 @@ func TestAdminAccountRole_BearerOnlyRedirectsToLogin(t *testing.T) {
 		t.Fatalf("GetAccountByName: %v", err)
 	}
 	if account.Role != "user" {
-		t.Errorf("role = %q, want unchanged user — a Bearer-only request must not act as a session", account.Role)
+		t.Errorf("role = %q, want unchanged user – a Bearer-only request must not act as a session", account.Role)
 	}
 }
 
@@ -292,7 +292,7 @@ func TestAdminAccountPurge_RightConfirmWithdrawsAndDisables(t *testing.T) {
 	}
 }
 
-// An admin may not purge themself either — same self-protection as disable.
+// An admin may not purge themself either – same self-protection as disable.
 func TestAdminAccountPurge_SelfRefused(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)
 	if err := st.SetAccountRole(context.Background(), "webuser", "admin"); err != nil {
@@ -384,7 +384,7 @@ func TestAdminInviteCreate_ForAnotherAccount(t *testing.T) {
 // -- modFixtureFor: modFixture but for a named uploader account ------------
 
 // modFixtureFor is modFixture (mod_test.go) generalized to an arbitrary
-// uploader name — the purge tests need a track attributed to the account
+// uploader name – the purge tests need a track attributed to the account
 // being purged, not to webuser.
 func modFixtureFor(t *testing.T, st *store.Store, name, oshash string) (releaseID, trackID int64) {
 	t.Helper()
@@ -410,7 +410,7 @@ func modFixtureFor(t *testing.T, st *store.Store, name, oshash string) (releaseI
 }
 
 // The list must render every account, including a disabled one with a
-// reason — a template that dies on the first such row truncated the page
+// reason – a template that dies on the first such row truncated the page
 // after one entry.
 func TestAdminAccountsPage_ListsEveryAccountWithDisableReason(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)

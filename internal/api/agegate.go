@@ -12,7 +12,7 @@ import (
 // year per browser.
 const ageCookieName = "moansubs_age"
 
-// ageGateCookieTTL is how long accepting the gate is remembered — a year,
+// ageGateCookieTTL is how long accepting the gate is remembered – a year,
 // same order of magnitude as most cookie-consent banners, long enough that
 // a returning visitor essentially never sees it again.
 const ageGateCookieTTL = 365 * 24 * time.Hour
@@ -26,11 +26,11 @@ type ageGateData struct {
 
 // page wraps a human page handler with the age-gate check (WP-C10): a
 // visitor without a valid moansubs_age cookie is shown agegate.html instead
-// of the page they asked for, regardless of method — a POST that arrives
+// of the page they asked for, regardless of method – a POST that arrives
 // without the cookie (someone bookmarked a form, or a browser dropped the
 // cookie) gets the interstitial too rather than being processed and losing
 // its own place. This is deliberately NOT legal age verification (no ID or
-// face check) — see README.md/SECURITY.md for what it is and isn't. The
+// face check) – see README.md/SECURITY.md for what it is and isn't. The
 // API, healthz, robots.txt, static assets and /age itself are registered
 // without this wrapper in NewMux, so a script or crawler is never asked to
 // click through HTML.
@@ -48,7 +48,7 @@ func (s *Server) page(h http.HandlerFunc) http.HandlerFunc {
 		// they ever index: the interstitial is a 200 carrying its own
 		// content, so every URL on the site would come back as "Before you
 		// enter" and nothing else. This does serve a crawler what a
-		// first-time human doesn't get — MANUAL.md states the trade
+		// first-time human doesn't get – MANUAL.md states the trade
 		// plainly, and MOANSUBS_INDEXABLE is the operator opting into it.
 		//
 		// A front-page-only node makes the same trade for exactly one URL.
@@ -64,7 +64,7 @@ func (s *Server) page(h http.HandlerFunc) http.HandlerFunc {
 		// Only a GET can be gated meaningfully: rendering the interstitial
 		// in place of a POST would discard the form and, after the click-
 		// through, land on a GET of a POST-only path (a 404). A POST without
-		// the cookie is someone whose cookie expired mid-session — let it
+		// the cookie is someone whose cookie expired mid-session – let it
 		// through; the gate is a notice, not an access control.
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			h(w, r)
@@ -80,7 +80,7 @@ func (s *Server) page(h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// renderAgeGate serves the interstitial itself: 200 (not a redirect — the
+// renderAgeGate serves the interstitial itself: 200 (not a redirect – the
 // visitor asked for this URL and gets a real page back, just not the one
 // they asked for), no-store since it's gating dynamic content, and
 // X-Robots-Tag so a crawler that somehow reaches it doesn't index the
@@ -94,7 +94,7 @@ func (s *Server) renderAgeGate(w http.ResponseWriter, r *http.Request) {
 // crawlerUAs are the User-Agent substrings that identify a major search
 // engine's crawler. Deliberately short: this list exists to get the
 // catalogue indexed, not to enumerate every bot on the internet, and a
-// crawler missing from it degrades to seeing the gate — the behaviour on
+// crawler missing from it degrades to seeing the gate – the behaviour on
 // every non-Indexable node anyway.
 //
 // Matching on a spoofable header is fine here for the reason the doc
@@ -102,8 +102,8 @@ func (s *Server) renderAgeGate(w http.ResponseWriter, r *http.Request) {
 // Forging Googlebot buys a visitor exactly what clicking the button would.
 //
 // Lower-cased, and matched case-insensitively: the real header spells
-// these inconsistently — Google sends "Googlebot" but Microsoft sends
-// "bingbot" — and a list that has to guess each vendor's capitalisation is
+// these inconsistently – Google sends "Googlebot" but Microsoft sends
+// "bingbot" – and a list that has to guess each vendor's capitalisation is
 // a list that silently stops matching one of them.
 var crawlerUAs = []string{
 	"googlebot", "google-inspectiontool", "bingbot", "duckduckbot",
@@ -134,7 +134,7 @@ func sanitizeNext(path string) string {
 // handleAgeConfirm implements POST /age: records the click-through and
 // sends the visitor on to next. Origin-checked like every other
 // state-changing session-adjacent route (checkOrigin, session.go) even
-// though this is the very first POST a stranger ever makes on this node —
+// though this is the very first POST a stranger ever makes on this node –
 // a same-origin form post always carries Origin or Referer, so the check
 // holds up here the same as everywhere else.
 func (s *Server) handleAgeConfirm(w http.ResponseWriter, r *http.Request) {

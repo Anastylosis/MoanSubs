@@ -123,7 +123,7 @@ func TestLinkReleases_RefusesSelfLink(t *testing.T) {
 	}
 }
 
-// Unlinking must restore the previous state exactly — that reversibility
+// Unlinking must restore the previous state exactly – that reversibility
 // is what makes an advisory guess cheap to make.
 func TestUnlinkRelease_DissolvesAPairEntirely(t *testing.T) {
 	s := openTestStore(t)

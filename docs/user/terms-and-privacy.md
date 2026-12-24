@@ -24,7 +24,7 @@ if this page and it ever disagree. This is the same content in short.
   uploads stay, without your name, since they were given away as CC0.
 - **Removal.** The operator may remove any track, release or account.
   Rights holders and people depicted can ask for removal at
-  wasylq@protonmail.com or with the form under any subtitle — see
+  wasylq@protonmail.com or with the form under any subtitle – see
   [Reporting a problem](reporting.md) and
   [TAKEDOWN.md](https://github.com/Anastylosis/MoanSubs/blob/master/TAKEDOWN.md).
 - **No warranty.** Subtitles may be wrong, out of sync or gone tomorrow,
@@ -80,7 +80,7 @@ duration, the language, the title you give, and your account. The page
 shows the title, the language and how many people asked, never who.
 
 **Removal requests** filed with the form store what you typed and, only if
-you were logged in, your account — never your IP address — and are never
+you were logged in, your account – never your IP address – and are never
 shown publicly.
 
 **Deleting your account**: "Delete account" on `/me` asks for your

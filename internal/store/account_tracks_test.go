@@ -43,7 +43,7 @@ func TestStore_TracksByAccount_OwnTracksOnlyIncludingWithdrawn(t *testing.T) {
 		t.Fatalf("WithdrawTrack: %v", err)
 	}
 	// A track uploaded by someone else must never show up in accountID's own
-	// list — this is /me's read path, not a public listing.
+	// list – this is /me's read path, not a public listing.
 	if _, err := s.CreateSubtitleTrack(ctx, SubtitleTrack{
 		ReleaseID: releaseID, Lang: "de", Body: testTrackBody, UploaderID: &otherID,
 	}); err != nil {
@@ -76,7 +76,7 @@ func TestStore_TracksByAccount_OwnTracksOnlyIncludingWithdrawn(t *testing.T) {
 
 	withdrawn, ok := byID[withdrawnID]
 	if !ok {
-		t.Fatal("withdrawn track missing from TracksByAccount — /me must still show the uploader's own withdrawn uploads")
+		t.Fatal("withdrawn track missing from TracksByAccount – /me must still show the uploader's own withdrawn uploads")
 	}
 	if !withdrawn.Withdrawn {
 		t.Error("withdrawn track reported Withdrawn = false")
@@ -103,7 +103,7 @@ func TestStore_TracksByAccount_NoUploads(t *testing.T) {
 
 // TestStore_VisibleTracksByAccount_Paginates is WP-P10's named test: a
 // heavy uploader's /u/{name} page shows CatalogueBrowsePageSize (50) tracks
-// at a time, newest first, with a cursor to keep walking older ones —
+// at a time, newest first, with a cursor to keep walking older ones –
 // exactly /browse's own keyset shape, rather than the whole history in one
 // response.
 func TestStore_VisibleTracksByAccount_Paginates(t *testing.T) {
@@ -202,7 +202,7 @@ func TestStore_OwnsTrackInRelease(t *testing.T) {
 		t.Fatalf("CreateSubtitleTrack (other): %v", err)
 	}
 
-	// A track the account owns on an unrelated release must not leak in —
+	// A track the account owns on an unrelated release must not leak in –
 	// this is scoped to (release_id, uploader_id), not a global "ever
 	// uploaded" check.
 	otherRelease, err := s.GetOrCreateRelease(ctx, Release{OSHash: mustOSHash(t, "9000000000000003"), DurationMs: 1})

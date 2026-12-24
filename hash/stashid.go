@@ -11,7 +11,7 @@ import (
 
 // stashIDPattern is the 36-char UUID shape WP-C9a's spec requires: 8-4-4-4-12
 // hex groups. Stash-box ids are UUIDs, but this only checks the shape, not
-// version/variant bits — the server has no business rejecting a
+// version/variant bits – the server has no business rejecting a
 // syntactically valid id some future stash-box UUID scheme happens to use.
 var stashIDPattern = regexp.MustCompile(`^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$`)
 
@@ -30,13 +30,13 @@ func ParseStashID(s string) (string, error) {
 // NormalizeStashEndpoint normalizes a stash-box GraphQL endpoint URL (e.g.
 // "https://stashdb.org/graphql") to a canonical form: trimmed, scheme and
 // host lowercased, path kept as-is (WP-C9a spec: "trim spaces, lowercase
-// host, keep path"). The scheme is lowercased too — not called out
+// host, keep path"). The scheme is lowercased too – not called out
 // explicitly by the spec, but required for "HTTPS://StashDB.org/graphql"
 // and "https://stashdb.org/graphql" to normalize identically, which the
 // spec's own worked example demands.
 //
 // Client and server both call this before EndpointHash, so the two ends
-// always agree on which ehash a given endpoint hashes to — this is the
+// always agree on which ehash a given endpoint hashes to – this is the
 // single source of truth for that normalization, same role hash
 // plays for oshash/phash.
 func NormalizeStashEndpoint(s string) (string, error) {
@@ -65,11 +65,11 @@ func NormalizeStashEndpoint(s string) (string, error) {
 	return u.String(), nil
 }
 
-// EndpointHash returns the first 12 hex characters of sha256(normalized) —
+// EndpointHash returns the first 12 hex characters of sha256(normalized) –
 // the lookup key GET /api/v1/lookup/stash/{ehash}/{stash_id} and the batch
 // endpoint's stash_ids entries use in place of the endpoint URL itself
 // (WP-C9a spec: "keeps URLs out of paths and the wire shape stable"). normalized
-// must already be NormalizeStashEndpoint's output — this function does not
+// must already be NormalizeStashEndpoint's output – this function does not
 // normalize on its own, so two spellings of the same endpoint must be
 // normalized identically before they reach here.
 func EndpointHash(normalized string) string {

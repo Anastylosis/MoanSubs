@@ -29,7 +29,7 @@ func TestStashSceneURL_KeepsOtherPathSegments(t *testing.T) {
 }
 
 // An endpoint that does not end in /graphql is left alone rather than being
-// mangled — the suffix is trimmed, not searched for.
+// mangled – the suffix is trimmed, not searched for.
 func TestStashSceneURL_EndpointWithoutSuffix(t *testing.T) {
 	got := stashSceneURL("https://box.example", "abc")
 	if want := "https://box.example/scenes/abc"; got != want {

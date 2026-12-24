@@ -17,10 +17,10 @@ import (
 // -- POST /api/v1/match ----------------------------------------------------
 
 // matchRequest carries a query scene's name metadata for the v2 token
-// scorer — the no-phash fallback (PLAN.md "Matching" level 5). POST rather
+// scorer – the no-phash fallback (PLAN.md "Matching" level 5). POST rather
 // than GET for the same reason as exact mode: titles and filenames are the
 // user's library content and must stay out of access logs. Like phash
-// lookup, this endpoint is documented as trusting the node — there is no
+// lookup, this endpoint is documented as trusting the node – there is no
 // bucketed variant of a name.
 type matchRequest struct {
 	// Stem is the scene's primary-file basename without extension; the
@@ -42,7 +42,7 @@ type matchRequest struct {
 // lookup shape plus the scorer's explanation for ranking it.
 type matchCandidate struct {
 	Release lookupRelease `json:"release"`
-	// Title, Stem and Date are the stored release's name metadata — echoed
+	// Title, Stem and Date are the stored release's name metadata – echoed
 	// so a client can show what the score was computed against (Date lets
 	// it render a date-mismatch reason alongside the actual dates).
 	Title *string `json:"title"`
@@ -59,13 +59,13 @@ type matchCandidate struct {
 type matchResponse struct {
 	// Verdict is subs.decide's answer for the ranked set: CONFIRMED,
 	// LIKELY, AMBIGUOUS or UNMATCHED. Clients must treat every verdict as
-	// offer-only — level 5 never auto-applies (PLAN.md "Matching").
+	// offer-only – level 5 never auto-applies (PLAN.md "Matching").
 	Verdict    string           `json:"verdict"`
 	Candidates []matchCandidate `json:"candidates"`
 }
 
 // handleMatch implements POST /api/v1/match: retrieve candidate releases
-// by precomputed name token/code overlap (store.LookupByNameCandidates —
+// by precomputed name token/code overlap (store.LookupByNameCandidates –
 // the Index's postings lists moved into Postgres), then run the ported
 // scorer unchanged over that slice via subs.NewIndex. Anonymous, IP
 // rate-limited like the other lookups.
@@ -102,7 +102,7 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Retrieval keys come from all names (name + creator evidence),
-	// exactly the token set NewIndex would index this query under — capped
+	// exactly the token set NewIndex would index this query under – capped
 	// the same way /search caps its own q (WP-S8), since nothing else here
 	// bounds how many tokens an attacker-chosen name/stem/performers list
 	// can expand into.
@@ -210,7 +210,7 @@ func (s *Server) handleMatch(w http.ResponseWriter, r *http.Request) {
 			Reasons: c.Explain(),
 		})
 	}
-	// A "hit" is a verdict other than UNMATCHED (WP-A2 spec) — a weaker bar
+	// A "hit" is a verdict other than UNMATCHED (WP-A2 spec) – a weaker bar
 	// than "has any candidate" would be, since AMBIGUOUS can still carry
 	// candidates subs.decide judged too close to call.
 	s.Stats.record(&s.Stats.LookupsMatch, &s.Stats.HitsMatch, m.Verdict != subs.Unmatched)
@@ -276,7 +276,7 @@ func atMost(list []string, n int) []string { return list[:min(n, len(list))] }
 const creatorNamesCacheTTL = 5 * time.Minute
 
 // creatorNames returns the cached creator vocabulary if it's still fresh,
-// else refreshes it from the store — same cache-then-fetch shape as
+// else refreshes it from the store – same cache-then-fetch shape as
 // Stats.snapshot.
 func (s *Server) creatorNames(ctx context.Context) ([]string, error) {
 	s.creatorNamesMu.Lock()

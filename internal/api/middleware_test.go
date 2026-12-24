@@ -59,7 +59,7 @@ func TestRequestLog_CapturesStatusOn404AndFallsBackToPath(t *testing.T) {
 	h := (&Server{}).requestLog(mux)
 
 	// /nope matches no registered pattern at all (no catch-all "/" here),
-	// so the mux's default NotFoundHandler runs with r.Pattern left unset —
+	// so the mux's default NotFoundHandler runs with r.Pattern left unset –
 	// routeLabel must fall back to the literal path for this case.
 	req := httptest.NewRequest(http.MethodGet, "/nope", nil)
 	rec := httptest.NewRecorder()

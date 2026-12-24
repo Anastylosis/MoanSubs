@@ -86,7 +86,7 @@ func TestBrowse_WithdrawnReleaseAbsent(t *testing.T) {
 func TestBrowse_ReleaseWithoutNameMetaAbsent(t *testing.T) {
 	ts, _, token := newTestServer(t)
 	// No title/stem/studio/performers/date at all: BrowseReleases must
-	// never surface it — "nothing to show but a hash" (WP-C2).
+	// never surface it – "nothing to show but a hash" (WP-C2).
 	up := doUpload(t, ts, token, map[string]any{
 		"oshash": "b000000000000003", "duration_ms": 60000, "lang": "en", "body": basicSRT,
 	})
@@ -162,7 +162,7 @@ func TestSearch_RateLimitExceeded(t *testing.T) {
 }
 
 // TestSearch_LongQueryIsTruncatedNotRejected covers WP-P3: a 10 KiB q must
-// not 400 or hang the request — it's silently truncated to
+// not 400 or hang the request – it's silently truncated to
 // MaxSearchQueryLen runes before tokenizing, so a person pasting a whole
 // filename (or a full paragraph by mistake) still gets an ordinary,
 // prompt 200.
@@ -179,7 +179,7 @@ func TestSearch_LongQueryIsTruncatedNotRejected(t *testing.T) {
 		t.Fatalf("GET /search with a 10 KiB q = %d, want 200", resp.StatusCode)
 	}
 	// The echoed query box (value="...") reflects what was actually
-	// searched on — capped, not the full 10 KiB submitted, so no run of
+	// searched on – capped, not the full 10 KiB submitted, so no run of
 	// more than MaxSearchQueryLen consecutive a's should appear anywhere on
 	// the page.
 	if strings.Contains(body, strings.Repeat("a", MaxSearchQueryLen+1)) {
@@ -210,7 +210,7 @@ func TestReleasePage_ShowsTracksWithDownloadLinks(t *testing.T) {
 }
 
 // A rendered page that isn't itself secret (no noStore) still varies by
-// whether the visitor is logged in — the nav shows an account name — so a
+// whether the visitor is logged in – the nav shows an account name – so a
 // shared cache in front of this node must not serve one visitor's render to
 // the next (WP-S6/D). An anonymous request keeps whatever the page sends
 // today (no Vary: Cookie); a session-cookie request gets both headers.
@@ -300,8 +300,8 @@ func TestUploaderPage_ListsOnlyVisibleTracks(t *testing.T) {
 }
 
 // The /u page's CRITICAL invariant (migration 0026, WP-authorship): an
-// uncredited track must never appear here — that would leak exactly the
-// credit its uploader declined — while a shared track (the default, no
+// uncredited track must never appear here – that would leak exactly the
+// credit its uploader declined – while a shared track (the default, no
 // authorship claim) still does, since sharing a file is not the same act
 // as declining credit for authoring one.
 func TestUploaderPage_ExcludesUncredited_KeepsSharedAndCredited(t *testing.T) {
@@ -349,7 +349,7 @@ func TestUploaderPage_ExcludesUncredited_KeepsSharedAndCredited(t *testing.T) {
 		t.Error("uploader page missing the credited track's release link")
 	}
 	if strings.Contains(page, "release/"+strconv.FormatInt(uncreditedResp.ReleaseID, 10)) {
-		t.Error("uploader page shows an uncredited track — this leaks the credit its uploader declined")
+		t.Error("uploader page shows an uncredited track – this leaks the credit its uploader declined")
 	}
 	if !strings.Contains(page, "2 subtitle") {
 		t.Errorf("uploader page upload count doesn't say 2 (shared + credited, not the uncredited one): %s", page)
@@ -366,7 +366,7 @@ func TestUploaderPage_UnknownNameIs404(t *testing.T) {
 
 // TestUploaderPage_Paginates is WP-P10's named test: a heavy uploader's
 // page shows only store.CatalogueBrowsePageSize (50) tracks per hit, with
-// an "older" cursor link to the rest — not the account's entire history in
+// an "older" cursor link to the rest – not the account's entire history in
 // one response.
 func TestUploaderPage_Paginates(t *testing.T) {
 	ts, st, _ := newTestServer(t)

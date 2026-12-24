@@ -45,7 +45,7 @@ func TestLookupOshash_RejectsBadPrefix(t *testing.T) {
 	ts, _, _ := newTestServer(t)
 	// An empty prefix segment ("/lookup/oshash/") is excluded here: Go's
 	// {prefix} mux pattern doesn't match a missing trailing segment at all,
-	// so that case 404s at the routing layer before the handler ever runs —
+	// so that case 404s at the routing layer before the handler ever runs –
 	// a different, unrelated 404 from the "empty bucket" one PLAN.md warns
 	// against, not a validation gap in the handler.
 	for _, prefix := range []string{"ABCDE", "abcd", "abcdef", "abcdg", "12 34"} {
@@ -61,7 +61,7 @@ func TestLookupOshash_RejectsBadPrefix(t *testing.T) {
 }
 
 // An empty bucket is a normal answer (PLAN.md task brief): 200 with an
-// empty JSON list, never 404 — a 404 would create a timing/behavior oracle
+// empty JSON list, never 404 – a 404 would create a timing/behavior oracle
 // distinguishing "bucket empty" from "bad request".
 func TestLookupOshash_EmptyBucketReturns200EmptyList(t *testing.T) {
 	ts, _, _ := newTestServer(t)
@@ -79,7 +79,7 @@ func TestLookupOshash_EmptyBucketReturns200EmptyList(t *testing.T) {
 	}
 }
 
-// The empty list must actually be `[]` on the wire, not `null` — a client
+// The empty list must actually be `[]` on the wire, not `null` – a client
 // that does `for (const r of body)` without a null-check would break on the
 // latter.
 func TestLookupOshash_EmptyBucketBodyIsEmptyArrayNotNull(t *testing.T) {
@@ -189,7 +189,7 @@ func TestLookupOshash_RecordsLookupAndHitStats(t *testing.T) {
 
 // The batch endpoint counts per HTTP request, not per entry (WP-A2 spec
 // asks for "per requested scene", which the batch wire format has no way to
-// identify — see handleLookupBatch's comment): one lookups.batch per call,
+// identify – see handleLookupBatch's comment): one lookups.batch per call,
 // hits.batch only when at least one entry in that call was non-empty.
 func TestLookupBatch_RecordsLookupAndHitStats(t *testing.T) {
 	st := openTestStore(t)
@@ -500,7 +500,7 @@ func TestLookupExact_OshashExactMatch(t *testing.T) {
 }
 
 // A well-formed oshash with no matching release must still be a 200 with an
-// empty list — the same "empty is a normal answer" rule as the bucket
+// empty list – the same "empty is a normal answer" rule as the bucket
 // endpoints, not a 404.
 func TestLookupExact_NoMatchReturnsEmptyList(t *testing.T) {
 	ts, _, _ := newTestServer(t)
@@ -585,7 +585,7 @@ func TestLookupBatch_ChargesTokenPerEntry(t *testing.T) {
 
 // A denied batch reports the wait for ALL its entries, not for one token:
 // 6/min refills a token every 10 s, so with 1 left a 5-entry batch needs
-// four more — ~40 s — and a 1 s Retry-After would be a lie the client
+// four more – ~40 s – and a 1 s Retry-After would be a lie the client
 // obeys straight into another 429.
 func TestLookupBatch_RetryAfterCoversWholeBatch(t *testing.T) {
 	st := openTestStore(t)
@@ -615,7 +615,7 @@ func TestLookupBatch_RetryAfterCoversWholeBatch(t *testing.T) {
 }
 
 // A batch that costs more than the remaining budget is denied and consumes
-// nothing at all — not a partial spend down to zero.
+// nothing at all – not a partial spend down to zero.
 func TestLookupBatch_OverBudgetConsumesNothing(t *testing.T) {
 	st := openTestStore(t)
 	srv := NewServer(st)
@@ -654,9 +654,9 @@ func TestLookupBatch_OverBudgetConsumesNothing(t *testing.T) {
 // TestLookupPhashBlocks_EndToEnd_SimulatesClientFlow is the named
 // end-to-end test from the task brief: insert releases with known phashes
 // via the store, simulate the real client flow PLAN.md describes for
-// bucketed phash lookup — compute the 5 MIH blocks of a query hash locally
+// bucketed phash lookup – compute the 5 MIH blocks of a query hash locally
 // (hash), query each block bucket over HTTP, union the results,
-// then filter by true Hamming distance client-side — and confirm a
+// then filter by true Hamming distance client-side – and confirm a
 // Hamming-3 neighbor is found that way while a Hamming-6 one, built to
 // share no block with the query hash by construction, is not; the
 // Hamming-6 hash is only reachable through exact mode with max_distance 8.
@@ -665,11 +665,11 @@ func TestLookupPhashBlocks_EndToEnd_SimulatesClientFlow(t *testing.T) {
 	ctx := context.Background()
 
 	base := hash.PHash(0x0123456789abcdef)
-	// Flip 3 bits, all inside the block4 bit range (0-11) — distance 3,
+	// Flip 3 bits, all inside the block4 bit range (0-11) – distance 3,
 	// found via any of blocks 0-3 (all of which stay identical to base).
 	near := hash.PHash(uint64(base) ^ 0b111)
 	// Flip one bit in each of the 5 block ranges plus a second bit within
-	// block4 — distance 6 by construction (XOR with an N-bit mask always
+	// block4 – distance 6 by construction (XOR with an N-bit mask always
 	// changes the Hamming distance by exactly popcount(mask), independent
 	// of base's actual bits), and every block is guaranteed to differ from
 	// base's corresponding block, not just probably.
@@ -725,7 +725,7 @@ func TestLookupPhashBlocks_EndToEnd_SimulatesClientFlow(t *testing.T) {
 	}
 
 	// Client-side filtering: recompute true Hamming distance from the
-	// returned (full, padded) phash and keep only <=4 — this is the "exact
+	// returned (full, padded) phash and keep only <=4 – this is the "exact
 	// for d<=4" property the MIH bucketing is built on.
 	matched := map[string]bool{}
 	for _, rel := range candidates {
@@ -751,7 +751,7 @@ func TestLookupPhashBlocks_EndToEnd_SimulatesClientFlow(t *testing.T) {
 	}
 
 	// Exact mode: far is NOT reachable with the default max_distance (4),
-	// but IS reachable with max_distance=8 — querying against base, the
+	// but IS reachable with max_distance=8 – querying against base, the
 	// client's own known local hash, exactly as a real client would.
 	defaultResp := doPostJSON(t, ts, "/api/v1/lookup/exact", map[string]any{"phash": base.String()})
 	if defaultResp.StatusCode != http.StatusOK {
@@ -980,7 +980,7 @@ func TestLookupOshash_Title_FallsBackToCleanedStemWhenNoCuratedTitle(t *testing.
 }
 
 // A release with neither a curated title nor a readable stem must omit
-// `title` on the wire entirely, not send `"title":""` — a client's own
+// `title` on the wire entirely, not send `"title":""` – a client's own
 // placeholder logic depends on the key being absent (see displayTitle's
 // "(untitled)" catalogue fallback, which a lookup client doesn't share).
 func TestLookupOshash_Title_OmittedWhenNeitherCuratedTitleNorReadableStem(t *testing.T) {
@@ -1017,7 +1017,7 @@ func TestLookupOshash_Title_OmittedWhenNeitherCuratedTitleNorReadableStem(t *tes
 // TestLookup_Title_AppearsOnPhashBlockLookup, TestLookup_Title_AppearsOnStashLookup,
 // TestLookup_Title_AppearsOnBatchLookup and TestLookup_Title_AppearsOnExactLookup
 // check the field survives every other endpoint that renders lookupRelease
-// through the shared lookupReleases choke point — see
+// through the shared lookupReleases choke point – see
 // TestLookup_Kind_AppearsOnTrackSummary (api_test.go) for the same
 // single-representative-case convention this file follows for additive
 // fields.
@@ -1138,7 +1138,7 @@ func TestLookupOshash_Credits_PresentWhenSet(t *testing.T) {
 }
 
 // A release with neither field set must omit both keys on the wire rather
-// than sending `"studio":""`/`"performers":[]` — same omitempty contract
+// than sending `"studio":""`/`"performers":[]` – same omitempty contract
 // as title, so a client's own "unknown" placeholder logic applies.
 func TestLookupOshash_Credits_OmittedWhenUnset(t *testing.T) {
 	ts, st, _ := newTestServer(t)

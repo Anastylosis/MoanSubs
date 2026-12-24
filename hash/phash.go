@@ -8,8 +8,8 @@ import (
 
 // PHash is Stash's 64-bit perceptual hash (goimagehash PerceptionHash over
 // a 5x5 sprite, see PLAN.md Reference), held as the bit pattern of an
-// unsigned 64-bit integer. Never compare two PHash values as strings —
-// Stash's own string form is unpadded (see ParsePHash) — always compare via
+// unsigned 64-bit integer. Never compare two PHash values as strings –
+// Stash's own string form is unpadded (see ParsePHash) – always compare via
 // Hamming or Blocks.
 type PHash uint64
 
@@ -29,7 +29,7 @@ func ParsePHash(s string) (PHash, error) {
 	return PHash(v), nil
 }
 
-// String always emits the zero-padded 16-char lowercase hex form — the
+// String always emits the zero-padded 16-char lowercase hex form – the
 // canonical storage/display representation, as opposed to Stash's unpadded
 // wire form that ParsePHash accepts.
 func (h PHash) String() string {
@@ -39,7 +39,7 @@ func (h PHash) String() string {
 // ToBigint reinterprets the uint64 bit pattern as a signed int64 for
 // Postgres `bigint` storage, matching how Stash itself stores phash in
 // SQLite (PLAN.md hash rule 2: store signed, reinterpret on read). The
-// wraparound for hashes with the top bit set IS the reinterpretation —
+// wraparound for hashes with the top bit set IS the reinterpretation –
 // a bounds check here would reject half the hash space (CodeQL flags
 // this conversion; it is a false positive).
 func (h PHash) ToBigint() int64 {
@@ -63,7 +63,7 @@ func Hamming(a, b PHash) int {
 type Blocks [5]uint16
 
 // Bit ranges for MIH block extraction, fixed as API contract by PLAN.md's
-// "Lookup: bucketed by default" — client and server must agree bit-for-bit.
+// "Lookup: bucketed by default" – client and server must agree bit-for-bit.
 // b0..b3 are 13 bits each, b4 is 12 bits (13*4 + 12 = 64).
 const (
 	block0Shift = 51
@@ -76,7 +76,7 @@ const (
 
 // Blocks extracts the 5 MIH blocks by shift-and-mask. By pigeonhole, any
 // two phashes within Hamming distance 4 must match exactly in at least one
-// of these 5 blocks — that property is what makes bucketed lookup exact
+// of these 5 blocks – that property is what makes bucketed lookup exact
 // rather than approximate (see the MIH property test in phash_test.go).
 func (h PHash) Blocks() Blocks {
 	v := uint64(h)

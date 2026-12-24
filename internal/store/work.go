@@ -9,7 +9,7 @@ import (
 )
 
 // A work groups releases that are the same video in different encodes or
-// cuts — the case phash cannot see, because Stash samples frames at fixed
+// cuts – the case phash cannot see, because Stash samples frames at fixed
 // fractions of the duration, so a trimmed intro moves every sample and
 // pushes two copies of one film far apart in Hamming distance.
 //
@@ -27,7 +27,7 @@ type Work struct {
 }
 
 // WorkOf returns the work a release belongs to, or ErrNotFound when it is
-// ungrouped — which is the overwhelmingly common case and not an error
+// ungrouped – which is the overwhelmingly common case and not an error
 // condition callers should log.
 func (s *Store) WorkOf(ctx context.Context, releaseID int64) (*Work, error) {
 	var w Work
@@ -164,7 +164,7 @@ func (s *Store) LinkReleases(ctx context.Context, a, b int64) (int64, error) {
 }
 
 // UnlinkRelease removes one release from its work, deleting the work when
-// that leaves fewer than two members — an empty or single-member group is
+// that leaves fewer than two members – an empty or single-member group is
 // noise, and leaving one behind would make "is this grouped?" answer yes
 // for a release with no siblings.
 func (s *Store) UnlinkRelease(ctx context.Context, releaseID int64) error {
@@ -316,7 +316,7 @@ func (s *Store) StashIDCandidates(ctx context.Context) ([]CandidatePair, error) 
 //
 // Duration is the pre-filter rather than the evidence: it is indexed,
 // cheap, and cuts an O(n^2) comparison down to the handful of releases
-// that could plausibly be the same film. phash cannot serve this role —
+// that could plausibly be the same film. phash cannot serve this role –
 // re-cuts land far apart in Hamming distance by construction.
 func (s *Store) NearDurationCandidates(ctx context.Context, maxDeltaMs int64, limit int) ([]CandidatePair, error) {
 	rows, err := s.pool.Query(ctx, `
@@ -332,7 +332,7 @@ func (s *Store) NearDurationCandidates(ctx context.Context, maxDeltaMs int64, li
 		 -- run a similar length, and array-overlap only cuts that to
 		 -- 22,542 since nearly any two titles share a common word.
 		 -- Requiring the same
-		 -- token set gives 8 — the pairs that are actually the same name,
+		 -- token set gives 8 – the pairs that are actually the same name,
 		 -- which is what the name signal claims anyway.
 		 AND a.name_tokens = b.name_tokens
 		WHERE a.withdrawn_at IS NULL AND b.withdrawn_at IS NULL
@@ -362,7 +362,7 @@ func (s *Store) NearDurationCandidates(ctx context.Context, maxDeltaMs int64, li
 }
 
 // TrackBodiesByRelease returns every visible track body for a release,
-// keyed by language so a caller can compare like with like — an English
+// keyed by language so a caller can compare like with like – an English
 // track against a Spanish one shares nothing and would only waste the
 // comparison.
 func (s *Store) TrackBodiesByRelease(ctx context.Context, releaseID int64) (map[string][]string, error) {

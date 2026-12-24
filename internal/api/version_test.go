@@ -34,7 +34,7 @@ func TestVersion_ReturnsVersionAndFeatures(t *testing.T) {
 
 // TestVersion_ReportsTheConfiguredStashEndpoints covers WP-R6: a node's
 // GET /api/v1/version advertises whatever Server.StashEndpoints was set
-// to, verbatim — that's how the plugin learns what to filter a push
+// to, verbatim – that's how the plugin learns what to filter a push
 // against without parsing a 400's message.
 func TestVersion_ReportsTheConfiguredStashEndpoints(t *testing.T) {
 	st := openTestStore(t)

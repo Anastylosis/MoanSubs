@@ -11,7 +11,7 @@ import (
 
 // stashLabel maps a stash-box endpoint to a short display label (WP-C9a
 // spec: "Label from the endpoint host: stashdb.org→StashDB, fansdb.cc→
-// FansDB, else host") — mirrors the server's own mapping
+// FansDB, else host") – mirrors the server's own mapping
 // (internal/api/catalogue.go's stashLabel), duplicated here since the
 // plugin binary doesn't import internal/api.
 func stashLabel(endpoint string) string {
@@ -38,18 +38,18 @@ func stashLabel(endpoint string) string {
 // Confidence levels for a candidate release, per PLAN.md "Matching" levels
 // 1-4 (level 5, the token scorer, is v2 and server-side).
 const (
-	// ConfidenceExact: oshash matches — byte-identical file.
+	// ConfidenceExact: oshash matches – byte-identical file.
 	ConfidenceExact = "exact"
-	// ConfidenceHigh: phash within Hamming 4 AND duration within 1s — same
+	// ConfidenceHigh: phash within Hamming 4 AND duration within 1s – same
 	// content, different encode.
 	ConfidenceHigh = "high"
 	// ConfidenceOffer: phash Hamming <=8 with duration within 5s, whenever
-	// it isn't already a ConfidenceHigh match — offered, never auto-applied.
+	// it isn't already a ConfidenceHigh match – offered, never auto-applied.
 	// Only reachable via exact mode.
 	ConfidenceOffer = "offer"
 	// ConfidenceName: the v2 no-phash fallback (PLAN.md "Matching" level 5,
 	// internal/api's POST /api/v1/match). Ranked below every hash-based
-	// level and always offer-only, regardless of the server's verdict — a
+	// level and always offer-only, regardless of the server's verdict – a
 	// server CONFIRMED there means "the name evidence is strong," not
 	// "this is the same file." Only ever produced when hash-based lookup
 	// (levels 1-4) found nothing at all.
@@ -69,11 +69,11 @@ type Candidate struct {
 	// DurationDeltaMs is scene duration minus release duration.
 	DurationDeltaMs int64 `json:"duration_delta_ms"`
 	// CrossRelease is true when the subtitle was timed against a different
-	// encode than the local file — sync may be off (PLAN.md data model:
+	// encode than the local file – sync may be off (PLAN.md data model:
 	// allowed but flagged).
 	CrossRelease bool `json:"cross_release"`
 	// Score, Reasons and Date are populated only for ConfidenceName
-	// candidates — the server scorer's score, its human-readable
+	// candidates – the server scorer's score, its human-readable
 	// justification, and the stored release's own date (empty when the
 	// release has none), so the panel can show why a name-only candidate
 	// was offered and whether its date agrees with the scene's.
@@ -81,7 +81,7 @@ type Candidate struct {
 	Reasons []string `json:"reasons,omitempty"`
 	Date    string   `json:"date,omitempty"`
 	// SiblingOf is the release this candidate's track was authored
-	// against, when that is NOT the release the local file matched — the
+	// against, when that is NOT the release the local file matched – the
 	// same video cut differently. Zero for an ordinary candidate.
 	//
 	// This is a stronger claim than CrossRelease above, which only means
@@ -97,7 +97,7 @@ type Candidate struct {
 	// SiblingOffsetSource is how that number came about: "measured" or
 	// "manual" mean somebody with both files checked, "duration-delta"
 	// means nobody did and it was inferred from the runtime difference.
-	// The panel must not present the third as if it were the first —
+	// The panel must not present the third as if it were the first –
 	// a guess that looks like a measurement is how a subtitle ends up
 	// quietly three seconds out with nothing on screen to explain it.
 	SiblingOffsetSource string `json:"sibling_offset_source,omitempty"`
@@ -181,7 +181,7 @@ func nameCandidates(result *client.MatchResult) []Candidate {
 		cand := Candidate{
 			Release:         c.Release,
 			Confidence:      ConfidenceName,
-			HammingDistance: -1, // not applicable — no fingerprint involved
+			HammingDistance: -1, // not applicable – no fingerprint involved
 			// matchCandidate.DeltaMs is releaseDuration-queryDuration
 			// (internal/api/match.go); this struct's convention is the
 			// opposite, scene-minus-release, matching rankCandidates.
@@ -202,7 +202,7 @@ func nameCandidates(result *client.MatchResult) []Candidate {
 // They ride on an already-matched release rather than matching on their
 // own: the local file identifies exactly one release, and the siblings are
 // what the node says also fits that video. This is the path that reaches a
-// re-cut, which phash cannot — a trimmed intro moves every sampled frame,
+// re-cut, which phash cannot – a trimmed intro moves every sampled frame,
 // so two copies of one film can sit 14 bits apart with no shared MIH block.
 //
 // Confidence is deliberately ConfidenceOffer even when the sync is known:

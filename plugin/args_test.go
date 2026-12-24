@@ -77,7 +77,7 @@ func TestManifest_DryRunTaskDeclaresDryRun(t *testing.T) {
 
 // The per-scene push button is offered unless this setting is ticked. A
 // Stash BOOLEAN cannot default to checked, so "default on" is spelled as
-// an opt-out — which only works while the manifest key and the key the UI
+// an opt-out – which only works while the manifest key and the key the UI
 // half reads are the same string. Renaming one and not the other leaves a
 // toggle that does nothing, silently.
 func TestManifest_PushButtonToggleIsAnOptOutTheUIReads(t *testing.T) {
@@ -153,7 +153,7 @@ func TestArgString_MissingKeyIsEmpty(t *testing.T) {
 }
 
 // A number id must not pick up scientific notation or a decimal point on
-// the way through — "1e+06" is not a scene id Stash will resolve.
+// the way through – "1e+06" is not a scene id Stash will resolve.
 func TestArgString_NumberIsNotFormattedExponentially(t *testing.T) {
 	if got := argString(map[string]any{"scene_id": float64(1000000)}, "scene_id"); got != "1000000" {
 		t.Errorf("argString(1e6) = %q, want 1000000", got)
@@ -184,7 +184,7 @@ func TestArgInt64_CoercesNumbersAndStrings(t *testing.T) {
 }
 
 // argStrings backs the badge mode, where a whole wall of scene cards is
-// resolved in one call — so the id array is the hot path, and entries that
+// resolved in one call – so the id array is the hot path, and entries that
 // are not ids must be dropped rather than turning into empty lookups.
 func TestArgStrings_MixedStringsAndNumbers(t *testing.T) {
 	got := argStrings(map[string]any{"scene_ids": []any{"1", float64(2), "3"}}, "scene_ids")
@@ -198,7 +198,7 @@ func TestArgStrings_DropsUnusableEntries(t *testing.T) {
 	got := argStrings(map[string]any{"scene_ids": []any{"1", nil, true, map[string]any{}, float64(4)}}, "scene_ids")
 	want := []string{"1", "4"}
 	if !slices.Equal(got, want) {
-		t.Errorf("argStrings = %v, want %v — non-id entries must be dropped, not blanked", got, want)
+		t.Errorf("argStrings = %v, want %v – non-id entries must be dropped, not blanked", got, want)
 	}
 }
 
@@ -238,7 +238,7 @@ func TestDispatch_UnknownModeRejectedBeforeConnecting(t *testing.T) {
 }
 
 // Every mode the manifest and the UI half can send must get past the mode
-// switch. A known mode fails later, on the missing server connection —
+// switch. A known mode fails later, on the missing server connection –
 // which proves validation let it through.
 func TestDispatch_KnownModesReachTheConnection(t *testing.T) {
 	for _, mode := range []string{

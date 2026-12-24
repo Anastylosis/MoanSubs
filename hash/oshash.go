@@ -1,5 +1,5 @@
 // Package hash parses and normalizes the two Stash fingerprints moansubs
-// keys releases on — oshash and phash — and implements the multi-index
+// keys releases on – oshash and phash – and implements the multi-index
 // hashing (MIH) block extraction the bucketed lookup API is built on. See
 // PLAN.md's "Data model" and "Lookup: bucketed by default" sections; the
 // bit ranges and hash-handling rules here are a fixed API contract, not an
@@ -17,7 +17,7 @@ import (
 // oshash's %016x formatting is already zero-padded at the source (Stash),
 // so ParseOSHash only needs to validate, not pad. Computing an oshash from
 // file bytes is not this package's job: that lives in
-// github.com/Anastylosis/mediahash/oshash — this package carries only the
+// github.com/Anastylosis/mediahash/oshash – this package carries only the
 // parse/bucket contract the API is built on.
 type OSHash string
 
@@ -36,7 +36,7 @@ func ParseOSHash(s string) (OSHash, error) {
 	return OSHash(s), nil
 }
 
-// BucketPrefix returns the first 5 hex characters — the oshash lookup
+// BucketPrefix returns the first 5 hex characters – the oshash lookup
 // bucket key fixed by PLAN.md's "Lookup: bucketed by default" as an API
 // contract between client and server.
 func (h OSHash) BucketPrefix() string {

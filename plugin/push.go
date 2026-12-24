@@ -50,7 +50,7 @@ func discoverSidecars(scenePath string) ([]sidecarFile, error) {
 	// The scene's directory is listed and its names compared literally,
 	// rather than globbed: video filenames in real libraries are full of
 	// `[`, `]`, `*` and `?`, and there is no portable way to escape those
-	// for filepath.Glob — on Windows `\` is a path separator, not an
+	// for filepath.Glob – on Windows `\` is a path separator, not an
 	// escape, so a `\[`-escaped stem is a syntax error in a pattern
 	// rather than a literal bracket. A directory listing has no pattern
 	// language to fight with.
@@ -190,14 +190,14 @@ func (a *app) pushScene(ctx context.Context, scene *stash.Scene, dryRun bool, on
 			Body:       string(body),
 			// Name metadata for the v2 no-phash fallback (POST
 			// /api/v1/match); only what Stash actually reported for this
-			// scene — UploadRequest's omitempty keeps absent fields absent
+			// scene – UploadRequest's omitempty keeps absent fields absent
 			// on the wire rather than sending empty strings.
 			Title:      scene.Title,
 			Stem:       fileStem(f.Path),
 			Date:       scene.Date,
 			Studio:     studioName(scene),
 			Performers: performerNames(scene),
-			// The scene's stash-box ids (WP-C9a) — sent with every upload so
+			// The scene's stash-box ids (WP-C9a) – sent with every upload so
 			// the server can attach them to the release, additive like the
 			// name metadata above.
 			StashIDs: a.clientStashIDs(ctx, scene.StashIDs, scene.ID),
@@ -269,7 +269,7 @@ func (a *app) push(ctx context.Context, sceneID string, dryRun bool, only, kind,
 }
 
 // pushAll handles mode "push_all": walk the whole library, id-ascending,
-// uploading every sidecar. Safe to re-run — the server deduplicates
+// uploading every sidecar. Safe to re-run – the server deduplicates
 // byte-identical tracks. Honors ctx cancellation (the RPC Stop call), so a
 // long run dies gracefully mid-page rather than mid-write.
 func (a *app) pushAll(ctx context.Context, dryRun bool) (any, error) {
@@ -311,7 +311,7 @@ func (a *app) pushAll(ctx context.Context, dryRun bool) (any, error) {
 
 // pushStatusResult is the "push_status" mode's output: what a per-scene
 // push would find, so the UI half can decide whether to offer the button
-// at all. Both halves of that decision live here rather than in the UI —
+// at all. Both halves of that decision live here rather than in the UI –
 // the sidecars are on the Stash machine's disk, which the browser cannot
 // see, and Stash's own caption records are not a substitute (they exist
 // only after a metadata scan, and only for the suffixes Stash parses).

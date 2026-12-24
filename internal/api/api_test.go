@@ -17,7 +17,7 @@ import (
 )
 
 // openTestStore returns a Store connected to DATABASE_URL, skipping the
-// test entirely when it's unset — same pattern as internal/store's own
+// test entirely when it's unset – same pattern as internal/store's own
 // tests, so these API tests run for real in CI and skip cleanly locally.
 func openTestStore(t *testing.T) *store.Store {
 	t.Helper()
@@ -167,7 +167,7 @@ func TestUpload_RejectsBadLang(t *testing.T) {
 }
 
 // "und" parses as a valid BCP-47 tag, but x/text's Base() only guesses
-// "en" for it at Low confidence — undetermined-language must not be
+// "en" for it at Low confidence – undetermined-language must not be
 // silently accepted as English (WP-P2 finding).
 func TestUpload_RejectsUndeterminedLang(t *testing.T) {
 	ts, _, token := newTestServer(t)
@@ -179,7 +179,7 @@ func TestUpload_RejectsUndeterminedLang(t *testing.T) {
 	}
 }
 
-// A private-use tag parses too, but Base() reports No confidence — there is
+// A private-use tag parses too, but Base() reports No confidence – there is
 // no usable language at all, unlike "und" which at least guesses one.
 func TestUpload_RejectsPrivateUseLang(t *testing.T) {
 	ts, _, token := newTestServer(t)
@@ -286,7 +286,7 @@ func TestUpload_HappyPath_PlainSubtitle(t *testing.T) {
 	}
 	// A hand-made subtitle with no stash-subs marker and no "generated"
 	// declaration (migration 0026, WP-authorship: only true is ever
-	// meaningful there) — correctly false.
+	// meaningful there) – correctly false.
 	if got.Generated {
 		t.Error("Generated = true for a plain subtitle with no marker")
 	}
@@ -307,10 +307,10 @@ func TestUpload_HappyPath_PlainSubtitle(t *testing.T) {
 }
 
 // The generated flag and structured provenance are auto-detected from the
-// marker in the raw uploaded bytes — detection is the authoritative source
+// marker in the raw uploaded bytes – detection is the authoritative source
 // of that signal, and it cannot be suppressed by uploading content that
 // merely omits a "generated" declaration (migration 0026, WP-authorship
-// added that field, but it can only ADD the label, never take it away —
+// added that field, but it can only ADD the label, never take it away –
 // see TestUpload_Generated_DeclaredNeverClearsDetected below).
 func TestUpload_HappyPath_GeneratedSubtitleAutoDetected(t *testing.T) {
 	ts, st, token := newTestServer(t)
@@ -354,7 +354,7 @@ func TestUpload_HappyPath_GeneratedSubtitleAutoDetected(t *testing.T) {
 }
 
 // Sanitization must be visible in what actually gets stored, not just at
-// parse time — an XSS payload in the uploaded text must not survive into
+// parse time – an XSS payload in the uploaded text must not survive into
 // subtitle_tracks.body.
 func TestUpload_SanitizationVisibleInStoredBody(t *testing.T) {
 	ts, st, token := newTestServer(t)
@@ -409,16 +409,16 @@ func TestUpload_SubtitleThatStopsLongBeforeTheEndIsAccepted(t *testing.T) {
 		"oshash": "4444444444444444", "duration_ms": 3600000, "lang": "en", "body": basicSRT,
 	})
 	if resp.StatusCode != http.StatusCreated {
-		t.Errorf("status = %d, want 201 — a subtitle ending early is ordinary, not a contradiction", resp.StatusCode)
+		t.Errorf("status = %d, want 201 – a subtitle ending early is ordinary, not a contradiction", resp.StatusCode)
 	}
 }
 
 // A weak runtime mismatch (a positive but less-than-1 RuntimeFit score) must
-// NOT be rejected — only a hard contradiction (score==0) is.
+// NOT be rejected – only a hard contradiction (score==0) is.
 func TestUpload_WeakRuntimeMismatchIsAccepted(t *testing.T) {
 	ts, _, token := newTestServer(t)
 	// Last cue ~12s; declaring 70s duration gives a 58s delta: RuntimeFit's
-	// (20s,60s] band, score 0.6 — a weak mismatch, not a contradiction.
+	// (20s,60s] band, score 0.6 – a weak mismatch, not a contradiction.
 	resp := doUpload(t, ts, token, map[string]any{
 		"oshash": "5555555555555555", "duration_ms": 70000, "lang": "en", "body": basicSRT,
 	})
@@ -482,7 +482,7 @@ func TestUpload_NameFieldCaps_Boundary(t *testing.T) {
 }
 
 // TestUpload_Performers_CountCap covers MaxPerformers: exactly the cap of
-// non-empty names is accepted, one more is a 400 — after empty entries are
+// non-empty names is accepted, one more is a 400 – after empty entries are
 // already dropped, per the WP-P3 spec's "an empty performer entry is
 // dropped, not an error".
 func TestUpload_Performers_CountCap(t *testing.T) {
@@ -564,7 +564,7 @@ func TestUpload_Performers_NameLenCap(t *testing.T) {
 
 // TestUpload_NameField_NULByte covers the finding this WP fixes: a NUL byte
 // in title (or stem/studio/a performer) must 400, not reach Postgres and
-// 500 — hasControlChar (shared with validateVoteNote) rejects any rune <
+// 500 – hasControlChar (shared with validateVoteNote) rejects any rune <
 // 0x20, NUL included.
 func TestUpload_NameField_NULByte(t *testing.T) {
 	ts, _, token := newTestServer(t)
@@ -680,7 +680,7 @@ func TestGetSubtitle_WithdrawnRelease_Returns410(t *testing.T) {
 	}
 	created := decodeJSON[uploadResponse](t, up)
 
-	// Withdraw the release, not the track directly — the track itself is
+	// Withdraw the release, not the track directly – the track itself is
 	// never individually marked, only reachable via the release.
 	if err := st.WithdrawRelease(context.Background(), created.ReleaseID, "test"); err != nil {
 		t.Fatalf("WithdrawRelease: %v", err)
@@ -723,7 +723,7 @@ func TestUpload_ToWithdrawnRelease_Returns410(t *testing.T) {
 }
 
 // Re-uploading the exact bytes of a withdrawn track must not resurrect it as
-// an ordinary "duplicate" — a takedown must not be undoable by re-pushing
+// an ordinary "duplicate" – a takedown must not be undoable by re-pushing
 // the same file.
 func TestUpload_DuplicateOfWithdrawnTrack_Returns410(t *testing.T) {
 	ts, st, token := newTestServer(t)
@@ -779,7 +779,7 @@ func TestGetSubtitle_IncrementsDownloadsOnce(t *testing.T) {
 	}
 }
 
-// A 410 (withdrawn track or release) must not increment downloads — only a
+// A 410 (withdrawn track or release) must not increment downloads – only a
 // successful get counts (WP-A2 spec).
 func TestGetSubtitle_WithdrawnTrack_DoesNotIncrementDownloads(t *testing.T) {
 	ts, st, token := newTestServer(t)
@@ -814,7 +814,7 @@ func TestGetSubtitle_WithdrawnTrack_DoesNotIncrementDownloads(t *testing.T) {
 }
 
 // Same as above, but the release is withdrawn rather than the track itself
-// — the other 410 path in handleGetSubtitle.
+// – the other 410 path in handleGetSubtitle.
 func TestGetSubtitle_WithdrawnRelease_DoesNotIncrementDownloads(t *testing.T) {
 	ts, st, token := newTestServer(t)
 	up := doUpload(t, ts, token, map[string]any{
@@ -848,7 +848,7 @@ func TestGetSubtitle_WithdrawnRelease_DoesNotIncrementDownloads(t *testing.T) {
 }
 
 // A malformed for_release refuses with 400 before the download is counted
-// (API.md: only a successful 200 increments) — previously the increment ran
+// (API.md: only a successful 200 increments) – previously the increment ran
 // unconditionally before for_release was even parsed.
 func TestGetSubtitle_BadForRelease_DoesNotIncrementDownloads(t *testing.T) {
 	ts, st, token := newTestServer(t)
@@ -897,7 +897,7 @@ func TestGetSubtitle_NotFound(t *testing.T) {
 // download from one IP is 429 with Retry-After, a different IP is
 // unaffected, and the refused request must not move the downloads counter.
 // Requests are dispatched straight at the mux (no real listener) so each can
-// carry its own RemoteAddr — httptest.Server's client would otherwise pin
+// carry its own RemoteAddr – httptest.Server's client would otherwise pin
 // every request to the same loopback address.
 func TestGetSubtitle_RateLimitExceeded(t *testing.T) {
 	st := openTestStore(t)
@@ -996,7 +996,7 @@ func TestUpload_StashIDs_RejectsOverCap(t *testing.T) {
 
 // TestUpload_StashIDs_RejectsUnlistedEndpoint covers WP-R6: an endpoint
 // outside the node's default allow-list (stashdb.org, fansdb.cc) is
-// rejected with 400, even though it's a syntactically valid http(s) URL —
+// rejected with 400, even though it's a syntactically valid http(s) URL –
 // the defense-in-depth this work package adds against a rogue uploader
 // attaching an arbitrary endpoint the UI would later render as a link.
 func TestUpload_StashIDs_RejectsUnlistedEndpoint(t *testing.T) {
@@ -1284,7 +1284,7 @@ func TestUpload_Authorship_RejectsUnknownValue(t *testing.T) {
 	}
 }
 
-// A credited track's GET response and its owner's account name are linked —
+// A credited track's GET response and its owner's account name are linked –
 // "credit" means naming the uploader, so nothing else can substitute here.
 func TestUpload_Authorship_CreditedStoresCreditedTo(t *testing.T) {
 	ts, _, token := newTestServer(t)
@@ -1308,7 +1308,7 @@ func TestUpload_Authorship_CreditedStoresCreditedTo(t *testing.T) {
 	}
 }
 
-// GET /api/v1/subtitles/{id} is public and anonymous — CRITICAL that its
+// GET /api/v1/subtitles/{id} is public and anonymous – CRITICAL that its
 // `authorship` value is never on the wire at all, for EITHER an uncredited
 // or a credited track: an anonymous caller who can enumerate sequential
 // track ids must not be able to learn which ones are "uncredited" by
@@ -1361,7 +1361,7 @@ func TestUpload_Authorship_NeverOnPublicGetResponse(t *testing.T) {
 }
 
 // A re-upload of identical bytes under a different authorship corrects the
-// existing row rather than creating a second track — the same rule kind
+// existing row rather than creating a second track – the same rule kind
 // follows (kinds-intro.md: "kind never creates a duplicate"), applied to
 // authorship (migration 0026, WP-authorship).
 func TestUpload_Authorship_ReuploadCorrectsExisting(t *testing.T) {
@@ -1436,7 +1436,7 @@ func TestUpload_Generated_DeclaredSetsGeneratedSourceDeclared(t *testing.T) {
 	}
 }
 
-// Detection wins the label even when the uploader ALSO declares — the
+// Detection wins the label even when the uploader ALSO declares – the
 // provenance-backed badge is the stronger claim, so it must never be
 // downgraded to "declared" just because a checkbox was also checked.
 func TestUpload_Generated_ProvenanceWinsSourceEvenIfAlsoDeclared(t *testing.T) {
@@ -1460,7 +1460,7 @@ func TestUpload_Generated_ProvenanceWinsSourceEvenIfAlsoDeclared(t *testing.T) {
 	}
 }
 
-// A later upload can DECLARE generated but never CLEAR it — matching
+// A later upload can DECLARE generated but never CLEAR it – matching
 // detection's own one-way "generated" flag. Re-upload #2 declares; #3
 // re-upload without declaring must not undo #2's declaration.
 func TestUpload_Generated_ReuploadDeclaresButNeverClears(t *testing.T) {
@@ -1541,7 +1541,7 @@ func TestLookup_Authorship_CreditedToAppearsOnTrackSummary(t *testing.T) {
 }
 
 // A shared (default) track must never carry credited_to on the wire at
-// all — omitempty, not an empty string, same convention as title/studio.
+// all – omitempty, not an empty string, same convention as title/studio.
 func TestLookup_Authorship_CreditedToOmittedForShared(t *testing.T) {
 	ts, _, token := newTestServer(t)
 	resp := doUpload(t, ts, token, map[string]any{
@@ -1570,8 +1570,8 @@ func TestLookup_Authorship_CreditedToOmittedForShared(t *testing.T) {
 // Stored bodies are publicly downloadable and re-rendering a download
 // reproduces the identical bytes, so without this gate ANY registered
 // account could "correct" a stranger's track through the duplicate-upload
-// path. Each case below still gets 200 {duplicate:true} — the caller's own
-// idempotency is preserved — but nothing about the existing track changes.
+// path. Each case below still gets 200 {duplicate:true} – the caller's own
+// idempotency is preserved – but nothing about the existing track changes.
 
 // Account B re-uploading account A's uncredited track with
 // authorship:"credited" must not surface the credit A declined: stored
@@ -1630,7 +1630,7 @@ func TestUpload_Duplicate_StrangerCannotCorrectAuthorship(t *testing.T) {
 }
 
 // Account B re-uploading account A's track with generated:true must not set
-// declared_generated — that's a permanent, one-way admission about A's
+// declared_generated – that's a permanent, one-way admission about A's
 // upload that only A gets to make.
 func TestUpload_Duplicate_StrangerCannotDeclareGenerated(t *testing.T) {
 	ts, st, tokenA := newTestServer(t)

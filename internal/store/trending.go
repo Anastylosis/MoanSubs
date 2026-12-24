@@ -22,7 +22,7 @@ type DownloadDay struct {
 const DownloadDaysRetention = 90 * 24 * time.Hour
 
 // MergeDownloadDays adds deltas into track_download_days, summing against
-// whatever is already stored — the flush primitive behind api.Stats, and
+// whatever is already stored – the flush primitive behind api.Stats, and
 // the same add-don't-clobber contract MergeCounters has, for the same
 // reason: the in-process counters only hold increments since the last
 // flush.
@@ -82,7 +82,7 @@ func (s *Store) PruneDownloadDays(ctx context.Context, before time.Time) (int64,
 }
 
 // TrendingRelease pairs a release with the summed downloads that ranked it
-// in TrendingReleasesWithCounts' window — the number GET /api/v1/trending
+// in TrendingReleasesWithCounts' window – the number GET /api/v1/trending
 // surfaces as window_downloads, which the plain Release shape has no field
 // for (it isn't a property of the release, only of the query that found it).
 type TrendingRelease struct {
@@ -91,7 +91,7 @@ type TrendingRelease struct {
 }
 
 // TrendingReleasesWithCounts is TrendingReleases plus each release's own
-// window sum, single query like its plainer sibling — mind the hot path,
+// window sum, single query like its plainer sibling – mind the hot path,
 // this is the query behind the anonymous, generous-limit /trending
 // endpoint. TrendingReleases is a thin wrapper over this rather than a
 // second copy of the SQL, so the two can never drift on which releases
@@ -137,7 +137,7 @@ func (s *Store) TrendingReleasesWithCounts(ctx context.Context, since time.Time,
 //
 // Windowed downloads rather than the lifetime counter: that is the whole
 // point of migration 0019. A release is only listed if it would show on a
-// catalogue page at all — it needs name metadata and a visible track, the
+// catalogue page at all – it needs name metadata and a visible track, the
 // same bar BrowseReleases applies, so trending can never surface a page
 // that is a bare hash or a withdrawn row.
 func (s *Store) TrendingReleases(ctx context.Context, since time.Time, limit int) ([]Release, error) {

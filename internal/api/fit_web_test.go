@@ -15,7 +15,7 @@ import (
 )
 
 // getPageAs is getPage through a session client (cookie already set)
-// rather than a bare http.Get — needed here because the "your report"
+// rather than a bare http.Get – needed here because the "your report"
 // state only ever renders for the same account that filed it, and
 // getPage's plain http.Get carries no cookie.
 func getPageAs(t *testing.T, client *http.Client, url string) string {
@@ -33,7 +33,7 @@ func getPageAs(t *testing.T, client *http.Client, url string) string {
 }
 
 // doFitForm POSTs a form-encoded fit report to /release/{id}/fit through
-// client — the web equivalent of fit_test.go's doFitPut/doFitDelete,
+// client – the web equivalent of fit_test.go's doFitPut/doFitDelete,
 // mirroring votes_web_test.go's doVoteForm exactly.
 func doFitForm(t *testing.T, ts *httptest.Server, client *http.Client, origin string, releaseID int64, form url.Values) *http.Response {
 	t.Helper()
@@ -231,7 +231,7 @@ func TestReleasePage_DeclaredBadge_Unchanged(t *testing.T) {
 	}
 
 	_, body := getBody(t, ts.URL+"/release/"+strconv.FormatInt(r.ID, 10))
-	if !strings.Contains(body, "AI — declared by uploader") {
+	if !strings.Contains(body, "AI – declared by uploader") {
 		t.Errorf("release page missing the declared-generated label: %s", body)
 	}
 	if strings.Contains(body, "transcribed with") || strings.Contains(body, "machine-translated") {

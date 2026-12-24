@@ -13,8 +13,8 @@ import (
 // what tag they describe.
 //
 // Base() confidence must be language.High or better (Exact). "und" parses
-// cleanly but Base() only guesses "en" at Low confidence — nobody
-// uploaded English, the tag just carries no language at all — and a
+// cleanly but Base() only guesses "en" at Low confidence – nobody
+// uploaded English, the tag just carries no language at all – and a
 // private-use tag like "x-klingon" parses with Base() at No confidence.
 // Accepting either would silently misfile the track: this is stored
 // verbatim as the track's language and compared for identical-track
@@ -36,7 +36,7 @@ func CanonicalLang(tag string) (canonical, base string, err error) {
 }
 
 // BaseLang normalizes tag (full BCP-47, e.g. "pt-BR") to its bare ISO 639
-// subtag (e.g. "pt") — the same reduction plugin/sidecar.go's
+// subtag (e.g. "pt") – the same reduction plugin/sidecar.go's
 // ResolveCaptionLang applies before writing a caption filename, exposed
 // here so the server's GET /api/v1/subtitles/{id}?format=srt path shares
 // the one implementation instead of duplicating the language.Parse/Base

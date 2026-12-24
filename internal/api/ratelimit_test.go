@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// A key that has never been seen has nothing to wait for — Allow would
+// A key that has never been seen has nothing to wait for – Allow would
 // grant it a full bucket, so RetryAfter must agree.
 func TestRateLimiterRetryAfter_NoBucketIsZero(t *testing.T) {
 	l := NewRateLimiterPerMinute(60)
@@ -29,7 +29,7 @@ func TestRateLimiterRetryAfter_ZeroWhenTokenAvailable(t *testing.T) {
 }
 
 // The core honesty claim: a denied Allow's RetryAfter is the exact wait
-// until the next slot, derived from the limiter's own refill math — not a
+// until the next slot, derived from the limiter's own refill math – not a
 // guess. Exhaust a 1-token/sec bucket, read the reported wait, and confirm
 // Allow is still refused one instant before it and granted exactly at it.
 func TestRateLimiterRetryAfter_ExactBoundary(t *testing.T) {
@@ -83,7 +83,7 @@ func TestRateLimiterAllowN_ChargesExactlyN(t *testing.T) {
 }
 
 // A request costing more than what's left is denied AND must not touch the
-// remaining tokens — a partial spend would let a client probe the exact
+// remaining tokens – a partial spend would let a client probe the exact
 // remaining budget for free.
 func TestRateLimiterAllowN_DeniedConsumesNothing(t *testing.T) {
 	l := NewRateLimiterPerMinute(6)
@@ -98,7 +98,7 @@ func TestRateLimiterAllowN_DeniedConsumesNothing(t *testing.T) {
 	}
 }
 
-// Allow is AllowN(key, 1) — this pins that equivalence down directly rather
+// Allow is AllowN(key, 1) – this pins that equivalence down directly rather
 // than only through AllowN's own tests.
 func TestRateLimiterAllow_IsAllowNOfOne(t *testing.T) {
 	l := NewRateLimiterPerMinute(1)
@@ -163,7 +163,7 @@ func TestWriteRateLimited_SetsStatusAndHeader(t *testing.T) {
 
 // applyAPIErrorHeaders is the only place a rendered apiError's Retry-After
 // gets onto the wire: present when the apiError carries one (a rate-limit
-// denial), absent otherwise — including a 429 with no derivable wait (the
+// denial), absent otherwise – including a 429 with no derivable wait (the
 // stash-box passthrough case), which must never guess.
 func TestApplyAPIErrorHeaders(t *testing.T) {
 	w := httptest.NewRecorder()
@@ -234,7 +234,7 @@ func mustCIDR(t *testing.T, s string) *net.IPNet {
 	return n
 }
 
-// With no TrustedProxyCIDRs configured — the default — X-Forwarded-For is
+// With no TrustedProxyCIDRs configured – the default – X-Forwarded-For is
 // never honoured, even from an address that looks like a proxy: nothing is
 // trusted to have set the header, so RemoteAddr always wins. This is a
 // deliberate behaviour change from trusting the header unconditionally.
@@ -250,7 +250,7 @@ func TestClientIP_UnsetIgnoresXFF(t *testing.T) {
 
 // RemoteAddr inside a configured trusted proxy CIDR: the request actually
 // transited that proxy, so its X-Forwarded-For is believed. With a single
-// trusted hop the rightmost entry is the client — the walk finds it
+// trusted hop the rightmost entry is the client – the walk finds it
 // untrusted immediately; the earlier entry is a client-supplied forgery
 // and must lose.
 func TestClientIP_TrustedProxyUsesLastXForwardedFor(t *testing.T) {
@@ -368,7 +368,7 @@ func TestClientIP_AllUnparseableFallsBackToRemoteAddr(t *testing.T) {
 	}
 }
 
-// limiterKey passes an IPv4 address through unchanged — there's no
+// limiterKey passes an IPv4 address through unchanged – there's no
 // per-customer subnet convention on IPv4 here to collapse it into.
 func TestLimiterKey_IPv4Unchanged(t *testing.T) {
 	if got := limiterKey("203.0.113.5"); got != "203.0.113.5" {
@@ -385,7 +385,7 @@ func TestLimiterKey_UnparseableUnchanged(t *testing.T) {
 	}
 }
 
-// Two addresses in the same IPv6 /64 collapse to the same limiter key —
+// Two addresses in the same IPv6 /64 collapse to the same limiter key –
 // and so, end to end, share the same rate-limit bucket: a residential ISP
 // hands one customer a whole /64 and rotates the low bits, so keying on
 // the full address would let that one customer cycle through unlimited
@@ -496,7 +496,7 @@ func TestRateLimiterPruneKeepsActiveBuckets(t *testing.T) {
 		t.Fatal("an actively-used bucket was pruned")
 	}
 	if tokens >= l.burst {
-		t.Errorf("tokens = %v, want less than the full burst %v — a surviving bucket keeps its spend",
+		t.Errorf("tokens = %v, want less than the full burst %v – a surviving bucket keeps its spend",
 			tokens, l.burst)
 	}
 }
@@ -514,7 +514,7 @@ func TestRateLimiterDoesNotPruneEveryCall(t *testing.T) {
 		l.Allow("new")
 	}
 	if got := bucketCount(l); got != 2 {
-		t.Errorf("bucketCount = %d, want 2 — no sweep is due this soon", got)
+		t.Errorf("bucketCount = %d, want 2 – no sweep is due this soon", got)
 	}
 }
 

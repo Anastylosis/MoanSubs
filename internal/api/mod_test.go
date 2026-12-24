@@ -14,7 +14,7 @@ import (
 )
 
 // modFixture creates a release and one track on it, uploaded by webuser (the
-// account sessionServer logs in as) — the shared setup /mod/track and
+// account sessionServer logs in as) – the shared setup /mod/track and
 // /mod/release tests need.
 func modFixture(t *testing.T, st *store.Store, oshash string) (releaseID, trackID int64) {
 	t.Helper()
@@ -72,7 +72,7 @@ func TestMod_RoleGating(t *testing.T) {
 		}
 	}
 
-	// /admin must still 404 for a mod — it's admin-only.
+	// /admin must still 404 for a mod – it's admin-only.
 	resp, err := client.Get(ts.URL + "/admin")
 	if err != nil {
 		t.Fatalf("GET /admin (mod): %v", err)
@@ -97,7 +97,7 @@ func TestMod_RoleGating(t *testing.T) {
 	}
 }
 
-// An account with no session at all gets redirected to /login, not a 404 —
+// An account with no session at all gets redirected to /login, not a 404 –
 // 404 is specifically for "logged in, but not allowed here".
 func TestMod_NoSessionRedirectsToLogin(t *testing.T) {
 	st := openTestStore(t)
@@ -123,7 +123,7 @@ func TestMod_NoSessionRedirectsToLogin(t *testing.T) {
 // A Bearer header carries no weight on a mod POST either (WP-P1): a valid
 // admin token with a matching Origin and no session cookie gets exactly
 // the no-session redirect above, never a distinct response that would
-// confirm the token itself works — and the track must not actually be
+// confirm the token itself works – and the track must not actually be
 // withdrawn.
 func TestModTrackWithdraw_BearerOnlyRedirectsToLogin(t *testing.T) {
 	ts, st, _, token := sessionServer(t)
@@ -158,7 +158,7 @@ func TestModTrackWithdraw_BearerOnlyRedirectsToLogin(t *testing.T) {
 		t.Fatalf("GetTrackDetail: %v", err)
 	}
 	if detail.WithdrawnAt != nil {
-		t.Error("track was withdrawn by a Bearer-only request — the token must not act as a session")
+		t.Error("track was withdrawn by a Bearer-only request – the token must not act as a session")
 	}
 }
 
@@ -247,7 +247,7 @@ func TestModTrackWithdraw_MatchesGetTrackDetail(t *testing.T) {
 	}
 
 	// A withdrawn track must be gone from /mod/flagged even if it would
-	// otherwise still qualify — a takedown is already the resolution.
+	// otherwise still qualify – a takedown is already the resolution.
 	if _, _, err := st.UpsertVote(context.Background(), trackID, mustSecondVoter(t, st), -1, ptr("spam"), nil); err != nil {
 		t.Fatalf("UpsertVote: %v", err)
 	}

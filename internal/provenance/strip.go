@@ -14,7 +14,7 @@ import (
 // redundant: Detect has already read the marker off the raw upload and the
 // result is stored in the track's own generated/provenance columns, so
 // keeping it in the body only paints a tool credit over the viewer's video
-// — for most of this corpus, while it is still playing.
+// – for most of this corpus, while it is still playing.
 //
 // Call AFTER Detect, never before: detection is the thing that turns the
 // marker into stored metadata, and stripping first would silently relabel
@@ -22,7 +22,7 @@ import (
 //
 // Scoped to the first and last cue, which is where with_annotation() puts
 // it (ANNOTATE=start or the default end). That also matches Detect's own
-// head/tail sniff window, so the two agree on what counts as a marker — a
+// head/tail sniff window, so the two agree on what counts as a marker – a
 // buried one is out of scope for both.
 func StripMarkerCues(cues []subtitle.Cue) []subtitle.Cue {
 	if len(cues) == 0 {

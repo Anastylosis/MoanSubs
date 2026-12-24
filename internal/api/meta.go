@@ -60,8 +60,8 @@ func (d releasePageData) MetaTitle() string {
 	return d.Release.CuratedTitle
 }
 
-// MetaDescription says what is actually on offer — which languages, and
-// how many — rather than repeating the title.
+// MetaDescription says what is actually on offer – which languages, and
+// how many – rather than repeating the title.
 func (d releasePageData) MetaDescription() string {
 	if len(d.Release.Tracks) == 0 {
 		return ""

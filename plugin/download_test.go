@@ -89,7 +89,7 @@ func downloadOK(t *testing.T, v any) downloadResult {
 }
 
 // The happy path: the body lands next to the video as <stem>.<lang>.srt,
-// and because it is a genuinely new caption a metadata scan is triggered —
+// and because it is a genuinely new caption a metadata scan is triggered –
 // captions are read-only in GraphQL, so a scan is the only attach mechanism.
 func TestDownload_WritesSidecarAndTriggersScan(t *testing.T) {
 	scenePath := sceneFile(t, "clip.mp4")
@@ -132,7 +132,7 @@ func mustDownload(t *testing.T, a *app, args downloadArgs) any {
 
 // Stash parses caption filenames with language.ParseBase and silently
 // attaches nothing else, so a regional tag must lose its region on the way
-// to disk — and the caller must be told, since pt-BR and pt-PT cannot
+// to disk – and the caller must be told, since pt-BR and pt-PT cannot
 // coexist as sidecars.
 func TestDownload_RegionalTagLosesItsRegion(t *testing.T) {
 	scenePath := sceneFile(t, "clip.mkv")
@@ -185,7 +185,7 @@ func TestDownload_RefusesToOverwriteExistingCaption(t *testing.T) {
 	}
 }
 
-// With overwrite the file is replaced — but no scan is triggered: Stash
+// With overwrite the file is replaced – but no scan is triggered: Stash
 // already knows about that (language, extension) pair, so a scan would be
 // pure cost.
 func TestDownload_OverwriteReplacesWithoutRescanning(t *testing.T) {
@@ -211,7 +211,7 @@ func TestDownload_OverwriteReplacesWithoutRescanning(t *testing.T) {
 		t.Errorf("sidecar body = %q, want it replaced", body)
 	}
 	if scans != 0 {
-		t.Errorf("metadata scans = %d, want 0 — Stash already knows this caption", scans)
+		t.Errorf("metadata scans = %d, want 0 – Stash already knows this caption", scans)
 	}
 	if res.ScanJobID != "" {
 		t.Errorf("scan job id = %q, want empty when no scan ran", res.ScanJobID)
@@ -291,7 +291,7 @@ func TestDownload_RefusesTrackWithoutLanguage(t *testing.T) {
 		t.Fatalf("reading the scene directory: %v", err)
 	}
 	if len(entries) != 1 {
-		t.Errorf("directory holds %d entries, want only the video — nothing may be written", len(entries))
+		t.Errorf("directory holds %d entries, want only the video – nothing may be written", len(entries))
 	}
 }
 
@@ -362,7 +362,7 @@ func TestDownload_BadArgs(t *testing.T) {
 }
 
 // A scene Stash cannot resolve, or one with no files, has no path to write
-// beside — both must fail rather than guessing a location.
+// beside – both must fail rather than guessing a location.
 func TestDownload_SceneWithoutFiles(t *testing.T) {
 	st := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

@@ -11,7 +11,7 @@ import (
 
 // SubtitleTrack is one uploaded subtitle attached to a Release (PLAN.md
 // "Data model"). Provenance holds raw JSON (or nil) rather than a typed
-// struct — this package stays agnostic of internal/provenance's Provenance
+// struct – this package stays agnostic of internal/provenance's Provenance
 // shape; the API layer marshals it before calling CreateSubtitleTrack and
 // unmarshals it after GetSubtitleTrack.
 type SubtitleTrack struct {
@@ -37,10 +37,10 @@ type SubtitleTrack struct {
 	WithdrawnReason *string
 	// Downloads is migration 0006's counter (WP-A2), bumped once per
 	// successful GET /api/v1/subtitles/{id} via IncrementDownloads. Never
-	// set on insert — always starts at 0.
+	// set on insert – always starts at 0.
 	Downloads int64
 	// Up/Down are migration 0008's vote counts (WP-C3), maintained by
-	// UpsertVote/RetractVote. Never set on insert — always start at 0.
+	// UpsertVote/RetractVote. Never set on insert – always start at 0.
 	Up   int
 	Down int
 	// Kind/KindLabel: migration 0021 (WP-K1), declared not enforced. Empty
@@ -48,7 +48,7 @@ type SubtitleTrack struct {
 	Kind      string
 	KindLabel *string
 	// Authorship: migration 0026 (WP-authorship), declared not enforced
-	// exactly like Kind — empty defaults to "shared" on insert.
+	// exactly like Kind – empty defaults to "shared" on insert.
 	// DeclaredGenerated is the uploader's voluntary admission that this
 	// track is AI-generated, kept separate from Generated (which stays
 	// detection-only, see Generated's own doc comment) so a caller can OR
@@ -110,7 +110,7 @@ func (s *Store) FindIdenticalTrack(ctx context.Context, releaseID int64, lang, b
 
 // CreateSubtitleTrack inserts t and returns its assigned id, starting a new
 // one-row chain unless t.SupersedesID is set (`moansubs import`'s re-link
-// case — a live supersede goes through SupersedeTrack instead).
+// case – a live supersede goes through SupersedeTrack instead).
 func (s *Store) CreateSubtitleTrack(ctx context.Context, t SubtitleTrack) (int64, error) {
 	license := t.License
 	if license == "" {
@@ -171,7 +171,7 @@ func (s *Store) CreateSubtitleTrack(ctx context.Context, t SubtitleTrack) (int64
 // GetSubtitleTrack returns the subtitle track with the given id, or
 // ErrNotFound if none exists. Deliberately unfiltered on withdrawn_at: the
 // only caller that needs to distinguish "no such track" (404) from
-// "withdrawn" (410) — GET /api/v1/subtitles/{id} — has to find the row
+// "withdrawn" (410) – GET /api/v1/subtitles/{id} – has to find the row
 // first to inspect WithdrawnAt, and `track resanitize --id` must be able to
 // re-render a withdrawn track's stored body too.
 func (s *Store) GetSubtitleTrack(ctx context.Context, id int64) (*SubtitleTrack, error) {
@@ -295,7 +295,7 @@ func (s *Store) TrackChain(ctx context.Context, id int64) ([]SubtitleTrack, erro
 }
 
 // SubtitleTrackSummary is the lightweight per-track view the lookup
-// endpoints attach to each release (PLAN.md "Lookup" response shape) — id,
+// endpoints attach to each release (PLAN.md "Lookup" response shape) – id,
 // language and provenance/license flags, without the (potentially large)
 // body text a bucket listing has no reason to carry.
 type SubtitleTrackSummary struct {
@@ -305,7 +305,7 @@ type SubtitleTrackSummary struct {
 	License       string
 	HasProvenance bool
 	CreatedAt     time.Time
-	// Downloads mirrors SubtitleTrack.Downloads (migration 0006, WP-A2) —
+	// Downloads mirrors SubtitleTrack.Downloads (migration 0006, WP-A2) –
 	// additive on the wire, so older plugins that don't know the field
 	// simply ignore it.
 	Downloads int64
@@ -318,7 +318,7 @@ type SubtitleTrackSummary struct {
 	KindLabel *string
 	// Authorship/DeclaredGenerated: migration 0026 (WP-authorship),
 	// additive on the wire. UploaderName resolves the credited-to name
-	// (nil when there is no uploader, e.g. seed content) — the API layer
+	// (nil when there is no uploader, e.g. seed content) – the API layer
 	// decides whether to actually expose it, based on Authorship.
 	Authorship        string
 	DeclaredGenerated bool
@@ -407,14 +407,14 @@ func (s *Store) TrackSummariesByReleaseIDs(ctx context.Context, releaseIDs []int
 type SubtitleTrackBody struct {
 	ID   int64
 	Body string
-	// Generated is the wire meaning — detection OR declaration — so a
+	// Generated is the wire meaning – detection OR declaration – so a
 	// backfill applies the machine-transcript-only body transforms to
 	// exactly the tracks an upload would have applied them to.
 	Generated bool
 }
 
 // SubtitleTracksAfter returns up to limit tracks with id > afterID, ordered
-// by id — the paging primitive `track resanitize` walks in batches of 500 so
+// by id – the paging primitive `track resanitize` walks in batches of 500 so
 // a full-table backfill never holds one long transaction or loads the whole
 // table into memory at once.
 //
@@ -448,7 +448,7 @@ func (s *Store) SubtitleTracksAfter(ctx context.Context, afterID int64, limit in
 	return out, nil
 }
 
-// UpdateSubtitleTrackBody overwrites a track's stored body in place — the
+// UpdateSubtitleTrackBody overwrites a track's stored body in place – the
 // write half of `track resanitize`: re-rendering through the current
 // internal/subtitle sanitizer must never change id, language, or any other
 // column, only the stored text. Returns ErrNotFound when no such track
@@ -525,7 +525,7 @@ func scanSubtitleTrack(row rowScanner) (*SubtitleTrack, error) {
 // UpdateSubtitleTrackKind corrects kind/kind_label in place: the re-upload
 // idempotency path's uploader-scoped counterpart to UpdateSubtitleTrackKindAsModerator.
 // uploaderID is checked against the row's own uploader_id (WP-S1) so a
-// re-upload can only ever correct the caller's own track — a stranger's
+// re-upload can only ever correct the caller's own track – a stranger's
 // track, or one with no uploader at all (uploader_id NULL, e.g. a mirror
 // import), never matches and returns ErrNotFound instead of being touched.
 func (s *Store) UpdateSubtitleTrackKind(ctx context.Context, id int64, kind string, kindLabel *string, uploaderID int64) error {
@@ -542,7 +542,7 @@ func (s *Store) UpdateSubtitleTrackKind(ctx context.Context, id int64, kind stri
 }
 
 // UpdateSubtitleTrackKindAsModerator corrects kind/kind_label without any
-// uploader check — for a moderator acting on someone else's track
+// uploader check – for a moderator acting on someone else's track
 // (/mod/track/{id}/kind) and `moansubs import`'s re-run correction of a
 // mirror-imported track, which has no uploader_id to check against in the
 // first place. Returns ErrNotFound when no such track exists.
@@ -558,16 +558,16 @@ func (s *Store) UpdateSubtitleTrackKindAsModerator(ctx context.Context, id int64
 }
 
 // UpdateSubtitleTrackAuthorship corrects authorship/declared_generated in
-// place — the re-upload idempotency path's authorship/generated-declaration
+// place – the re-upload idempotency path's authorship/generated-declaration
 // counterpart to UpdateSubtitleTrackKind above. authorship nil leaves the
 // stored value alone (COALESCE), matching an omitted authorship on
 // re-upload; non-nil replaces it. declare is OR'd into declared_generated
-// IN THE SAME STATEMENT — this is the "never clear declared_generated" rule
+// IN THE SAME STATEMENT – this is the "never clear declared_generated" rule
 // enforced atomically in SQL, not as a Go-side read-then-write: two
 // concurrent byte-identical re-uploads racing a stale GetSubtitleTrack read
 // against this UPDATE could otherwise let one clobber a flag the other just
 // set. uploaderID is checked against the row's own uploader_id (WP-S1),
-// same reasoning as UpdateSubtitleTrackKind — nobody but the track's own
+// same reasoning as UpdateSubtitleTrackKind – nobody but the track's own
 // uploader can rewrite these via re-upload. Returns the row's resulting
 // authorship/declared_generated so callers don't need a second read for the
 // response, and ErrNotFound when no such track exists (including a
@@ -627,7 +627,7 @@ func (s *Store) RestoreTrack(ctx context.Context, id int64) error {
 
 // WithdrawTracksByUploader withdraws every currently-active track uploaded
 // by accountID, all under the same reason, and returns the number affected
-// — the bulk primitive behind `moansubs account purge`: a leaked or abusive
+// – the bulk primitive behind `moansubs account purge`: a leaked or abusive
 // account's whole contribution taken down in one step.
 func (s *Store) WithdrawTracksByUploader(ctx context.Context, accountID int64, reason string) (int, error) {
 	var r *string
@@ -645,7 +645,7 @@ func (s *Store) WithdrawTracksByUploader(ctx context.Context, accountID int64, r
 
 // TrackDetail is the metadata `moansubs track show` prints (id, release,
 // lang, generated, uploader, created, withdrawn) without the track's
-// potentially large body — a separate query rather than reusing
+// potentially large body – a separate query rather than reusing
 // SubtitleTrack because it also resolves the uploader's name via a JOIN
 // (subtitle_tracks only stores uploader_id).
 type TrackDetail struct {
@@ -668,7 +668,7 @@ type TrackDetail struct {
 	Kind      string
 	KindLabel *string
 	// Authorship/DeclaredGenerated: migration 0026 (WP-authorship). Shown
-	// on /mod/track/{id}, which already shows UploaderName — a moderator
+	// on /mod/track/{id}, which already shows UploaderName – a moderator
 	// sees the full picture regardless of the uploader's public-credit
 	// choice.
 	Authorship        string

@@ -58,7 +58,7 @@ func (s *Server) handleModReleaseConfirm(w http.ResponseWriter, r *http.Request)
 }
 
 // handleModReleaseUnconfirm releases the pin, letting derivation move the
-// record again — the revert for a confirmation that blessed something
+// record again – the revert for a confirmation that blessed something
 // wrong.
 func (s *Server) handleModReleaseUnconfirm(w http.ResponseWriter, r *http.Request) {
 	ares, ok := s.requireWebRole(w, r, "mod")
@@ -94,7 +94,7 @@ func (s *Server) handleModReleaseUnconfirm(w http.ResponseWriter, r *http.Reques
 //
 // Distinct from confirming a correction, and the difference matters: a
 // wrong title can be outvoted, but a real person's name attached to a
-// scene has to leave the database entirely — including the retrieval
+// scene has to leave the database entirely – including the retrieval
 // tokens derived from it, which a plain overwrite would leave searchable.
 func (s *Server) handleModReleasePurgeMetadata(w http.ResponseWriter, r *http.Request) {
 	ares, ok := s.requireWebRole(w, r, "mod")
@@ -301,7 +301,7 @@ func (s *Server) handleReleaseProposeMetadata(w http.ResponseWriter, r *http.Req
 			return
 		}
 		if !withdrawn {
-			s.renderReleasePage(w, r, id, http.StatusBadRequest, "nothing to record — fill in at least one field")
+			s.renderReleasePage(w, r, id, http.StatusBadRequest, "nothing to record – fill in at least one field")
 			return
 		}
 		if err := s.Store.DeriveAfterProposal(ctx, id); err != nil {

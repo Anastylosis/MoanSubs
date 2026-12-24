@@ -19,12 +19,12 @@ var (
 // authResult is what authenticate found: the account, and whether it came
 // from the session cookie rather than a Bearer token. State-changing
 // handlers that accept both (WP-C1: POST /api/v1/subtitles) need ViaCookie
-// to decide whether the Origin check applies — a Bearer caller is never a
+// to decide whether the Origin check applies – a Bearer caller is never a
 // browser with a cookie jar, so the check is meaningless for it.
 type authResult struct {
 	Account   *store.Account
 	ViaCookie bool
-	// Role mirrors Account.Role — carried separately so a caller can read
+	// Role mirrors Account.Role – carried separately so a caller can read
 	// it without going through Account, the same way ViaCookie is broken
 	// out rather than left implicit (WP-C7a: "authResult.Role filled from
 	// accounts.role").
@@ -53,11 +53,11 @@ func authFromContext(r *http.Request) *authResult {
 }
 
 // roleRank orders roles for requireRole's "at least" comparison: an
-// unrecognized role (there shouldn't be one — the column has a CHECK
+// unrecognized role (there shouldn't be one – the column has a CHECK
 // constraint) ranks below "user", never above a real role by accident.
 var roleRank = map[string]int{"user": 0, "mod": 1, "admin": 2}
 
-// requireRole reports whether ares's role meets or exceeds want —
+// requireRole reports whether ares's role meets or exceeds want –
 // requireRole(ares, "mod") is true for both "mod" and "admin". Defined
 // now (WP-C7a) for WP-C7b's moderation endpoints; nothing in this package
 // calls it yet besides /me's own invite-disable permission check.
@@ -67,8 +67,8 @@ func requireRole(ares *authResult, want string) bool {
 
 // authenticate identifies the caller behind r: a Bearer token if present,
 // else the moansubs_session cookie (PLAN.md "Upload safety" + WP-C1).
-// Bearer takes precedence when both are sent — a cookie is additive, not a
-// way to override an explicit token. Reserved for /api/v1/* — every
+// Bearer takes precedence when both are sent – a cookie is additive, not a
+// way to override an explicit token. Reserved for /api/v1/* – every
 // human-facing page uses authenticateWeb below instead (WP-P1), since a web
 // route must never accept a bearer token as a login.
 //
@@ -76,7 +76,7 @@ func requireRole(ares *authResult, want string) bool {
 // exactly like a missing token (errMissingToken), never a distinct error:
 // a stale cookie must stay invisible to an anonymous route that never calls
 // authenticate, and a route that does call it should not be able to tell
-// "no cookie" from "bad cookie" — both mean "not logged in" (WP-C1 spec).
+// "no cookie" from "bad cookie" – both mean "not logged in" (WP-C1 spec).
 func authenticate(ctx context.Context, s *store.Store, r *http.Request) (*authResult, error) {
 	auth := r.Header.Get("Authorization")
 	const prefix = "Bearer "
@@ -96,11 +96,11 @@ func authenticate(ctx context.Context, s *store.Store, r *http.Request) (*authRe
 }
 
 // authenticateWeb identifies the caller behind r from the session cookie
-// only — never a Bearer header (WP-P1). Every human-page handler (/me,
+// only – never a Bearer header (WP-P1). Every human-page handler (/me,
 // /upload, /mod/*, /admin/*, requireWebRole, and renderPage's nav fallback)
 // calls this instead of authenticate: an Authorization header sent to one
 // of those routes must be ignored exactly as if absent, the same
-// no-session response as a visitor with no cookie at all — otherwise a
+// no-session response as a visitor with no cookie at all – otherwise a
 // leaked API token (one that, for instance, already sits in the operator's
 // own Stash plugin config) logs its holder into the website with whatever
 // role the account carries, including admin.
@@ -128,7 +128,7 @@ func authenticateWeb(ctx context.Context, s *store.Store, r *http.Request) (*aut
 }
 
 // lookupByToken is the Bearer half of authenticate, and POST /login's own
-// verification — WP-C1 spec: login "verifies exactly as Bearer auth does".
+// verification – WP-C1 spec: login "verifies exactly as Bearer auth does".
 // Sharing this rather than duplicating the hash/compare/disabled logic
 // keeps the two from ever drifting on what a valid token is.
 //

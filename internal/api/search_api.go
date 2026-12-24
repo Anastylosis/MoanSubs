@@ -11,19 +11,19 @@ import (
 )
 
 // searchResponse is GET /api/v1/search's body. Releases is always present
-// — `[]`, never `null` — for the same reason every lookup response is: an
+// – `[]`, never `null` – for the same reason every lookup response is: an
 // empty result is a plain 200 a client can range over, not a shape it has
 // to special-case.
 type searchResponse struct {
 	Releases []lookupRelease `json:"releases"`
 	// Truncated reports that the catalogue had more matches than were
-	// returned. The alternative — silently handing back a capped list — is
+	// returned. The alternative – silently handing back a capped list – is
 	// indistinguishable from "that is all there is", which for a search
 	// endpoint is the difference between a narrow query and a wrong one.
 	Truncated bool `json:"truncated"`
 }
 
-// handleSearchAPI implements GET /api/v1/search?q=&lang= — the JSON
+// handleSearchAPI implements GET /api/v1/search?q=&lang= – the JSON
 // counterpart to the HTML /search.
 //
 // GET, unlike POST /api/v1/match: a match query is the user's own library
@@ -51,7 +51,7 @@ func (s *Server) handleSearchAPI(w http.ResponseWriter, r *http.Request) {
 
 	key := limiterKey(s.clientIP(r))
 	if !s.SearchLimiter.Allow(key) {
-		writeRateLimited(w, s.SearchLimiter, key, "too many searches — try again in a minute")
+		writeRateLimited(w, s.SearchLimiter, key, "too many searches – try again in a minute")
 		return
 	}
 

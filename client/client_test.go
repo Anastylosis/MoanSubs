@@ -20,7 +20,7 @@ import (
 )
 
 // newTestServer runs the real moansubs API (real store, real Postgres) in
-// process — the client is exercised against the actual server it will talk
+// process – the client is exercised against the actual server it will talk
 // to, not a mock of it. Skips without DATABASE_URL, same as the store tests.
 func newTestServer(t *testing.T) (*Client, *store.Store) {
 	t.Helper()
@@ -84,7 +84,7 @@ func TestLookupBuckets_FindsExactAndNearMatches(t *testing.T) {
 		t.Errorf("bucket lookup missed the exact-oshash release %d", exactID)
 	}
 	if !ids[nearID] {
-		t.Errorf("bucket lookup missed the Hamming-2 release %d — the MIH pigeonhole guarantee is broken", nearID)
+		t.Errorf("bucket lookup missed the Hamming-2 release %d – the MIH pigeonhole guarantee is broken", nearID)
 	}
 }
 
@@ -130,7 +130,7 @@ func TestUpload_IdempotentOnRepush(t *testing.T) {
 
 // TestUpload_StashIDsPushedAndFoundByLookupStashIDs is a round trip against
 // the real server (migration 0011, WP-C9a): a push carrying stash_ids
-// stores them on the release, and LookupStashIDs finds that release back —
+// stores them on the release, and LookupStashIDs finds that release back –
 // the exact flow app.stashIdentityCandidates relies on.
 func TestUpload_StashIDsPushedAndFoundByLookupStashIDs(t *testing.T) {
 	c, s := newTestServer(t)
@@ -246,7 +246,7 @@ func TestUpload_KindRoundTrips(t *testing.T) {
 // Authorship and Generated fields (server migration 0026, WP-authorship):
 // "credited" round-trips as CreditedTo on both GetTrack and the lookup
 // track summary, and a declared (not detected) generated flag is labelled
-// "declared" rather than "provenance" — see the server's generatedSource
+// "declared" rather than "provenance" – see the server's generatedSource
 // doc comment (internal/api/authorship.go) for why the two stay
 // distinguishable.
 func TestUpload_AuthorshipAndGeneratedRoundTrips(t *testing.T) {
@@ -283,7 +283,7 @@ func TestUpload_AuthorshipAndGeneratedRoundTrips(t *testing.T) {
 		t.Fatalf("GetTrack: %v", err)
 	}
 	// Authorship itself is deliberately not on the public GetTrack response
-	// (only CreditedTo is) — see client.Track's doc comment.
+	// (only CreditedTo is) – see client.Track's doc comment.
 	if track.CreditedTo != "authorship-pusher" {
 		t.Errorf("GetTrack CreditedTo = %q, want authorship-pusher", track.CreditedTo)
 	}
@@ -321,7 +321,7 @@ func TestUpload_AuthorshipAndGeneratedRoundTrips(t *testing.T) {
 // TestLookupBuckets_TitleRoundTrips covers Release.Title (mirrors the
 // server's displayTitle rule): an uploader-supplied Title round-trips as
 // the curated title, and a release with only a Stem gets the cleaned-stem
-// fallback instead — same two cases API.md documents for lookup responses.
+// fallback instead – same two cases API.md documents for lookup responses.
 func TestLookupBuckets_TitleRoundTrips(t *testing.T) {
 	c, s := newTestServer(t)
 	ctx := context.Background()
@@ -415,7 +415,7 @@ func TestUpload_RequiresToken(t *testing.T) {
 // list is longer than the server now accepts (API.md's MaxTitleLen etc.)
 // must be truncated client-side before the request goes out, not pushed
 // as-is and refused with a 400 the plugin has no good way to surface
-// mid-bulk-push. No real store or DB needed — this is entirely about what
+// mid-bulk-push. No real store or DB needed – this is entirely about what
 // Upload puts on the wire, caught with a plain httptest handler that
 // decodes and echoes back the JSON body it received.
 func TestUpload_TruncatesNameMetadataToServerCaps(t *testing.T) {
@@ -448,7 +448,7 @@ func TestUpload_TruncatesNameMetadataToServerCaps(t *testing.T) {
 		Studio:     strings.Repeat("u", maxUploadStudioLen+10),
 		Performers: performers,
 	}
-	// The caller's own slice must not be mutated by Upload — only the sent
+	// The caller's own slice must not be mutated by Upload – only the sent
 	// wire form is capped.
 	wantOriginalPerformerCount := len(req.Performers)
 
@@ -523,7 +523,7 @@ func TestGetTrack_RoundTrip(t *testing.T) {
 	if track.Body != body {
 		t.Errorf("body round-trip mismatch: %q", track.Body)
 	}
-	// The stored lang keeps its region — dropping it is the sidecar
+	// The stored lang keeps its region – dropping it is the sidecar
 	// writer's job at file-write time, not the server's or the client's.
 	if track.Lang != "pt-BR" {
 		t.Errorf("lang = %q, want pt-BR preserved", track.Lang)
@@ -532,7 +532,7 @@ func TestGetTrack_RoundTrip(t *testing.T) {
 
 // TestGetTrack_RejectsOversizedBody guards WP-P4: a hostile or merely
 // broken server answering 200 with an unbounded body must not be decoded
-// straight off the wire — it must fail with a named-cap error instead of an
+// straight off the wire – it must fail with a named-cap error instead of an
 // OOM or a silently truncated Track. No real store or DB needed: the point
 // is the client's own response-size guard, not anything server-side.
 func TestGetTrack_RejectsOversizedBody(t *testing.T) {
@@ -586,7 +586,7 @@ func TestMatch_Success(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match: %v", err)
 	}
-	// Identical stem + identical duration is an exact filename match —
+	// Identical stem + identical duration is an exact filename match –
 	// internal/subs/match.go's decide() confirms on that alone.
 	if res.Verdict != "CONFIRMED" {
 		t.Errorf("verdict = %q, want CONFIRMED", res.Verdict)
@@ -720,7 +720,7 @@ func TestVersion_ParsesVersionAndFeatures(t *testing.T) {
 		t.Fatalf("Version: %v", err)
 	}
 	// The real server (api.NewServer's default) reports "dev" with the
-	// current feature list — this is a round-trip against the actual
+	// current feature list – this is a round-trip against the actual
 	// handler, not a fake.
 	if v.Version != "dev" {
 		t.Errorf("Version.Version = %q, want %q", v.Version, "dev")
@@ -738,10 +738,10 @@ func TestVersion_ParsesVersionAndFeatures(t *testing.T) {
 
 // TestVersion_OldServer404 mirrors TestMatch_OldServer404: a server that
 // predates GET /api/v1/version entirely must degrade to an empty feature
-// list, not an error — that's what lets a caller treat "no version
+// list, not an error – that's what lets a caller treat "no version
 // endpoint" and "version endpoint says nothing" identically.
 // newAccountToken registers a token-authenticated account directly in the
-// store, mirroring TestUpload_IdempotentOnRepush's approach — the vote
+// store, mirroring TestUpload_IdempotentOnRepush's approach – the vote
 // tests need two distinct accounts (an uploader and a voter), which a
 // full self-service registration round trip would only complicate.
 func newAccountToken(t *testing.T, s *store.Store, name string) string {
@@ -826,7 +826,7 @@ func TestVote_DownvoteRequiresReason(t *testing.T) {
 }
 
 // TestVote_CannotVoteOwnUpload covers the server's self-vote refusal
-// reaching the client's error verbatim, unwrapped — the plugin UI shows
+// reaching the client's error verbatim, unwrapped – the plugin UI shows
 // it straight to the user.
 func TestVote_CannotVoteOwnUpload(t *testing.T) {
 	c, s := newTestServer(t)
@@ -915,7 +915,7 @@ func TestRetryAfter_AbsentWhenHeaderMissing(t *testing.T) {
 }
 
 // An HTTP-date Retry-After (the header's other legal form, which this
-// server never emits) is ignored politely rather than mishandled — the
+// server never emits) is ignored politely rather than mishandled – the
 // caller just gets "absent" and falls back to its own backoff.
 func TestRetryAfter_IgnoresHTTPDateForm(t *testing.T) {
 	mux := http.NewServeMux()

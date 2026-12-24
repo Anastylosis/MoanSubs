@@ -185,8 +185,8 @@ func TestTrending_OutOfRangeParamsClampInsteadOf400(t *testing.T) {
 	}
 }
 
-// Each entry carries the standard lookup release shape — title included,
-// same as any other lookup endpoint — not a stripped-down summary.
+// Each entry carries the standard lookup release shape – title included,
+// same as any other lookup endpoint – not a stripped-down summary.
 func TestTrending_ReleaseEntriesCarryTheStandardShape(t *testing.T) {
 	ts, st, _ := newTestServer(t)
 	today := time.Now().UTC().Truncate(24 * time.Hour)

@@ -15,7 +15,7 @@ import (
 )
 
 // downloadLookupChunkSize caps how many scenes' keys go into one
-// /api/v1/lookup/batch call, independent of FindScenes' own page size — a
+// /api/v1/lookup/batch call, independent of FindScenes' own page size – a
 // var (not const) so a test can shrink it instead of creating hundreds of
 // scenes to observe chunking.
 var downloadLookupChunkSize = 25
@@ -30,7 +30,7 @@ type downloadAllStats struct {
 	// replace_existing_captions was off.
 	Skipped int `json:"skipped"`
 	// NoMatch is a scene the server had nothing for, or nothing in a
-	// requested language — the ordinary answer for most of a library on a
+	// requested language – the ordinary answer for most of a library on a
 	// young node, not a failure.
 	NoMatch int `json:"no_match"`
 	// SkippedGenerated is a scene that only had machine-made subtitles to
@@ -56,14 +56,14 @@ func (st *downloadAllStats) downloaded(lang string) {
 
 // downloadAll handles mode "download_all": walk the whole library, id
 // ascending, batch-looking up each chunk of scenes and writing sidecars for
-// the configured languages. Anonymous, like the single-scene download —
+// the configured languages. Anonymous, like the single-scene download –
 // pulling needs no account. Honors ctx cancellation (the RPC Stop call)
 // between chunks, so a long run dies between writes rather than mid-write.
 //
 // Only hash-based evidence (levels 0-4: stash-box identity plus the
 // bucketed oshash/phash lookup) ever writes a file here. The level-5 name
 // scorer is offer-only in the interactive panel and must never run
-// unattended, so this never calls it — unlike search(), there is no
+// unattended, so this never calls it – unlike search(), there is no
 // nameMatchFallback in this file at all.
 func (a *app) downloadAll(ctx context.Context, dryRun bool) (any, error) {
 	if !a.downloadAllLanguages && len(a.languages) == 0 {
@@ -103,7 +103,7 @@ pageLoop:
 	}
 
 	if !dryRun {
-		st.note("captions are read-only in GraphQL and only attach via a metadata scan — run one (Settings → Tasks → Scan) to pick up what was written")
+		st.note("captions are read-only in GraphQL and only attach via a metadata scan – run one (Settings → Tasks → Scan) to pick up what was written")
 	}
 	logProgress(1)
 	// Stash discards a task's return value, so the log is the only place a
@@ -185,7 +185,7 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 
 		// Bucketed lookup only (fromExactMode false): a whole-library
 		// unattended sweep never sends full fingerprints, regardless of the
-		// exact_mode setting — that opt-in is for one scene at a time.
+		// exact_mode setting – that opt-in is for one scene at a time.
 		hashCandidates := rankCandidates(perScene[i], inf.keys.OSHash, inf.keys.PHash, inf.durationMs, false)
 		var candidates []Candidate
 		if len(inf.stashIDs) > 0 {
@@ -266,7 +266,7 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 // to every language the release has. Grouping by base, not the raw stored
 // tag, is what keeps two variants of one language (pt-BR and pt-PT, or a
 // default and an sdh track) from producing two sidecars that would collide
-// on disk — the sort's kind tiebreak already put the preferred one first.
+// on disk – the sort's kind tiebreak already put the preferred one first.
 func selectTracksForDownload(tracks []client.TrackSummary, languages []string, allLanguages bool) []client.TrackSummary {
 	seen := make(map[string]bool, len(tracks))
 	var out []client.TrackSummary
@@ -286,7 +286,7 @@ func selectTracksForDownload(tracks []client.TrackSummary, languages []string, a
 
 // downloadTrack writes one track's sidecar, or counts what a dry run would
 // have written. The existing-caption check runs before any network fetch,
-// on the track summary's own language — cheap, and it means a skip never
+// on the track summary's own language – cheap, and it means a skip never
 // costs a round trip to the server.
 func (a *app) downloadTrack(ctx context.Context, scenePath string, t client.TrackSummary, forRelease int64, dryRun bool, st *downloadAllStats) {
 	lang, err := ResolveCaptionLang(t.Lang)

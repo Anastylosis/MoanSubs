@@ -10,7 +10,7 @@ import (
 
 // TestMigrate_ExistingAccountsDefaultToUserRole is migration 0009's own
 // regression test (WP-C7a spec: "migration leaves existing accounts as
-// user") — an account created before role existed must come out the other
+// user") – an account created before role existed must come out the other
 // side of the migration with the column's DEFAULT, not NULL or empty.
 func TestMigrate_ExistingAccountsDefaultToUserRole(t *testing.T) {
 	s := openTestStore(t)
@@ -303,7 +303,7 @@ func TestStore_CreateInvitedAccount_ConcurrentRedemptionOneWins(t *testing.T) {
 
 // TestStore_InviteBudget_Arithmetic is WP-C7c's budget table: earned,
 // available (and the min-of-two-ceilings clamp) across combinations of
-// initial/perUploads/cap, minted codes, and unused-active codes — no
+// initial/perUploads/cap, minted codes, and unused-active codes – no
 // uploads or invites table rows involved, just CreateInvite calls to set
 // up minted/unusedActive.
 func TestStore_InviteBudget_Arithmetic(t *testing.T) {
@@ -432,7 +432,7 @@ func TestStore_InviteBudget_UploadsEarnCodesAndWithdrawnDontCount(t *testing.T) 
 
 // TestStore_CreateInviteWithinBudget_ConcurrentMintOneWins is WP-S4's
 // spec: budget 1, N concurrent callers, exactly one code minted and the
-// rest refused — the FOR UPDATE lock is what makes this deterministic
+// rest refused – the FOR UPDATE lock is what makes this deterministic
 // instead of racy like the old check-then-insert handler.
 func TestStore_CreateInviteWithinBudget_ConcurrentMintOneWins(t *testing.T) {
 	s := openTestStore(t)

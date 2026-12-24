@@ -68,7 +68,7 @@ func TestParseAnalytics_OriginBecomesCSPSource(t *testing.T) {
 
 // A leading "//" is scheme-relative: it reads as a path but resolves to
 // another host. Granting it 'self' would put a foreign origin behind a
-// same-origin policy, so it is rejected outright rather than guessed at —
+// same-origin policy, so it is rejected outright rather than guessed at –
 // an operator who meant the remote host can say https:// and mean it.
 func TestParseAnalytics_SchemeRelativeIsRejected(t *testing.T) {
 	if _, err := ParseAnalytics("//analytics.example/script.js", "site-id"); err == nil {

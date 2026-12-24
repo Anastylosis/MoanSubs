@@ -29,7 +29,7 @@ func TestSiblings_OfferedAndRetimedOnDownload(t *testing.T) {
 	if err != nil {
 		t.Fatalf("track: %v", err)
 	}
-	// B carries its own subtitle too, as both real encodes did — a release
+	// B carries its own subtitle too, as both real encodes did – a release
 	// with no visible track has no page at all (hasVisibleTrack).
 	if _, err := st.CreateSubtitleTrack(ctx, store.SubtitleTrack{
 		ReleaseID: b.ID, Lang: "es",
@@ -60,7 +60,7 @@ func TestSiblings_OfferedAndRetimedOnDownload(t *testing.T) {
 		t.Error("sibling download link does not carry for_release")
 	}
 
-	// Unshifted while the sync is unknown — never guess.
+	// Unshifted while the sync is unknown – never guess.
 	_, raw := getBody(t, ts.URL+"/api/v1/subtitles/"+itoaAPI(trackID)+"?format=srt&for_release="+itoaAPI(b.ID))
 	if !strings.Contains(raw, "00:00:05,270") {
 		t.Errorf("track was shifted despite no recorded offset:\n%s", raw)

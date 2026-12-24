@@ -14,14 +14,14 @@ import (
 // writing one nobody can decrypt is worse than refusing outright.
 var ErrNoTokenKey = errors.New("store: no token key configured; set MOANSUBS_TOKEN_KEY")
 
-// MaxStashBoxKeyLen bounds what SetStashBoxKey accepts — generous for a
+// MaxStashBoxKeyLen bounds what SetStashBoxKey accepts – generous for a
 // stash-box API key (typically a JWT), tight enough that a pasted mistake
 // (an entire cURL command, say) doesn't sail into an encrypted column
 // unbounded by anything but the node's request size cap.
 const MaxStashBoxKeyLen = 4096
 
 // SetStashBoxKey encrypts key under the node's MOANSUBS_TOKEN_KEY and
-// upserts it for (accountID, endpoint) — one row per endpoint the account
+// upserts it for (accountID, endpoint) – one row per endpoint the account
 func (s *Store) SetStashBoxKey(ctx context.Context, accountID int64, endpoint, key string) error {
 	enc, err := encryptUnderKey(s.tokenKey, key)
 	if err != nil {
@@ -42,7 +42,7 @@ func (s *Store) SetStashBoxKey(ctx context.Context, accountID int64, endpoint, k
 }
 
 // ClearStashBoxKey deletes the account's key for endpoint, if any. Not an
-// error when there was none — clearing an already-clear key is a no-op
+// error when there was none – clearing an already-clear key is a no-op
 // from the caller's point of view.
 func (s *Store) ClearStashBoxKey(ctx context.Context, accountID int64, endpoint string) error {
 	if _, err := s.pool.Exec(ctx,
@@ -71,7 +71,7 @@ func (s *Store) StashBoxKey(ctx context.Context, accountID int64, endpoint strin
 }
 
 // StashBoxKeyEndpoints returns the subset of endpoints the account has a
-// key stored for — used to gate the "Find on …" button per endpoint
+// key stored for – used to gate the "Find on …" button per endpoint
 // without decrypting anything (/me's own key list, /upload's and the
 // release page's button state).
 func (s *Store) StashBoxKeyEndpoints(ctx context.Context, accountID int64) (map[string]bool, error) {

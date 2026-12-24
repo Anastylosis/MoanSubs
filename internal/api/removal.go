@@ -86,7 +86,7 @@ func (s *Server) handleReleaseRemoval(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// No cookie, or an invalid one, just means anonymous — never refused.
+	// No cookie, or an invalid one, just means anonymous – never refused.
 	ares, aerr := authenticateWeb(r.Context(), s.Store, r)
 	if aerr != nil {
 		ares = nil

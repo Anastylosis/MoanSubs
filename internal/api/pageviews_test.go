@@ -10,7 +10,7 @@ import (
 )
 
 // getWith fetches url with client, returning the body and the CSP it was
-// served under — the pair every test below asserts on together.
+// served under – the pair every test below asserts on together.
 func getWith(t *testing.T, client *http.Client, url string) (body, csp string) {
 	t.Helper()
 	resp, err := client.Get(url)
@@ -102,7 +102,7 @@ func TestStats_ViewCountsSurviveAFlush(t *testing.T) {
 	for _, r := range rows {
 		byPage[r.Page] = r.Count
 	}
-	// Two flushed plus one live, counted once each — not doubled, not lost.
+	// Two flushed plus one live, counted once each – not doubled, not lost.
 	if got := byPage["index"]; got != 3 {
 		t.Errorf("index views = %d, want 3 (2 flushed + 1 live)", got)
 	}

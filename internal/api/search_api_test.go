@@ -62,7 +62,7 @@ func TestSearchAPI_FindsByTitle(t *testing.T) {
 	}
 }
 
-// Empty is a plain 200 with `[]`, never `null` — the same contract every
+// Empty is a plain 200 with `[]`, never `null` – the same contract every
 // lookup response has, so a client can range over it without a nil check.
 func TestSearchAPI_NoMatchesIsAnEmptyArray(t *testing.T) {
 	ts, st := webServer(t, true)
@@ -96,7 +96,7 @@ func TestSearchAPI_UntokenizableQueryMatchesNothing(t *testing.T) {
 	for _, q := range []string{"---", "...", "!!!"} {
 		_, got := getSearch(t, ts.URL+"/api/v1/search?q="+q)
 		if len(got.Releases) != 0 {
-			t.Errorf("q=%q returned %d releases, want none — it tokenizes to nothing",
+			t.Errorf("q=%q returned %d releases, want none – it tokenizes to nothing",
 				q, len(got.Releases))
 		}
 	}

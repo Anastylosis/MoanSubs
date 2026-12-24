@@ -19,7 +19,7 @@ const (
 	revSmallFixSRT = "1\n00:00:01,000 --> 00:00:03,000\nHey there my friend\n\n" +
 		"2\n00:00:10,000 --> 00:00:12,000\nGoodbye now dear friend\n\n"
 	// revSmallFixSRT2 is a second, byte-distinct small fix (same 0.125
-	// divergence from revOrigSRT, a different word changed) — needed
+	// divergence from revOrigSRT, a different word changed) – needed
 	// wherever a test issues a second supersede attempt against a chain
 	// that already holds revSmallFixSRT, so FindIdenticalTrack's
 	// byte-identity dedup (unchanged, and checked before any supersede
@@ -82,8 +82,8 @@ func TestUpload_Supersede_SmallFixMovesHead(t *testing.T) {
 	}
 }
 
-// The superseded row drops out of lookup listings — the chain shows once,
-// as its new head — but stays fetchable by id, exactly like a withdrawn
+// The superseded row drops out of lookup listings – the chain shows once,
+// as its new head – but stays fetchable by id, exactly like a withdrawn
 // track does, per PLAN_1.md "Head of a chain".
 func TestUpload_Supersede_OldHeadVanishesFromLookupButStaysFetchable(t *testing.T) {
 	ts, _, token := newTestServer(t)
@@ -121,7 +121,7 @@ func TestUpload_Supersede_OldHeadVanishesFromLookupButStaysFetchable(t *testing.
 	}
 }
 
-// A proposed body that diverges past the threshold is accepted anyway —
+// A proposed body that diverges past the threshold is accepted anyway –
 // as an ordinary new track, with the reason stated, not an error
 // (PLAN_1.md "Settled decisions").
 func TestUpload_Supersede_OverThresholdLandsAsSiblingWithDeclined(t *testing.T) {
@@ -244,7 +244,7 @@ func TestUpload_Supersede_ConfiguredThresholdChangesVerdict(t *testing.T) {
 }
 
 // A withdrawn target refuses the supersede with 409 rather than silently
-// falling back to a plain track — the divergence here is well under the
+// falling back to a plain track – the divergence here is well under the
 // default threshold, so this is really exercising the withdrawn check.
 func TestUpload_Supersede_WithdrawnTargetReturns409(t *testing.T) {
 	ts, st, token := newTestServer(t)
@@ -263,7 +263,7 @@ func TestUpload_Supersede_WithdrawnTargetReturns409(t *testing.T) {
 }
 
 // A revision-locked target refuses with 423, distinct from the withdrawn
-// case's 409 — the lock is a cooling-off marker, not a takedown.
+// case's 409 – the lock is a cooling-off marker, not a takedown.
 func TestUpload_Supersede_LockedTargetReturns423(t *testing.T) {
 	ts, st, token := newTestServer(t)
 	first := doUpload(t, ts, token, map[string]any{
@@ -364,7 +364,7 @@ func TestUpload_Supersede_LockedTargetOutranksDivergence(t *testing.T) {
 
 	resp := doSupersede(t, ts, token, "100000000000000e", target.TrackID, revTooDifferentSRT)
 	if resp.StatusCode != http.StatusLocked {
-		t.Fatalf("status = %d, want 423 — the lock outranks a too-different body", resp.StatusCode)
+		t.Fatalf("status = %d, want 423 – the lock outranks a too-different body", resp.StatusCode)
 	}
 
 	summaries, err := st.TrackSummariesByReleaseIDs(context.Background(), []int64{target.ReleaseID})
@@ -372,7 +372,7 @@ func TestUpload_Supersede_LockedTargetOutranksDivergence(t *testing.T) {
 		t.Fatalf("TrackSummariesByReleaseIDs: %v", err)
 	}
 	if len(summaries[target.ReleaseID]) != 1 {
-		t.Errorf("release has %d tracks, want 1 — a refused supersede must not leave a sibling behind", len(summaries[target.ReleaseID]))
+		t.Errorf("release has %d tracks, want 1 – a refused supersede must not leave a sibling behind", len(summaries[target.ReleaseID]))
 	}
 }
 
@@ -423,7 +423,7 @@ func TestUpload_Supersede_WithdrawnTargetOutranksDivergence(t *testing.T) {
 
 	resp := doSupersede(t, ts, token, "1000000000000010", target.TrackID, revTooDifferentSRT)
 	if resp.StatusCode != http.StatusConflict {
-		t.Fatalf("status = %d, want 409 — withdrawal outranks a too-different body", resp.StatusCode)
+		t.Fatalf("status = %d, want 409 – withdrawal outranks a too-different body", resp.StatusCode)
 	}
 
 	summaries, err := st.TrackSummariesByReleaseIDs(context.Background(), []int64{target.ReleaseID})
@@ -431,7 +431,7 @@ func TestUpload_Supersede_WithdrawnTargetOutranksDivergence(t *testing.T) {
 		t.Fatalf("TrackSummariesByReleaseIDs: %v", err)
 	}
 	if len(summaries[target.ReleaseID]) != 0 {
-		t.Errorf("release has %d live tracks, want 0 — a refused supersede must not leave a sibling behind", len(summaries[target.ReleaseID]))
+		t.Errorf("release has %d live tracks, want 0 – a refused supersede must not leave a sibling behind", len(summaries[target.ReleaseID]))
 	}
 }
 
@@ -449,7 +449,7 @@ func TestUpload_Supersede_StaleTargetOutranksDivergence(t *testing.T) {
 
 	stale := doSupersede(t, ts, token, "1000000000000011", rev1.TrackID, revTooDifferentSRT)
 	if stale.StatusCode != http.StatusConflict {
-		t.Fatalf("status = %d, want 409 — a stale target outranks a too-different body", stale.StatusCode)
+		t.Fatalf("status = %d, want 409 – a stale target outranks a too-different body", stale.StatusCode)
 	}
 
 	summaries, err := st.TrackSummariesByReleaseIDs(context.Background(), []int64{rev1.ReleaseID})
@@ -457,12 +457,12 @@ func TestUpload_Supersede_StaleTargetOutranksDivergence(t *testing.T) {
 		t.Fatalf("TrackSummariesByReleaseIDs: %v", err)
 	}
 	if len(summaries[rev1.ReleaseID]) != 1 {
-		t.Errorf("release has %d heads, want 1 — a refused supersede must not leave a sibling behind", len(summaries[rev1.ReleaseID]))
+		t.Errorf("release has %d heads, want 1 – a refused supersede must not leave a sibling behind", len(summaries[rev1.ReleaseID]))
 	}
 }
 
 // A machine-generated body (marker-detected) is a real, undivergent small
-// fix for revGenOrigSRT/revGenSmallFixSRT below — only the generated-marker
+// fix for revGenOrigSRT/revGenSmallFixSRT below – only the generated-marker
 // cue differs from rev*SRT's plain fixtures.
 const (
 	revGenOrigSRT = "1\n00:00:01,000 --> 00:00:03,000\nHello there my friend\n\n" +

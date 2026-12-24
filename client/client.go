@@ -37,7 +37,7 @@ type Client struct {
 // (internal/subtitle.MaxBytes, 2 MiB) plus JSON field overhead comfortably
 // fits under this. A hostile or merely broken server that answers 200 with
 // an unbounded body must fail loudly here instead of exhausting the
-// caller's memory — the error path already caps at 4096 bytes, but the
+// caller's memory – the error path already caps at 4096 bytes, but the
 // success path used to decode straight off the wire with no limit at all.
 const MaxResponseBytes = 4 << 20 // 4 MiB
 
@@ -58,7 +58,7 @@ type TrackSummary struct {
 	// Generated is detection OR declaration (server migration 0026).
 	// GeneratedSource distinguishes marker detection ("provenance",
 	// structured tool/model metadata behind it) from a bare uploader
-	// declaration ("declared") — omitted, alongside Generated staying
+	// declaration ("declared") – omitted, alongside Generated staying
 	// false, on a server predating either signal.
 	Generated       bool   `json:"generated"`
 	GeneratedSource string `json:"generated_source,omitempty"`
@@ -66,7 +66,7 @@ type TrackSummary struct {
 	HasProvenance   bool   `json:"has_provenance"`
 	CreatedAt       string `json:"created_at"`
 	// Downloads/Up/Down are migration 0006/0008's counters (WP-A2/WP-C3),
-	// present on every track summary in lookup responses — this is what
+	// present on every track summary in lookup responses – this is what
 	// lets the plugin panel show a candidate's tallies without a second
 	// round trip per track.
 	Downloads int64   `json:"downloads"`
@@ -76,7 +76,7 @@ type TrackSummary struct {
 	KindLabel *string `json:"kind_label,omitempty"`
 	// Fits/Misfits/SyncVerified are migration 0025's standing fit reports
 	// against this track's own release (see Sibling for the other-release
-	// case) — same additive-field contract as Up/Down above.
+	// case) – same additive-field contract as Up/Down above.
 	Fits         int  `json:"fits"`
 	Misfits      int  `json:"misfits"`
 	SyncVerified bool `json:"sync_verified"`
@@ -91,7 +91,7 @@ type TrackSummary struct {
 	RootID   int64 `json:"root_id"`
 }
 
-// StashID is one stash-box scene identity (migration 0011, WP-C9a) — sent
+// StashID is one stash-box scene identity (migration 0011, WP-C9a) – sent
 // on upload and echoed back on every release a lookup response carries.
 type StashID struct {
 	Endpoint string `json:"endpoint"`
@@ -143,7 +143,7 @@ type Sibling struct {
 	OffsetMs        *int64  `json:"offset_ms"`
 	OffsetFrom      *string `json:"offset_source,omitempty"`
 	// Fits/Misfits/SyncVerified are migration 0025's standing fit reports
-	// against this pairing — present on any server that has the "fit"
+	// against this pairing – present on any server that has the "fit"
 	// feature (GET /api/v1/version), zero-valued and safely ignorable on
 	// one that predates it.
 	Fits         int  `json:"fits"`
@@ -168,7 +168,7 @@ type Track struct {
 	License         string          `json:"license"`
 	Source          *string         `json:"source"`
 	Provenance      json.RawMessage `json:"provenance"`
-	// Downloads/Up/Down mirror TrackSummary's counters — API.md documents
+	// Downloads/Up/Down mirror TrackSummary's counters – API.md documents
 	// them on this response too, but note that fetching this endpoint
 	// itself increments Downloads by one (API.md "Every successful (200)
 	// call here increments the track's downloads counter"), so this is a
@@ -179,7 +179,7 @@ type Track struct {
 	Kind      string  `json:"kind"`
 	KindLabel *string `json:"kind_label,omitempty"`
 	// CreditedTo: same contract as TrackSummary above. Authorship itself is
-	// deliberately not a field here — it's a public, anonymously-readable
+	// deliberately not a field here – it's a public, anonymously-readable
 	// response, and authorship is upload-request-only plus mod-page-visible
 	// server-side (see the server's getSubtitleResponse doc comment).
 	CreditedTo string `json:"credited_to,omitempty"`
@@ -198,7 +198,7 @@ type phashBlock struct {
 
 // stashIDBatchQuery is one entry of the batch endpoint's stash_ids list:
 // ehash (hash.EndpointHash of the normalized endpoint), never the
-// endpoint itself — same reasoning GET /api/v1/lookup/stash/{ehash}/{...}
+// endpoint itself – same reasoning GET /api/v1/lookup/stash/{ehash}/{...}
 // has (API.md).
 type stashIDBatchQuery struct {
 	EHash   string `json:"ehash"`
@@ -231,7 +231,7 @@ const maxBatchEntries = 100
 // file: the 5-char oshash prefix bucket plus, when a phash is present, all
 // five MIH block buckets, in a single batch request. The union of returned
 // releases is deduplicated; the caller filters by true oshash equality and
-// Hamming distance locally — the server never learns which candidate, if
+// Hamming distance locally – the server never learns which candidate, if
 // any, was the real match.
 func (c *Client) LookupBuckets(ctx context.Context, oshash hash.OSHash, phash *hash.PHash) ([]Release, error) {
 	perScene, err := c.LookupBucketsBatch(ctx, []SceneKeys{{OSHash: oshash, PHash: phash}})
@@ -307,11 +307,11 @@ func (c *Client) LookupBucketsBatch(ctx context.Context, keys []SceneKeys) ([][]
 // endpoint's stash_ids form (migration 0011, WP-C9a level 0 "identity"
 // match): a scene's own stash-box ids identify it across every encode,
 // which beats phash outright and costs no stash-box API key. Returns a
-// slice aligned with ids — out[i] holds ids[i]'s matching releases, [] when
+// slice aligned with ids – out[i] holds ids[i]'s matching releases, [] when
 // none, so a caller can attribute a hit back to which of the scene's own
 // ids produced it (e.g. for a "same StashDB scene" reason). An id whose
 // endpoint or stash_id doesn't even parse locally is simply skipped rather
-// than failing the whole call — same "one broken entry doesn't sink the
+// than failing the whole call – same "one broken entry doesn't sink the
 // batch" reasoning LookupBucketsBatch's caller (badge) relies on.
 func (c *Client) LookupStashIDs(ctx context.Context, ids []StashID) ([][]Release, error) {
 	out := make([][]Release, len(ids))
@@ -321,7 +321,7 @@ func (c *Client) LookupStashIDs(ctx context.Context, ids []StashID) ([][]Release
 
 	req := batchRequest{}
 	// keyToIdx maps the batch response's "stash:<ehash>:<id>" key back to
-	// ids' index — the server echoes ehash, not the endpoint it hashes
+	// ids' index – the server echoes ehash, not the endpoint it hashes
 	// from (hash.EndpointHash is one-way by design), so the
 	// original endpoint string is never recoverable from the response key.
 	keyToIdx := make(map[string]int, len(ids))
@@ -361,7 +361,7 @@ type exactRequest struct {
 }
 
 // LookupExact is full-hash mode: sends the complete fingerprints to the
-// server for fuzzy matching up to maxDistance (≤8). Opt-in only — this
+// server for fuzzy matching up to maxDistance (≤8). Opt-in only – this
 // reveals exactly what the bucketed flow is designed not to.
 func (c *Client) LookupExact(ctx context.Context, oshash hash.OSHash, phash *hash.PHash, maxDistance int) ([]Release, error) {
 	req := exactRequest{OSHash: oshash.String(), MaxDistance: maxDistance}
@@ -377,7 +377,7 @@ func (c *Client) LookupExact(ctx context.Context, oshash hash.OSHash, phash *has
 	return resp.Releases, nil
 }
 
-// ErrNoMatchEndpoint means the server answered 404 to POST /api/v1/match —
+// ErrNoMatchEndpoint means the server answered 404 to POST /api/v1/match –
 // an older server predating the v2 no-phash fallback (PLAN.md "Matching"
 // level 5). Callers must degrade to "no fallback" silently rather than
 // surface an error, since this is an expected compatibility case, not a
@@ -399,7 +399,7 @@ type MatchRequest struct {
 // MatchCandidate is one scored possibility, mirroring the server's
 // matchCandidate. Title/Stem/Date are the stored release's own name
 // metadata, echoed back so a caller can show what the score was computed
-// against — Date is null when the release has none.
+// against – Date is null when the release has none.
 type MatchCandidate struct {
 	Release Release  `json:"release"`
 	Title   *string  `json:"title"`
@@ -446,13 +446,13 @@ type ServerVersion struct {
 	// in this list before a push, rather than letting the server's 400
 	// reject it one id at a time. A single entry of "*" means the node
 	// accepts any http(s) endpoint. nil on a server that predates this
-	// field — the same "nothing advertised" shape as an empty Features —
+	// field – the same "nothing advertised" shape as an empty Features –
 	// so callers read that as "send everything, as before".
 	StashEndpoints []string `json:"stash_endpoints"`
 }
 
-// Version calls GET /api/v1/version. A 404 — a pre-0.2 node that predates
-// this endpoint entirely — is not an error: it yields
+// Version calls GET /api/v1/version. A 404 – a pre-0.2 node that predates
+// this endpoint entirely – is not an error: it yields
 // &ServerVersion{Features: nil}, the same "nothing advertised" shape as a
 // current node with an empty feature list, so callers only ever need to
 // check Features, never a separate not-found case.
@@ -474,7 +474,7 @@ func (c *Client) Version(ctx context.Context) (*ServerVersion, error) {
 
 // Server-side caps on an upload's optional scene name metadata (API.md
 // WP-P3, mirrored from internal/api's MaxTitleLen/MaxStemLen/MaxStudioLen/
-// MaxPerformers/MaxPerformerLen — not imported directly, since the plugin
+// MaxPerformers/MaxPerformerLen – not imported directly, since the plugin
 // binary deliberately doesn't link the server's HTTP/store packages).
 // Upload truncates to these before sending, so a long Stash title, stem,
 // studio or performer name is silently shortened client-side rather than
@@ -489,7 +489,7 @@ const (
 )
 
 // truncateRunes cuts s to at most n runes, left unchanged when it already
-// fits — rune-safe so a multi-byte character is never split mid-codepoint,
+// fits – rune-safe so a multi-byte character is never split mid-codepoint,
 // same measure the server's own caps use.
 func truncateRunes(s string, n int) string {
 	r := []rune(s)
@@ -511,7 +511,7 @@ type UploadRequest struct {
 	// Optional scene name metadata (server migration 0003), stored on the
 	// release so the v2 no-phash fallback (POST /api/v1/match) can offer it
 	// later. Omitempty is load-bearing here: a scene Stash didn't report a
-	// studio for must send no "studio" field at all, not an empty string —
+	// studio for must send no "studio" field at all, not an empty string –
 	// GetOrCreateRelease's backfill only fires when the existing release has
 	// no metadata whatsoever, and an empty string is still "sent".
 	Title      string   `json:"title,omitempty"`
@@ -521,7 +521,7 @@ type UploadRequest struct {
 	Performers []string `json:"performers,omitempty"`
 
 	// StashIDs are the scene's stash-box identities (migration 0011,
-	// WP-C9a) — sent with every push so the server can attach them to the
+	// WP-C9a) – sent with every push so the server can attach them to the
 	// release, additive like the name metadata above.
 	StashIDs []StashID `json:"stash_ids,omitempty"`
 
@@ -530,12 +530,12 @@ type UploadRequest struct {
 	KindLabel string `json:"kind_label,omitempty"`
 
 	// Authorship (server migration 0026, feature "authorship"): omitempty
-	// for the same reason as Kind above — a server predating the feature
+	// for the same reason as Kind above – a server predating the feature
 	// must see no field at all, not an explicit "shared".
 	Authorship string `json:"authorship,omitempty"`
 	// Generated is this upload's own voluntary AI-generated declaration.
 	// Omitempty because only true is ever meaningful (server-side OR, never
-	// clearable) — sending false is indistinguishable from not sending the
+	// clearable) – sending false is indistinguishable from not sending the
 	// field at all, so there is no reason to.
 	Generated bool `json:"generated,omitempty"`
 	// Supersedes (server migration 0024, feature "revisions") is the id of
@@ -552,7 +552,7 @@ type UploadResult struct {
 	// TrackSummary above.
 	Generated       bool   `json:"generated"`
 	GeneratedSource string `json:"generated_source,omitempty"`
-	// Duplicate means a byte-identical track already existed server-side —
+	// Duplicate means a byte-identical track already existed server-side –
 	// the normal outcome when a push task is re-run.
 	Duplicate bool `json:"duplicate"`
 	// Set on an accepted supersede (migration 0024).
@@ -601,18 +601,18 @@ func supersedeError(err error) error {
 // Upload pushes one subtitle to the server. Requires the account token.
 func (c *Client) Upload(ctx context.Context, req UploadRequest) (*UploadResult, error) {
 	if c.Token == "" {
-		return nil, fmt.Errorf("client: no upload token configured — create an account on the server and paste its token into the plugin settings")
+		return nil, fmt.Errorf("client: no upload token configured – create an account on the server and paste its token into the plugin settings")
 	}
 
 	// Cap name metadata to the server's own limits (WP-P3) before it ever
-	// reaches the wire — see the const block above for why this duplicates
+	// reaches the wire – see the const block above for why this duplicates
 	// rather than imports the server's constants.
 	req.Title = truncateRunes(req.Title, maxUploadTitleLen)
 	req.Stem = truncateRunes(req.Stem, maxUploadStemLen)
 	req.Studio = truncateRunes(req.Studio, maxUploadStudioLen)
 	if len(req.Performers) > 0 {
 		// A fresh slice rather than truncating/overwriting req.Performers in
-		// place — the caller's own slice (e.g. scene.PerformerNames()) is
+		// place – the caller's own slice (e.g. scene.PerformerNames()) is
 		// not this function's to mutate.
 		performers := req.Performers
 		if len(performers) > maxUploadPerformers {
@@ -717,8 +717,8 @@ func (c *Client) PreviewTrack(ctx context.Context, id, forRelease int64) (*Previ
 }
 
 // voteRequest is PUT /api/v1/subtitles/{id}/vote's JSON body (API.md
-// "Votes"). Reason/note are omitempty so an up-vote — which never carries
-// a reason — sends a clean body instead of empty strings.
+// "Votes"). Reason/note are omitempty so an up-vote – which never carries
+// a reason – sends a clean body instead of empty strings.
 type voteRequest struct {
 	Value  int    `json:"value"`
 	Reason string `json:"reason,omitempty"`
@@ -726,7 +726,7 @@ type voteRequest struct {
 }
 
 // voteResponse is the PUT's 200 body. "mine" (the caller's own vote as
-// recorded) isn't needed here — the plugin UI only ever redraws the two
+// recorded) isn't needed here – the plugin UI only ever redraws the two
 // counts, never echoes the vote back to the voter.
 type voteResponse struct {
 	Up   int `json:"up"`
@@ -741,7 +741,7 @@ type voteResponse struct {
 // plugin panel shows it straight to the user next to the track row.
 func (c *Client) Vote(ctx context.Context, trackID int64, value int, reason, note string) (up, down int, err error) {
 	if c.Token == "" {
-		return 0, 0, fmt.Errorf("client: no upload token configured — create an account on the server and paste its token into the plugin settings")
+		return 0, 0, fmt.Errorf("client: no upload token configured – create an account on the server and paste its token into the plugin settings")
 	}
 	b, err := json.Marshal(voteRequest{Value: value, Reason: reason, Note: note})
 	if err != nil {
@@ -761,11 +761,11 @@ func (c *Client) Vote(ctx context.Context, trackID int64, value int, reason, not
 	return res.Up, res.Down, nil
 }
 
-// Unvote retracts the caller's own vote on trackID, if any — idempotent,
+// Unvote retracts the caller's own vote on trackID, if any – idempotent,
 // same as the server's DELETE. Requires the upload token.
 func (c *Client) Unvote(ctx context.Context, trackID int64) error {
 	if c.Token == "" {
-		return fmt.Errorf("client: no upload token configured — create an account on the server and paste its token into the plugin settings")
+		return fmt.Errorf("client: no upload token configured – create an account on the server and paste its token into the plugin settings")
 	}
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodDelete,
 		fmt.Sprintf("%s/api/v1/subtitles/%d/vote", c.BaseURL, trackID), nil)
@@ -777,7 +777,7 @@ func (c *Client) Unvote(ctx context.Context, trackID int64) error {
 }
 
 // voteCountsResponse decodes only the top-level counters out of GET
-// /api/v1/subtitles/{id}/votes — the reasons/notes detail isn't needed
+// /api/v1/subtitles/{id}/votes – the reasons/notes detail isn't needed
 // here.
 type voteCountsResponse struct {
 	Up   int `json:"up"`
@@ -820,12 +820,12 @@ type fitResponse struct {
 }
 
 // ReportFit casts, or replaces, the caller's own standing report on whether
-// trackID fit releaseID as served — the track's own release, or a sibling
+// trackID fit releaseID as served – the track's own release, or a sibling
 // release grouped into the same work; the server rejects any other
 // pairing. Requires the upload token, same Bearer auth as Vote.
 func (c *Client) ReportFit(ctx context.Context, trackID, releaseID int64, fits bool) (fitsCount, misfits int, err error) {
 	if c.Token == "" {
-		return 0, 0, fmt.Errorf("client: no upload token configured — create an account on the server and paste its token into the plugin settings")
+		return 0, 0, fmt.Errorf("client: no upload token configured – create an account on the server and paste its token into the plugin settings")
 	}
 	b, err := json.Marshal(fitRequest{ReleaseID: releaseID, Fits: fits})
 	if err != nil {
@@ -846,11 +846,11 @@ func (c *Client) ReportFit(ctx context.Context, trackID, releaseID int64, fits b
 }
 
 // RetractFit retracts the caller's own fit report on (trackID, releaseID),
-// if any — idempotent, same as the server's DELETE. Requires the upload
+// if any – idempotent, same as the server's DELETE. Requires the upload
 // token.
 func (c *Client) RetractFit(ctx context.Context, trackID, releaseID int64) error {
 	if c.Token == "" {
-		return fmt.Errorf("client: no upload token configured — create an account on the server and paste its token into the plugin settings")
+		return fmt.Errorf("client: no upload token configured – create an account on the server and paste its token into the plugin settings")
 	}
 	httpReq, err := http.NewRequestWithContext(ctx, http.MethodDelete,
 		fmt.Sprintf("%s/api/v1/subtitles/%d/fit?release_id=%d", c.BaseURL, trackID, releaseID), nil)
@@ -882,7 +882,7 @@ type httpStatusError struct {
 	status int
 	err    error
 	// retryAfter is the response's Retry-After header, parsed as whole
-	// seconds (the only form the server emits) — zero when the header was
+	// seconds (the only form the server emits) – zero when the header was
 	// absent or in a form this client doesn't parse (an HTTP-date is
 	// ignored rather than rejected: a caller with nothing to go on just
 	// falls back to its own backoff schedule).
@@ -894,7 +894,7 @@ func (e *httpStatusError) Unwrap() error { return e.err }
 
 // StatusCode extracts the HTTP status code from an error this client
 // returned, when the failure was a non-2xx response. Used by callers that
-// need to tell a rate limit (429) apart from any other failure — the
+// need to tell a rate limit (429) apart from any other failure – the
 // plugin's bulk download task backs off on one rather than the other.
 func StatusCode(err error) (int, bool) {
 	var se *httpStatusError
@@ -917,7 +917,7 @@ func RetryAfter(err error) (time.Duration, bool) {
 	return 0, false
 }
 
-// parseRetryAfter parses the Retry-After header's integer-seconds form —
+// parseRetryAfter parses the Retry-After header's integer-seconds form –
 // the only form the server emits (WP-backoff). An HTTP-date value (the
 // header's other legal form) is ignored rather than rejected: this client
 // only ever talks to this project's own server, so there is nothing to
@@ -940,7 +940,7 @@ func (c *Client) do(req *http.Request, out any) error {
 
 // doJSONError is like do, but on a non-2xx response prefers the server's
 // {"error":"..."} JSON field as the returned error's message verbatim,
-// instead of do's generic HTTP-status-and-body dump — used by the vote
+// instead of do's generic HTTP-status-and-body dump – used by the vote
 // endpoints, whose rejection text (e.g. "cannot vote on your own upload")
 // is meant to reach the user as-is.
 func (c *Client) doJSONError(req *http.Request, out any) error {
@@ -1026,11 +1026,11 @@ const MaxMetadataEntries = 25
 // Deliberately a separate authenticated request rather than something
 // riding along with a download. Downloads are anonymous by documented
 // promise, and receiving a file and telling a node what your library
-// contains are two different consents — a client that wants both makes
+// contains are two different consents – a client that wants both makes
 // two requests, and the person doing it chose to.
 func (c *Client) ContributeMetadata(ctx context.Context, entries []MetadataEntry) ([]MetadataResult, error) {
 	if c.Token == "" {
-		return nil, fmt.Errorf("client: no upload token configured — contributing scene details needs an account")
+		return nil, fmt.Errorf("client: no upload token configured – contributing scene details needs an account")
 	}
 	if len(entries) == 0 {
 		return nil, nil
@@ -1189,7 +1189,7 @@ type SubtitleRequestResult struct {
 // needs an account token.
 func (c *Client) RequestSubtitle(ctx context.Context, r SubtitleRequest) (*SubtitleRequestResult, error) {
 	if c.Token == "" {
-		return nil, errors.New("client: no upload token configured — asking for a subtitle needs an account")
+		return nil, errors.New("client: no upload token configured – asking for a subtitle needs an account")
 	}
 	r.Title = truncateRunes(r.Title, maxUploadTitleLen)
 	b, err := json.Marshal(r)

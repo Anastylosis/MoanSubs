@@ -23,7 +23,7 @@ func stashboxTokenKey() []byte {
 }
 
 // stashboxTestServer is sessionServer plus a MOANSUBS_TOKEN_KEY installed
-// before the mux is even built — every stash-box key test needs one, since
+// before the mux is even built – every stash-box key test needs one, since
 // SetStashBoxKey refuses to write without it.
 func stashboxTestServer(t *testing.T) (*httptest.Server, *store.Store, *http.Client, string) {
 	t.Helper()
@@ -157,7 +157,7 @@ func TestClearStashBoxKey_RemovesIt(t *testing.T) {
 
 // Narrowing MOANSUBS_STASH_ENDPOINTS is the only "toggle" a node has (the
 // orchestrator's correction to the spec: there is no separate admin
-// stashboxes table) — an endpoint dropped from it must disappear from
+// stashboxes table) – an endpoint dropped from it must disappear from
 // /me's key rows entirely, not just show as unusable.
 func TestMe_StashBoxKeysNarrowedByEndpointAllowList(t *testing.T) {
 	st := openTestStore(t)
@@ -351,7 +351,7 @@ func TestStashBoxLookupAPI_RateLimitedSurfaces429(t *testing.T) {
 		t.Fatalf("lookup against a 429 box = %d, want 429", resp.StatusCode)
 	}
 	// This 429 is a passthrough of the third party's own rate limit, not
-	// ours — we have no window to derive a wait from, so no Retry-After is
+	// ours – we have no window to derive a wait from, so no Retry-After is
 	// set rather than guessing one.
 	if got := resp.Header.Get("Retry-After"); got != "" {
 		t.Errorf("Retry-After = %q, want unset for a stash-box passthrough 429", got)
@@ -535,7 +535,7 @@ func TestReleasePage_StashBoxButtonEnabledWithKey(t *testing.T) {
 }
 
 // uploadOneForStashboxTest posts one subtitle with a title, over the JSON
-// API using token, and returns the release id — the release page 404s a
+// API using token, and returns the release id – the release page 404s a
 // release with no name metadata, so every stash-box release-page test
 // needs one with a title.
 func uploadOneForStashboxTest(t *testing.T, ts *httptest.Server, token string) int64 {
@@ -576,7 +576,7 @@ func uploadOneForStashboxTest(t *testing.T, ts *httptest.Server, token string) i
 // -- POST /release/{id}/stashbox/find --------------------------------------
 
 // TestReleaseStashBoxFind_FillsCorrectionFormWithoutSaving covers WP-C9b's
-// "results are shown for confirmation before saving — never written
+// "results are shown for confirmation before saving – never written
 // silently": a successful find pre-fills the correction form's inputs,
 // but the release's own stored metadata (and everyone else's view of it)
 // is untouched until the uploader separately presses Send.
@@ -627,7 +627,7 @@ func TestReleaseStashBoxFind_FillsCorrectionFormWithoutSaving(t *testing.T) {
 	}
 	body2 := bodyString(t, resp2)
 	if strings.Contains(body2, `value="A Scene"`) {
-		t.Error("a plain GET after the find still shows the found value — it must not persist across requests")
+		t.Error("a plain GET after the find still shows the found value – it must not persist across requests")
 	}
 	if !strings.Contains(body2, "A Stashbox Test Release") {
 		t.Error("the release's own title should be untouched by the lookup")

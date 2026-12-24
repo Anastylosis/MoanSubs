@@ -31,7 +31,7 @@ type uploadRequest struct {
 
 	// Optional scene name metadata (migration 0003), stored on the release
 	// so the v2 token scorer can offer it as a no-phash fallback candidate
-	// (POST /api/v1/match). Backfill-only on an existing release — see
+	// (POST /api/v1/match). Backfill-only on an existing release – see
 	// store.GetOrCreateRelease.
 	Title      string   `json:"title"`
 	Stem       string   `json:"stem"`
@@ -40,7 +40,7 @@ type uploadRequest struct {
 	Performers []string `json:"performers"`
 
 	// StashIDs are the scene's stash-box identities (migration 0011,
-	// WP-C9a) — additive on the release, like name metadata never removed,
+	// WP-C9a) – additive on the release, like name metadata never removed,
 	// only ever added to. Capped at maxUploadStashIDs per request.
 	StashIDs []stashIDInput `json:"stash_ids"`
 
@@ -53,13 +53,13 @@ type uploadRequest struct {
 	// subtitle.NormalizeAuthorship; empty defaults to "shared".
 	Authorship string `json:"authorship"`
 	// Generated: the uploader's own voluntary declaration that this
-	// subtitle is AI-generated. Only true is meaningful — it can only ADD
+	// subtitle is AI-generated. Only true is meaningful – it can only ADD
 	// to the detected `generated` flag (via declared_generated), never
 	// subtract from it, so omitting the field or sending false changes
 	// nothing. This is deliberate: nobody can declare their way to
 	// "human-made", which keeps provenance detection's own incentive
 	// (an uploader has no reason to hide it, since hiding it is
-	// impossible) intact — see internal/provenance's own doc comment.
+	// impossible) intact – see internal/provenance's own doc comment.
 	Generated bool `json:"generated"`
 
 	// Supersedes: id of a track this upload proposes to revise. Zero means
@@ -74,7 +74,7 @@ type stashIDInput struct {
 }
 
 // maxUploadStashIDs caps how many stash_ids one upload can carry (WP-C9a
-// spec: "Max 5 per request") — a scene realistically has one id per
+// spec: "Max 5 per request") – a scene realistically has one id per
 // stash-box it's tagged on (StashDB, FansDB, ...), so 5 is generous
 // headroom, not a limit anyone should ever brush up against.
 const maxUploadStashIDs = 5
@@ -83,7 +83,7 @@ type uploadResponse struct {
 	TrackID   int64 `json:"track_id"`
 	ReleaseID int64 `json:"release_id"`
 	// Generated is detection OR declaration (migration 0026,
-	// WP-authorship) — see GeneratedSource for which one.
+	// WP-authorship) – see GeneratedSource for which one.
 	Generated bool `json:"generated"`
 	// GeneratedSource: "provenance" or "declared", present only when
 	// Generated is true. See generatedSource's doc comment (authorship.go).
@@ -150,7 +150,7 @@ func samePtrString(a, b *string) bool {
 
 // parseUploadStashIDs validates and normalizes an upload's stash_ids
 // (migration 0011, WP-C9a), pulled out of ingest as its own function so
-// that function's cyclomatic complexity stays under the lint threshold —
+// that function's cyclomatic complexity stays under the lint threshold –
 // this is pure validation, taking the node's endpoint allow-list as a
 // parameter rather than reaching for server state itself. allowedEndpoints
 // is a Server.StashEndpoints value (WP-R6): an endpoint outside it (and not
@@ -186,11 +186,11 @@ func parseUploadStashIDs(ids []stashIDInput, allowedEndpoints []string) ([]store
 }
 
 // validateNameField trims raw, rejects a control character (hasControlChar,
-// votes.go), and caps its rune length at maxRunes — WP-P3's shared shape for
+// votes.go), and caps its rune length at maxRunes – WP-P3's shared shape for
 // title/stem/studio: bare `text` columns (migration 0003) had no limit of
 // their own besides the upload's overall body-size cap, so an oversized or
-// NUL-bearing value reached Postgres — and name_tokens, and every rendered
-// catalogue page — unchecked. Returns nil for an empty (post-trim) field,
+// NUL-bearing value reached Postgres – and name_tokens, and every rendered
+// catalogue page – unchecked. Returns nil for an empty (post-trim) field,
 // same "not sent" convention as optString.
 func validateNameField(field, raw string, maxRunes int) (*string, *apiError) {
 	trimmed := strings.TrimSpace(raw)
@@ -207,7 +207,7 @@ func validateNameField(field, raw string, maxRunes int) (*string, *apiError) {
 }
 
 // validatePerformers trims each entry, drops an empty one silently (WP-P3
-// spec: "an empty performer entry is dropped, not an error" — Stash's own
+// spec: "an empty performer entry is dropped, not an error" – Stash's own
 // performer list can itself carry blank entries the plugin doesn't filter),
 // and rejects a control character or an over-length name in any surviving
 // entry, then caps the count at MaxPerformers.
@@ -234,7 +234,7 @@ func validatePerformers(performers []string) ([]string, *apiError) {
 }
 
 // releaseNameMetadata is ingest's validated form of an upload's optional
-// scene name fields (WP-P3) — factored out, like parseUploadStashIDs, so
+// scene name fields (WP-P3) – factored out, like parseUploadStashIDs, so
 // ingest's own branching stays flat rather than growing a check per field.
 type releaseNameMetadata struct {
 	Title      *string
@@ -245,7 +245,7 @@ type releaseNameMetadata struct {
 
 // validateReleaseNameMetadata runs title/stem/studio/performers through
 // their respective caps (WP-P3 spec constants above). req.Date is validated
-// separately by ingest's own datePattern check, not here — a value that
+// separately by ingest's own datePattern check, not here – a value that
 // matches `YYYY-MM-DD` can never carry a control character or run long.
 func validateReleaseNameMetadata(req uploadRequest) (releaseNameMetadata, *apiError) {
 	title, aerr := validateNameField("title", req.Title, MaxTitleLen)
@@ -343,7 +343,7 @@ func checkRuntimeFit(rendered string, durationMs int64) *apiError {
 // API route that accepts both Bearer and session-cookie auth (originally
 // handleUploadSubtitle's, WP-C1; reused as-is by WP-C3's vote endpoints
 // rather than copied): it runs authenticate, and for a session-cookie-
-// authenticated caller only, the Origin check — a Bearer token is never
+// authenticated caller only, the Origin check – a Bearer token is never
 // sent by a browser following a cross-site form or script, so it has
 // nothing to defend against and is exempt, same as every other
 // Bearer-authenticated API route. Writes the error response itself; ok is
@@ -409,15 +409,15 @@ func (s *Server) handleUploadSubtitle(w http.ResponseWriter, r *http.Request) {
 // the stored kind alone, so bulk re-seeding never downgrades an SDH track.
 // Authorship (migration 0026, WP-authorship) follows the identical rule:
 // stated corrects, omitted leaves it alone. declaredGenerated instead is
-// OR'd in unconditionally — never cleared, whether or not this request
-// stated one — since a later upload can only ADD the AI-generated
+// OR'd in unconditionally – never cleared, whether or not this request
+// stated one – since a later upload can only ADD the AI-generated
 // declaration, matching detection's own one-way "generated" flag. The
 // authorship/declaredGenerated correction itself is delegated to
 // UpdateSubtitleTrackAuthorship's single atomic SQL statement rather than
 // computed here from the GetSubtitleTrack read below: that read is a plain
 // SELECT, not FOR UPDATE, so deciding the new declared_generated value in
 // Go from it and writing that decision back would be a stale-read-then-
-// blind-write — two concurrent identical re-uploads could race each other
+// blind-write – two concurrent identical re-uploads could race each other
 // into clobbering a flag the other just set. The store call gets exactly
 // what this request itself contributes (a possible new authorship, and
 // whether THIS request declares generated) and does the OR/COALESCE in the
@@ -426,11 +426,11 @@ func (s *Server) handleUploadSubtitle(w http.ResponseWriter, r *http.Request) {
 // WP-S1: none of the above runs unless account is the existing track's own
 // uploader. Stored bodies are publicly downloadable and re-rendering a
 // download reproduces the identical bytes, so without this check ANY
-// registered account could "correct" a stranger's track — flipping an
+// registered account could "correct" a stranger's track – flipping an
 // uncredited upload to credited (surfacing the name its uploader declined),
 // stripping a credit, forcing declared_generated, or relabelling kind. A
 // mirror-imported track (uploader_id NULL) is likewise never corrected by a
-// re-upload — nobody uploaded it through this path in the first place.
+// re-upload – nobody uploaded it through this path in the first place.
 func (s *Server) duplicateTrackResponse(ctx context.Context, account *store.Account, existingID, releaseID int64, kind, kindLabel string, kindGiven bool, authorship string, authorshipGiven, declaredGenerated bool) (*uploadResponse, *apiError) {
 	existing, err := s.Store.GetSubtitleTrack(ctx, existingID)
 	if err != nil {
@@ -493,7 +493,7 @@ func (s *Server) duplicateTrackResponse(ctx context.Context, account *store.Acco
 // exactly the same order; only auth and request decoding differ between
 // them (Bearer/cookie + JSON body vs. session-only + multipart form).
 func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadRequest) (*uploadResponse, *apiError) {
-	// Keyed by account id rather than the raw token or its hash — an
+	// Keyed by account id rather than the raw token or its hash – an
 	// integer is a cheaper map key and there's no reason to keep copies of
 	// even the hashed secret lying around longer than needed.
 	key := strconv.FormatInt(account.ID, 10)
@@ -529,7 +529,7 @@ func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadR
 	}
 	// Canonicalise rather than merely validate (WP-P2): "en_US"/"EN" and
 	// "en-US"/"en" must store and dedupe as the same tag, and "und"/
-	// "x-klingon" — which parse fine but carry no real base language —
+	// "x-klingon" – which parse fine but carry no real base language –
 	// must not silently become a filename's language via a Low/No-confidence
 	// guess (subtitle.CanonicalLang's doc comment). The canonical form,
 	// not req.Lang, is what gets stored and compared from here on.
@@ -555,7 +555,7 @@ func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadR
 		return nil, &apiError{http.StatusBadRequest, "unparseable subtitle: " + err.Error(), 0}
 	}
 	// Provenance is detected on the RAW uploaded bytes, before
-	// subtitle.Parse's sanitization discards headers and NOTE blocks —
+	// subtitle.Parse's sanitization discards headers and NOTE blocks –
 	// those are exactly where the stash-subs marker and its structured
 	// JSON live (PLAN.md "AI-generated disclosure").
 	generated, prov := provenance.Detect(rawBody)
@@ -585,7 +585,7 @@ func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadR
 		return nil, &apiError{http.StatusBadRequest, "date: want YYYY-MM-DD", 0}
 	}
 	// WP-P3: title/stem/studio/performers are validated and capped before
-	// GetOrCreateRelease ever sees them — see validateReleaseNameMetadata's
+	// GetOrCreateRelease ever sees them – see validateReleaseNameMetadata's
 	// doc comment for why these bare `text` columns needed a limit at all.
 	nameMeta, aerr := validateReleaseNameMetadata(req)
 	if aerr != nil {
@@ -623,7 +623,7 @@ func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadR
 	}
 
 	// Stash ids are release-level, not track-level, and additive like name
-	// metadata — stored regardless of whether this upload's subtitle body
+	// metadata – stored regardless of whether this upload's subtitle body
 	// turns out to be a duplicate track below.
 	if len(stashIDs) > 0 {
 		if err := s.Store.AddReleaseStashIDs(ctx, release.ID, stashIDs, &account.ID); err != nil {
@@ -827,7 +827,7 @@ type getSubtitleResponse struct {
 	Source          *string         `json:"source,omitempty"`
 	CreatedAt       time.Time       `json:"created_at"`
 	// Downloads is migration 0006's per-track counter (WP-A2), reflecting
-	// the count as of just before this request's own increment. Additive —
+	// the count as of just before this request's own increment. Additive –
 	// older plugins that don't know the field simply ignore it.
 	Downloads int64 `json:"downloads"`
 	// Up/Down are migration 0008's vote counts (WP-C3), also additive.
@@ -837,23 +837,23 @@ type getSubtitleResponse struct {
 	Kind      string  `json:"kind"`
 	KindLabel *string `json:"kind_label,omitempty"`
 	// CreditedTo: migration 0026 (WP-authorship), the uploader's account
-	// name, present only when the track's authorship is "credited" — see
+	// name, present only when the track's authorship is "credited" – see
 	// authorship.go's creditedTo doc comment. Authorship itself is
 	// deliberately NOT a field here: it is upload-request-only and
 	// mod-page-visible, never on this public, anonymously-readable
-	// response — an "uncredited" track's authorship value must not be
+	// response – an "uncredited" track's authorship value must not be
 	// learnable by walking sequential track ids, which is exactly what
 	// exposing it unconditionally here would let an anonymous caller do.
 	CreditedTo string `json:"credited_to,omitempty"`
 	// OffsetMs is the shift applied to this body because the caller asked
 	// for it timed against another release (for_release). Zero means none
-	// was applied — either the caller did not ask, or no sync is recorded
+	// was applied – either the caller did not ask, or no sync is recorded
 	// for that pairing, which the empty OffsetFrom distinguishes.
 	OffsetMs   int64  `json:"offset_ms,omitempty"`
 	OffsetFrom string `json:"offset_source,omitempty"`
 }
 
-// handleGetSubtitle implements GET /api/v1/subtitles/{id} — public, no
+// handleGetSubtitle implements GET /api/v1/subtitles/{id} – public, no
 // auth, per PLAN.md's Lookup endpoint sketch. Returns the track body plus
 // metadata including the auto-detected generated/provenance status and
 // license, so a plugin can badge machine-generated content at download
@@ -869,7 +869,7 @@ func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
 
 	// Every failure exit above has already returned: this is a successful
 	// download of visible content, so it counts exactly once (WP-A2 spec).
-	// A single extra statement, not folded into the fetch above — see
+	// A single extra statement, not folded into the fetch above – see
 	// store.IncrementDownloads's doc comment for why. A failed increment
 	// doesn't fail the download itself: the counter is telemetry, and the
 	// body the caller asked for has already been read successfully.
@@ -888,7 +888,7 @@ func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
 
 	// format=srt (WP-C2, the catalogue's release-page download link): the
 	// same track, as a plain-text attachment instead of the JSON envelope.
-	// Counts as a download exactly like the JSON path above — the increment
+	// Counts as a download exactly like the JSON path above – the increment
 	// already happened, unconditionally, before this branch.
 	if r.URL.Query().Get("format") == "srt" {
 		retimed := *track
@@ -898,7 +898,7 @@ func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// credited_to (migration 0026, WP-authorship): resolved only when it
-	// will actually be shown — an uncredited/shared track never pays for
+	// will actually be shown – an uncredited/shared track never pays for
 	// the extra query, and never gets one even attempted.
 	var creditedName string
 	if track.Authorship == subtitle.AuthorshipCredited && track.UploaderID != nil {
@@ -933,14 +933,14 @@ func (s *Server) handleGetSubtitle(w http.ResponseWriter, r *http.Request) {
 
 // filenameStemPattern keeps only printable ASCII, minus the characters that
 // would break a Content-Disposition filename attribute or read as a path
-// (quotes, path separators) — WP-C2: "sanitise the stem to a safe ASCII
+// (quotes, path separators) – WP-C2: "sanitise the stem to a safe ASCII
 // filename". Everything else in the stem (letters, digits, punctuation
 // like - and _) passes through unchanged.
 var filenameStemPattern = regexp.MustCompile(`[^\x20-\x7e]|["/\\]`)
 
 // sanitizeFilenameStem strips filenameStemPattern's disallowed characters
 // from stem and trims the result, returning "" when nothing safe is left
-// (an all-non-ASCII or all-control-character stem, say) — the caller falls
+// (an all-non-ASCII or all-control-character stem, say) – the caller falls
 // back to a release-id-based name in that case.
 func sanitizeFilenameStem(stem string) string {
 	return strings.TrimSpace(filenameStemPattern.ReplaceAllString(stem, ""))
@@ -949,7 +949,7 @@ func sanitizeFilenameStem(stem string) string {
 // writeSRTAttachment implements GET /api/v1/subtitles/{id}?format=srt
 // (WP-C2): the same track body, served as a downloadable plain-text file
 // instead of the JSON envelope, named "<stem or release-<id>>.<bare
-// subtag>.srt" — the bare subtag via internal/subtitle.BaseLang, the same
+// subtag>.srt" – the bare subtag via internal/subtitle.BaseLang, the same
 // reduction plugin/sidecar.go's ResolveCaptionLang applies to a caption
 // filename, so the two never drift on what "bare" means.
 func (s *Server) writeSRTAttachment(w http.ResponseWriter, release store.Release, track store.SubtitleTrack) {

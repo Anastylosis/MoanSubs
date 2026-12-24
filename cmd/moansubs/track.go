@@ -18,7 +18,7 @@ var trackCmd = &cobra.Command{
 }
 
 // parseTrackID is the id-argument boilerplate shared by track
-// withdraw/restore/show — a bad id is a usage error, not a store error.
+// withdraw/restore/show – a bad id is a usage error, not a store error.
 func parseTrackID(what, arg string) (int64, error) {
 	id, err := strconv.ParseInt(arg, 10, 64)
 	if err != nil {
@@ -31,7 +31,7 @@ var trackWithdrawReason string
 
 // trackWithdrawCmd is the CLI half of a takedown: marks a track withdrawn
 // (WP-A1) so every lookup/match/download read path stops surfacing it,
-// without deleting the row — reversible via `track restore`.
+// without deleting the row – reversible via `track restore`.
 var trackWithdrawCmd = &cobra.Command{
 	Use:   "withdraw <id>",
 	Short: "Withdraw (soft-delete) a subtitle track",
@@ -87,8 +87,8 @@ var trackRestoreCmd = &cobra.Command{
 	},
 }
 
-// trackShowCmd prints a track's metadata without its body — release, lang,
-// generated, uploader name, created, withdrawn — for an operator deciding
+// trackShowCmd prints a track's metadata without its body – release, lang,
+// generated, uploader name, created, withdrawn – for an operator deciding
 // whether to withdraw/restore something without downloading the subtitle
 // text itself.
 var trackShowCmd = &cobra.Command{
@@ -162,7 +162,7 @@ var trackShowCmd = &cobra.Command{
 }
 
 // flaggedMinDown is `track list --flagged`'s down-vote floor (WP-C3 spec:
-// "ListFlaggedTracks(minDown=3)") — below this a handful of downvotes is
+// "ListFlaggedTracks(minDown=3)") – below this a handful of downvotes is
 // just ordinary disagreement, not something worth an operator's attention
 // on its own (a spam vote flags a track regardless of this floor).
 const flaggedMinDown = 3
@@ -223,8 +223,8 @@ var (
 )
 
 // trackResanitizeCmd runs every stored subtitle body through the current
-// ingest pipeline — the same entry points handleUploadSubtitle uses
-// (internal/api/subtitles.go) — so a backfill can never disagree with what a
+// ingest pipeline – the same entry points handleUploadSubtitle uses
+// (internal/api/subtitles.go) – so a backfill can never disagree with what a
 // fresh upload would produce. That equality is the point and not a detail:
 // FindIdenticalTrack dedupes a re-upload by comparing rendered bodies, so a
 // transform applied here and not there (or the reverse) turns every
@@ -298,7 +298,7 @@ var trackResanitizeCmd = &cobra.Command{
 				return err
 			}
 		} else {
-			// Walk every track (withdrawn_at does not exist yet — WP-A1 lands
+			// Walk every track (withdrawn_at does not exist yet – WP-A1 lands
 			// separately; the filter belongs here once it does) in batches of
 			// 500 by id, so no single transaction spans the whole table.
 			var afterID int64

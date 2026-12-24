@@ -22,7 +22,7 @@ func runAccountErr(t *testing.T, args ...string) error {
 	return rootCmd.Execute()
 }
 
-// Disabling is what a ban is here — accounts are never deleted, because
+// Disabling is what a ban is here – accounts are never deleted, because
 // uploads, votes and metadata proposals all point at them. It must also
 // kill live browser sessions: a revoked account should not stay logged in
 // somewhere until a cookie happens to expire.
@@ -83,7 +83,7 @@ func TestAccountDisable_RecordsTheReason(t *testing.T) {
 }
 
 // Enabling undoes the upload block, and deliberately does not recreate
-// sessions — a re-enabled account logs in fresh.
+// sessions – a re-enabled account logs in fresh.
 func TestAccountEnable_ClearsTheBanWithoutRestoringSessions(t *testing.T) {
 	s := openTestStore(t)
 	ctx := context.Background()
@@ -124,7 +124,7 @@ func TestAccountDisable_UnknownName(t *testing.T) {
 
 // The trust flag decides whether this account's metadata pins itself
 // without a moderator, so both directions must reach the store and say
-// which way they went — the two verbs are easy to wire up backwards.
+// which way they went – the two verbs are easy to wire up backwards.
 func TestAccountTrust_ReportsBothDirections(t *testing.T) {
 	s := openTestStore(t)
 	ctx := context.Background()
@@ -159,7 +159,7 @@ func TestAccountTrust_UnknownName(t *testing.T) {
 
 // Every CLI command that opens a Store gets the same connection-pool
 // guardrail as the long-running server, so an unparseable value must be
-// refused rather than silently falling back to the default — a server
+// refused rather than silently falling back to the default – a server
 // running without the timeout it was told to use is the failure this
 // prevents.
 func TestStatementTimeoutFromEnv(t *testing.T) {
@@ -208,7 +208,7 @@ func TestSignalRank_OrdersStrongestFirst(t *testing.T) {
 			stash, overlap, name)
 	}
 	// An unrecognised signal must sort last rather than ahead of real
-	// evidence — a new signal added without updating this ranking should
+	// evidence – a new signal added without updating this ranking should
 	// degrade to "weakest", not "strongest".
 	if signalRank("something-new") < name {
 		t.Error("an unknown signal outranked name-duration; unknown must sort last")

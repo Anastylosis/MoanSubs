@@ -41,7 +41,7 @@ func TestFavicon_ServedAtBothPaths(t *testing.T) {
 }
 
 // The masthead logo sits inside the wordmark link, so it must reach every
-// page the frame renders — and it must stay decorative: the anchor already
+// page the frame renders – and it must stay decorative: the anchor already
 // says "moansubs", and an alt text would make a screen reader announce the
 // name twice for one link.
 func TestLogo_ShownInTheMastheadOfEveryPage(t *testing.T) {
@@ -108,7 +108,7 @@ func TestFavicon_NotBehindTheAgeGate(t *testing.T) {
 		// 200 with HTML, so matching on its wording is the difference
 		// between this assertion meaning something and passing by default.
 		if ct := resp.Header.Get("Content-Type"); ct != "image/png" {
-			t.Errorf("GET %s: Content-Type = %q, want image/png — the age gate intercepted it", path, ct)
+			t.Errorf("GET %s: Content-Type = %q, want image/png – the age gate intercepted it", path, ct)
 		}
 		if strings.Contains(body, "before you enter") {
 			t.Errorf("GET %s returned the age gate", path)

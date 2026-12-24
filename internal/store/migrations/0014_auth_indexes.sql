@@ -1,7 +1,7 @@
 -- Every Bearer request resolves its token by scanning accounts.token_hash
 -- (GetAccountByTokenHash, internal/api's auth middleware) and it had no
 -- index at all (WP-P9). Not UNIQUE: 0001_init.sql never constrained
--- token_hash to be unique — collision is de facto impossible (a SHA-256
+-- token_hash to be unique – collision is de facto impossible (a SHA-256
 -- digest of a crypto/rand token) but not a schema-level guarantee, so a
 -- unique index would be asserting something this schema doesn't actually
 -- promise.

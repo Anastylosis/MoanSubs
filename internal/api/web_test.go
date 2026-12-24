@@ -11,7 +11,7 @@ import (
 	"github.com/Anastylosis/MoanSubs/internal/store"
 )
 
-// webServer builds a test server with registration open or closed — the
+// webServer builds a test server with registration open or closed – the
 // two states every existing caller of this helper cares about. Tests that
 // need invite mode specifically build their own Server (see
 // internal/api/invite_test.go).
@@ -24,7 +24,7 @@ func webServer(t *testing.T, open bool) (*httptest.Server, *store.Store) {
 		srv.Registration = RegistrationOpen
 	}
 	// The age gate (WP-C10) is production's default, but almost none of
-	// the ~100 page tests built on this helper care about it — they'd all
+	// the ~100 page tests built on this helper care about it – they'd all
 	// otherwise need to carry moansubs_age just to reach the page under
 	// test. Dedicated agegate_test.go tests build their own Server with it
 	// left on.
@@ -49,7 +49,7 @@ func getBody(t *testing.T, url string) (*http.Response, string) {
 }
 
 // registerFormPassword is every postForm call's password (WP-C8 made the
-// web registration form require one) — long enough to clear MinPasswordLen.
+// web registration form require one) – long enough to clear MinPasswordLen.
 const registerFormPassword = "a fine registration password"
 
 func postForm(t *testing.T, ts *httptest.Server, name string) (*http.Response, string) {
@@ -102,7 +102,7 @@ func TestIndex_UnknownPathIsStillA404(t *testing.T) {
 }
 
 // The front page links to /login (WP-C1) regardless of registration state
-// — logging in never depends on whether the node accepts new accounts.
+// – logging in never depends on whether the node accepts new accounts.
 func TestIndex_LinksToLogin(t *testing.T) {
 	ts, _ := webServer(t, true)
 
@@ -132,7 +132,7 @@ func TestRegisterForm_CreatesAUsableAccount(t *testing.T) {
 		t.Fatalf("POST /register = %d, want 200", resp.StatusCode)
 	}
 	if cc := resp.Header.Get("Cache-Control"); cc != "no-store" {
-		t.Errorf("Cache-Control = %q, want no-store — the page shows a secret", cc)
+		t.Errorf("Cache-Control = %q, want no-store – the page shows a secret", cc)
 	}
 	if csp := resp.Header.Get("Content-Security-Policy"); csp == "" {
 		t.Error("no Content-Security-Policy on an HTML page")
@@ -191,7 +191,7 @@ func TestRegisterForm_RejectionsKeepTheirStatus(t *testing.T) {
 	}
 }
 
-// The web form requires a password now (WP-C8) — mismatched confirmation
+// The web form requires a password now (WP-C8) – mismatched confirmation
 // must be rejected before ever reaching register().
 func TestRegisterForm_MismatchedPasswordsRejected(t *testing.T) {
 	ts, _ := webServer(t, true)

@@ -11,7 +11,7 @@ import (
 )
 
 // nodePhashJSDriver runs static/phash.js's phashOfPixels over raw RGBA
-// files and prints one hash per line — the Node side of
+// files and prints one hash per line – the Node side of
 // TestPhashJS_MatchesGoimagehash. Each sprite is three separate argv
 // entries (path, width, height) rather than one colon-joined string: a
 // Windows path starts "C:\\", so any colon-splitting scheme truncates it.
@@ -60,10 +60,10 @@ func phashSprite(w, h int, seed uint32) []byte {
 // is bit-exact with goimagehash.PerceptionHash (what Stash's
 // pkg/hash/videophash calls on its sprite): the expected values were
 // produced by running goimagehash v1.1.0 itself over phashSprite's output
-// for each size — 16:9, 4:3, ultrawide and portrait 800-wide sprites (the
+// for each size – 16:9, 4:3, ultrawide and portrait 800-wide sprites (the
 // shape the browser half builds), a small one, and an upscale. Skips
 // without node, like TestUploadJS_OSHashMatchesGo; the browser half
-// (decode/seek/draw) is deliberately not covered here — it is approximate
+// (decode/seek/draw) is deliberately not covered here – it is approximate
 // by nature and is checked by hand against Stash's stored values.
 func TestPhashJS_MatchesGoimagehash(t *testing.T) {
 	nodePath, err := exec.LookPath("node")

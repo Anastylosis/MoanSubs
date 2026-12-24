@@ -22,7 +22,7 @@ func TestCopyJS_Served(t *testing.T) {
 }
 
 // The button is created by the script, never by the template, so a visitor
-// with JavaScript off sees the page exactly as it was before — a
+// with JavaScript off sees the page exactly as it was before – a
 // selectable token and no dead control.
 func TestCopyToken_ButtonIsNotInTheMarkup(t *testing.T) {
 	ts, _ := webServer(t, true)

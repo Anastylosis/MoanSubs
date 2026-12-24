@@ -15,7 +15,7 @@
 # manager dictates the shape of one of them:
 #
 #   .zip     for the package source. Stash creates plugins/<id>/ itself and
-#            writes each zip entry into it verbatim, so entries must be flat —
+#            writes each zip entry into it verbatim, so entries must be flat –
 #            a wrapper directory would land as plugins/moansubs/moansubs/.
 #            It also honours the entry's mode, so the exec bit has to survive.
 #   .tar.gz  for manual install, wrapped in moansubs/ so it untars straight
@@ -35,7 +35,7 @@ REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
 # Stash compares this against the installed copy to decide whether an upgrade
-# is available — by date, not by version string (pkg.PackageVersion.Upgradable),
+# is available – by date, not by version string (pkg.PackageVersion.Upgradable),
 # so it has to advance on every release. UTC, pkg.TimeFormat.
 #
 # Both this and version are quoted in the index below: Stash unmarshals them
@@ -49,7 +49,7 @@ mkdir -p "$OUTDIR"
 for arch in amd64 arm64; do
 	binary="plugin/dist/moansubs-plugin-linux-${arch}"
 	if [ ! -f "$binary" ]; then
-		echo "missing $binary — run 'make plugin' first" >&2
+		echo "missing $binary – run 'make plugin' first" >&2
 		exit 1
 	fi
 
@@ -77,7 +77,7 @@ for arch in amd64 arm64; do
 
 	# One entry per index: Stash's package source has no notion of
 	# architecture, and the exec half is a native binary. Publishing a
-	# separate index per arch is the honest version of that — the alternative
+	# separate index per arch is the honest version of that – the alternative
 	# is one entry whose binary is wrong for half the users.
 	cat >"$OUTDIR/index-${arch}.yml" <<-EOF
 		- id: moansubs
@@ -90,7 +90,7 @@ for arch in amd64 arm64; do
 		  metadata:
 		    description: >-
 		      Search and download subtitles for scenes from a moansubs server.
-		      This index serves the linux/${arch} build — the plugin's exec half
+		      This index serves the linux/${arch} build – the plugin's exec half
 		      is a native binary, so it must match the architecture Stash itself
 		      runs on.
 	EOF

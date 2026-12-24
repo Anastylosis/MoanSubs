@@ -2,7 +2,7 @@
 // canonical SRT, per PLAN.md's "Upload safety" section. Ported from
 // ../stash-subs/stash_subs/subtitles.py's parse()/render_srt()/render_vtt():
 // parsing anchors on the timestamp line and ignores cue numbers, headers and
-// NOTE blocks, so anything unparsed is discarded — that discarding IS the
+// NOTE blocks, so anything unparsed is discarded – that discarding IS the
 // sanitization. Re-rendering rather than storing raw uploaded bytes is what
 // moansubs actually persists in subtitle_tracks.body.
 package subtitle
@@ -37,7 +37,7 @@ type Cue struct {
 // cueTimeRe mirrors subtitles.py's _CUE_TIMES: an SRT/VTT cue timing line,
 // comma (SRT) or dot (VTT) as the millisecond separator. Minutes and seconds
 // are restricted to 00-59, unlike subtitlematch's more permissive
-// timestamp-anywhere-in-a-line scan — this one anchors cue boundaries, so it
+// timestamp-anywhere-in-a-line scan – this one anchors cue boundaries, so it
 // follows the Python parser's stricter shape.
 var cueTimeRe = regexp.MustCompile(
 	`(\d{1,3}):([0-5]\d):([0-5]\d)[.,](\d{1,3})\s*-->\s*` +
@@ -46,7 +46,7 @@ var cueTimeRe = regexp.MustCompile(
 // Parse extracts cues from SRT or WebVTT input, sanitizing as it goes.
 // Anchored on the timestamp line exactly like subtitles.py:parse(), so cue
 // numbers, the WEBVTT header, cue identifiers and NOTE blocks are all
-// ignored without needing to know which format this is — everything that
+// ignored without needing to know which format this is – everything that
 // isn't a recognized timestamp line plus following text is simply dropped.
 //
 // Rejects: input over MaxBytes, invalid UTF-8, more than MaxCues cues, or
@@ -137,7 +137,7 @@ var allowedTags = map[string]bool{"i": true, "b": true}
 func sanitizeText(s string) string {
 	// Control characters go first. "<\x05script>" does not match tagRe, so
 	// stripping the control character afterwards handed the tag straight back
-	// — sanitized text that still carried the markup this function exists to
+	// – sanitized text that still carried the markup this function exists to
 	// remove.
 	s = collapseControlChars(s)
 
@@ -155,12 +155,12 @@ func sanitizeText(s string) string {
 		return "\x00" + name + "\x01"
 	})
 
-	// Deleting a tag can splice its neighbours into a new one — "<<script>script>"
-	// leaves "<script>" — and ReplaceAllStringFunc never rescans what it wrote.
+	// Deleting a tag can splice its neighbours into a new one – "<<script>script>"
+	// leaves "<script>" – and ReplaceAllStringFunc never rescans what it wrote.
 	// Anything cleverer than dropping every surviving "<" splices the same way
 	// one level up ("<<A" defeats a one-pass opener sweep), so drop them all:
 	// with no "<" left, tagRe cannot match this text again, at any depth.
-	// ">" stays — it cannot open a tag, and ">>" is a common speaker marker.
+	// ">" stays – it cannot open a tag, and ">>" is a common speaker marker.
 	s = strings.ReplaceAll(s, "<", "")
 
 	s = strings.NewReplacer("\x00", "<", "\x01", ">").Replace(s)
@@ -169,7 +169,7 @@ func sanitizeText(s string) string {
 	// above) would read as a timing line on the next parse.
 	s = arrowRe.ReplaceAllString(s, "->")
 
-	// Sanitizing can empty an interior line — "0\n\x19\n0" becomes "0\n\n0" —
+	// Sanitizing can empty an interior line – "0\n\x19\n0" becomes "0\n\n0" –
 	// and a blank line is exactly what ends a cue. Rendered into the stored
 	// SRT, everything past it would be lost on the next parse. Parse's notion
 	// of blank is Unicode-aware, so drop by the same rule, not an ASCII regex.
@@ -241,7 +241,7 @@ func RenderSRT(cues []Cue) string {
 // sanitizeNote makes note safe to sit in a WebVTT NOTE block. The note is
 // provenance lifted from an upload, so it is attacker-influenced text served
 // to a different user: anything that can end the comment block early or forge
-// a cue inside it has to go. Order is load-bearing — dropping a control
+// a cue inside it has to go. Order is load-bearing – dropping a control
 // character can leave a line empty, and an empty (or Unicode-whitespace-only,
 // see dropBlankLines) line is what ends the block.
 func sanitizeNote(note string) string {
@@ -259,7 +259,7 @@ func sanitizeNote(note string) string {
 var arrowRe = regexp.MustCompile(`-{2,}>`)
 
 // RenderVTT re-renders cues to WebVTT, optionally with a NOTE block carrying
-// note verbatim (e.g. provenance JSON — see internal/provenance). Needed for
+// note verbatim (e.g. provenance JSON – see internal/provenance). Needed for
 // later NOTE-block provenance passthrough on download (PLAN.md "AI-generated
 // disclosure"); SRT remains the canonical stored form.
 func RenderVTT(cues []Cue, note string) string {

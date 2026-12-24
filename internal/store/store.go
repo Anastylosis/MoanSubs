@@ -1,6 +1,6 @@
 // Package store is the Postgres persistence layer for moansubs, via
 // github.com/jackc/pgx/v5 (pgxpool). No ORM, no external migration
-// framework — migrations are embedded .sql files applied in filename
+// framework – migrations are embedded .sql files applied in filename
 // order (see migrate.go).
 package store
 
@@ -17,7 +17,7 @@ import (
 // ErrNotFound is returned by Get* methods when no row matches.
 var ErrNotFound = errors.New("store: not found")
 
-// Store wraps a pgx connection pool. Safe for concurrent use — pgxpool
+// Store wraps a pgx connection pool. Safe for concurrent use – pgxpool
 // handles pooling internally.
 type Store struct {
 	pool *pgxpool.Pool
@@ -36,7 +36,7 @@ type Store struct {
 // with nothing able to kill them.
 const DefaultStatementTimeout = 30 * time.Second
 
-// maxConnLifetime and healthCheckPeriod are fixed, not operator-tunable —
+// maxConnLifetime and healthCheckPeriod are fixed, not operator-tunable –
 // unlike the statement timeout there's no known reason a deployment would
 // need to change either (WP-P9).
 const (
@@ -50,7 +50,7 @@ type Options struct {
 	// that once an Options value is passed to Open at all, this field's
 	// literal value governs: 0 means no limit, a positive duration is the
 	// timeout to apply. Passing no Options to Open is what selects
-	// DefaultStatementTimeout — there is deliberately no way to write
+	// DefaultStatementTimeout – there is deliberately no way to write
 	// "unset, please default" once you're constructing an Options value,
 	// since callers that don't care simply omit the argument. The DSN's
 	// own statement_timeout parameter, if present, always wins over this
@@ -111,7 +111,7 @@ func (s *Store) Pool() *pgxpool.Pool {
 // SetTokenKey installs the AES-256-GCM key (32 bytes) used to write and
 // read accounts.token_enc (WP-C8): serve.go parses MOANSUBS_TOKEN_KEY (64
 // hex chars) once at startup and calls this before serving any traffic.
-// Never called at all — the CLI's openStore, and tests that don't care —
+// Never called at all – the CLI's openStore, and tests that don't care –
 // leaves token_enc NULL on every account this Store creates or rotates,
 // and DecryptToken always reports "can't recover it".
 func (s *Store) SetTokenKey(key []byte) {

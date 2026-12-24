@@ -51,7 +51,7 @@ func TestStatsAddDownload_BatchesUntilFlush(t *testing.T) {
 		stats.AddDownload(trackID, time.Now())
 	}
 	if n := recentDownloads(t, st); n != 0 {
-		t.Errorf("%d releases trending before a flush, want 0 — downloads must batch in memory", n)
+		t.Errorf("%d releases trending before a flush, want 0 – downloads must batch in memory", n)
 	}
 
 	if err := stats.flushDownloads(ctx); err != nil {
@@ -83,7 +83,7 @@ func TestStatsFlushDownloads_Accumulates(t *testing.T) {
 		t.Fatalf("summing buckets: %v", err)
 	}
 	if total != 2 {
-		t.Errorf("stored total = %d, want 2 — the second flush must add, not overwrite", total)
+		t.Errorf("stored total = %d, want 2 – the second flush must add, not overwrite", total)
 	}
 }
 
@@ -118,7 +118,7 @@ func TestStatsFlushDownloads_DrainsExactlyOnce(t *testing.T) {
 		t.Fatalf("summing buckets: %v", err)
 	}
 	if total != 1 {
-		t.Errorf("stored total = %d, want 1 — a drained count must not flush twice", total)
+		t.Errorf("stored total = %d, want 1 – a drained count must not flush twice", total)
 	}
 }
 
@@ -218,6 +218,6 @@ func TestStatsPruneDownloads_LeavesTheLifetimeCounterAlone(t *testing.T) {
 		t.Fatalf("GetSubtitleTrack: %v", err)
 	}
 	if track.Downloads != 1 {
-		t.Errorf("lifetime downloads = %d, want 1 — retention must not touch the counter", track.Downloads)
+		t.Errorf("lifetime downloads = %d, want 1 – retention must not touch the counter", track.Downloads)
 	}
 }

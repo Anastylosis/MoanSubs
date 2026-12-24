@@ -20,20 +20,20 @@ import (
 // -- shared response shape ------------------------------------------------
 
 // lookupTrackSummary is a subtitle track as it appears attached to a
-// release in a lookup response (PLAN.md "Lookup" response shape) — enough
+// release in a lookup response (PLAN.md "Lookup" response shape) – enough
 // to badge and pick a track, not the full body.
 type lookupTrackSummary struct {
 	ID   int64  `json:"id"`
 	Lang string `json:"lang"`
 	// Generated is detection OR declaration (migration 0026,
-	// WP-authorship). GeneratedSource says which — see authorship.go's
+	// WP-authorship). GeneratedSource says which – see authorship.go's
 	// generatedSource doc comment.
 	Generated       bool      `json:"generated"`
 	GeneratedSource string    `json:"generated_source,omitempty"`
 	License         string    `json:"license"`
 	HasProvenance   bool      `json:"has_provenance"`
 	CreatedAt       time.Time `json:"created_at"`
-	// Downloads is migration 0006's per-track counter (WP-A2). Additive —
+	// Downloads is migration 0006's per-track counter (WP-A2). Additive –
 	// older plugins that don't know the field simply ignore it.
 	Downloads int64 `json:"downloads"`
 	// Up/Down are migration 0008's vote counts (WP-C3), also additive.
@@ -43,7 +43,7 @@ type lookupTrackSummary struct {
 	Kind      string  `json:"kind"`
 	KindLabel *string `json:"kind_label,omitempty"`
 	// CreditedTo: migration 0026 (WP-authorship), the uploader's account
-	// name, present only for an authorship of "credited" — see
+	// name, present only for an authorship of "credited" – see
 	// authorship.go's creditedTo doc comment.
 	CreditedTo string `json:"credited_to,omitempty"`
 	// Revision/RootID: migration 0024, additive. Downloads/Up/Down above
@@ -51,7 +51,7 @@ type lookupTrackSummary struct {
 	Revision int   `json:"revision"`
 	RootID   int64 `json:"root_id"`
 	// Fits/Misfits/SyncVerified: migration 0025 (WP-fit), additive. These
-	// are reports against the track's OWN release — meaningful because even
+	// are reports against the track's OWN release – meaningful because even
 	// a track's home encode can drift (a bad auto-generated timing, most
 	// often), so "checked against the file it was made for" is still worth
 	// a client knowing, not just siblings.
@@ -61,7 +61,7 @@ type lookupTrackSummary struct {
 }
 
 // lookupStashID is one stash-box scene identity as echoed on a release
-// (migration 0011, WP-C9a) — the full endpoint (never the ehash: a lookup
+// (migration 0011, WP-C9a) – the full endpoint (never the ehash: a lookup
 // caller sends the hash to find a release, but every release serialization
 // echoes the real URL back, which a hash alone can't do).
 type lookupStashID struct {
@@ -71,7 +71,7 @@ type lookupStashID struct {
 
 // lookupRelease is one release as returned by any of the lookup endpoints.
 // PHash is the full zero-padded 16-hex string (or null), not truncated to a
-// block — the client computes true Hamming distances locally against it
+// block – the client computes true Hamming distances locally against it
 // (PLAN.md: "the client computes true Hamming distances locally ... the
 // server is not the one filtering by distance except in exact mode").
 type lookupRelease struct {
@@ -85,7 +85,7 @@ type lookupRelease struct {
 	Tracks     []lookupTrackSummary `json:"tracks"`
 	// Title mirrors the catalogue's own displayTitle rule (catalogue.go):
 	// curated title if a human asserted one, else a cleaned upload stem,
-	// omitted entirely where displayTitle would say "(untitled)" — a
+	// omitted entirely where displayTitle would say "(untitled)" – a
 	// lookup client has its own placeholder and doesn't need the wire to
 	// spell one out. Nothing new becomes visible here: the catalogue
 	// already shows the same string to any anonymous reader, and
@@ -93,16 +93,16 @@ type lookupRelease struct {
 	// pages regardless of what a lookup response carries.
 	Title string `json:"title,omitempty"`
 	// Studio/Performers mirror the same store.Release fields the catalogue
-	// renders (catalogue.go's buildCatalogueRelease) verbatim — no byline
+	// renders (catalogue.go's buildCatalogueRelease) verbatim – no byline
 	// collapse here, that's presentation-only. Omitted (not sent as "" /
 	// []) when unknown, same posture as Title: nothing new becomes visible
 	// that the public catalogue page for this release doesn't already show.
 	Studio     string   `json:"studio,omitempty"`
 	Performers []string `json:"performers,omitempty"`
 	// StashIDs is migration 0011's stash-box scene identities (WP-C9a),
-	// additive like Downloads/Up/Down above — always present, [] when none.
+	// additive like Downloads/Up/Down above – always present, [] when none.
 	StashIDs []lookupStashID `json:"stash_ids"`
-	// Siblings are tracks belonging to OTHER releases of the same work —
+	// Siblings are tracks belonging to OTHER releases of the same work –
 	// the same video cut or encoded differently. They are listed separately
 	// from Tracks rather than mixed in, because a client must be able to
 	// tell "authored for this exact file" from "authored for another cut
@@ -130,7 +130,7 @@ type lookupSibling struct {
 	OffsetFrom      *string `json:"offset_source,omitempty"`
 	// Fits/Misfits/SyncVerified: migration 0025 (WP-fit), additive.
 	// SyncVerified is true only once at least store.SyncVerifiedMinFits
-	// distinct accounts reported a fit AND none reported a misfit — a
+	// distinct accounts reported a fit AND none reported a misfit – a
 	// single credible misfit withholds the label regardless of how many
 	// fits came in, the same "a wrong offset is worse than none" reasoning
 	// that keeps offsets themselves out of client hands entirely.
@@ -144,7 +144,7 @@ type lookupSibling struct {
 // store.StashIDsByReleaseIDs) and assembles the shared response shape.
 // Always returns non-nil slices (the outer list, each release's Tracks, and
 // each release's StashIDs) so an empty result marshals to `[]`, never
-// `null` — callers rely on that to make an empty bucket a plain 200 rather
+// `null` – callers rely on that to make an empty bucket a plain 200 rather
 // than something a client has to special-case.
 func (s *Server) lookupReleases(ctx context.Context, releases []store.Release) ([]lookupRelease, error) {
 	ids := make([]int64, len(releases))
@@ -252,13 +252,13 @@ func (s *Server) lookupReleases(ctx context.Context, releases []store.Release) (
 // string". Uppercase or short/long input never matches a stored oshash
 // (case-sensitive prefix compare, always-lowercase storage) so accepting it
 // here would silently return empty results for a client typo instead of
-// flagging it — hence 400, not a lenient normalize-and-search.
+// flagging it – hence 400, not a lenient normalize-and-search.
 var oshashPrefixPattern = regexp.MustCompile(`^[0-9a-f]{5}$`)
 
 // ehashPattern enforces the stash lookup's own bucket-key contract
 // literally: the first 12 hex characters of sha256(normalized endpoint)
 // (hash.EndpointHash). Same reasoning as oshashPrefixPattern
-// above — a malformed ehash never matches a stored one, so this is a 400,
+// above – a malformed ehash never matches a stored one, so this is a 400,
 // not a lenient normalize-and-search.
 var ehashPattern = regexp.MustCompile(`^[0-9a-f]{12}$`)
 
@@ -300,7 +300,7 @@ func (s *Server) handleLookupOshashPrefix(w http.ResponseWriter, r *http.Request
 
 // phashBlockMax returns the maximum legal value for MIH block blockIndex,
 // mirroring hash.PHash.Blocks's bit widths (13 bits for b0-b3, 12
-// for b4) — PLAN.md fixes these as API contract, not an implementation
+// for b4) – PLAN.md fixes these as API contract, not an implementation
 // detail either side is free to reinterpret.
 func phashBlockMax(blockIndex int) uint64 {
 	if blockIndex == 4 {
@@ -356,7 +356,7 @@ func (s *Server) handleLookupPhashBlock(w http.ResponseWriter, r *http.Request) 
 // (migration 0011, WP-C9a "level 0, identity" match): a Stash scene's own
 // stash-box id identifies it across every encode, which beats phash outright
 // and costs no stash-box API key. ehash is the requester's own precomputed
-// hash.EndpointHash — the server never sees the endpoint URL
+// hash.EndpointHash – the server never sees the endpoint URL
 // itself on this path, only the hash a client already derived from it.
 // Anonymous, IP rate-limited like the other lookups.
 func (s *Server) handleLookupStash(w http.ResponseWriter, r *http.Request) {
@@ -398,7 +398,7 @@ func (s *Server) handleLookupStash(w http.ResponseWriter, r *http.Request) {
 // maxBatchEntries caps the combined size of oshash_prefixes + phash_blocks
 // per PLAN.md task brief ("sane caps (e.g. max 100 entries total)"). The
 // batch endpoint exists so a SceneCard wall doesn't fire 40+ requests
-// (PLAN.md) — an unbounded batch would just relocate the same abuse
+// (PLAN.md) – an unbounded batch would just relocate the same abuse
 // pattern into a single oversized request instead of preventing it.
 const maxBatchEntries = 100
 
@@ -409,7 +409,7 @@ type phashBlockQuery struct {
 
 // stashIDQuery is one entry of a batch request's stash_ids list: the
 // requester's own precomputed ehash (hash.EndpointHash) plus the
-// stash_id it's paired with — never the endpoint itself (WP-C9a: "keeps
+// stash_id it's paired with – never the endpoint itself (WP-C9a: "keeps
 // URLs out of ... the wire shape").
 type stashIDQuery struct {
 	EHash   string `json:"ehash"`
@@ -444,7 +444,7 @@ func stashResultKey(ehash, stashID string) string {
 
 // handleLookupBatch implements POST /api/v1/lookup/batch (PLAN.md "Lookup:
 // bucketed by default" endpoint sketch + task brief: "so a SceneCard wall
-// doesn't fire 40+ requests"). Anonymous, IP rate-limited — one
+// doesn't fire 40+ requests"). Anonymous, IP rate-limited – one
 // LookupLimiter token per entry (WP-S8), not one per request: a 100-entry
 // batch fans out to a store query and a SiblingTracks query per entry, so
 // charging it like a single lookup would let one request buy 100x the
@@ -453,8 +453,8 @@ func stashResultKey(ehash, stashID string) string {
 // request with 400 rather than returning partial results, so a client can't
 // mistake a validation rejection for "this bucket happens to be empty".
 func (s *Server) handleLookupBatch(w http.ResponseWriter, r *http.Request) {
-	// An empty bucket is refused before the body is read — a client over
-	// budget doesn't get free JSON parsing — but nothing is consumed until
+	// An empty bucket is refused before the body is read – a client over
+	// budget doesn't get free JSON parsing – but nothing is consumed until
 	// the entry count is known, so a refused batch never spends anything.
 	key := limiterKey(s.clientIP(r))
 	if wait := s.LookupLimiter.RetryAfter(key); wait > 0 {
@@ -489,7 +489,7 @@ func (s *Server) handleLookupBatch(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	results := make(map[string][]lookupRelease, total)
 	// batchHit tracks whether any entry in this request returned a
-	// non-empty bucket — see the WP-A2 caveat on hits.batch below.
+	// non-empty bucket – see the WP-A2 caveat on hits.batch below.
 	batchHit := false
 
 	for _, prefix := range req.OshashPrefixes {
@@ -579,7 +579,7 @@ func (s *Server) handleLookupBatch(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// WP-A2 spec asks for hit/miss accounted "per requested scene, count
-	// scenes, not requests" — but the batch wire format (API.md) carries no
+	// scenes, not requests" – but the batch wire format (API.md) carries no
 	// scene identifier: an oshash_prefixes entry is roughly one scene, while
 	// a single scene's phash lookup legitimately spans up to 5 phash_blocks
 	// entries (one per MIH block), and the server has no way to tell which
@@ -600,7 +600,7 @@ const (
 	// ("phash Hamming <=4 ... High confidence") as the default when a
 	// caller doesn't specify one.
 	defaultExactMaxDistance = 4
-	// maxExactMaxDistance is PLAN.md's hard ceiling: "Never exceed 8 —
+	// maxExactMaxDistance is PLAN.md's hard ceiling: "Never exceed 8 –
 	// stash-box warns explicitly and false positives climb sharply."
 	maxExactMaxDistance = 8
 )
@@ -615,13 +615,13 @@ type exactLookupResponse struct {
 	Releases []lookupRelease `json:"releases"`
 }
 
-// handleLookupExact implements POST /api/v1/lookup/exact — the opt-in
+// handleLookupExact implements POST /api/v1/lookup/exact – the opt-in
 // full-hash mode (PLAN.md "Lookup: bucketed by default": "Full-hash mode
 // stays available behind a setting, for d<=8 fuzzy search"). Anonymous, IP
 // rate-limited.
 //
 // This is a POST, not a GET, deliberately: PLAN.md calls this out
-// explicitly ("POST, not GET, so hashes stay out of access logs") — a GET
+// explicitly ("POST, not GET, so hashes stay out of access logs") – a GET
 // would put the full oshash/phash in the URL, which web server access logs
 // record by default, while a POST body normally isn't logged.
 //

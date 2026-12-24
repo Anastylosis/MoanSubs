@@ -3,7 +3,7 @@
 ## Voting
 
 Both the Stash plugin panel and a release page let a logged-in account
-vote on any track it didn't upload — you can't vote on your own upload.
+vote on any track it didn't upload – you can't vote on your own upload.
 An up-vote (▲) applies immediately. A down-vote (▼) always asks for a
 reason first:
 
@@ -20,17 +20,17 @@ second one. On a release page, a track you've already voted on shows a
 
 Voting shapes what gets seen first: the resulting score puts human
 subtitles ahead of machine-generated ones, then orders by score, then by
-downloads — so the best-regarded subtitle for a scene tends to surface on
+downloads – so the best-regarded subtitle for a scene tends to surface on
 its own. A track picking up enough net downvotes, or even a single
 **spam** vote, gets flagged for a moderator to look at.
 
 A second, narrower signal exists alongside votes: whether a subtitle
 authored for a different cut of a scene actually lined up once someone
-watched it with the download applied — no timing numbers, just a fit or
+watched it with the download applied – no timing numbers, just a fit or
 a miss. Enough independent fits mark that pairing sync-verified wherever
 it's looked up; a single miss withholds the label and reaches a
 moderator instead, the same as a bad vote does. There's no website
-control for this yet — it's an authenticated API call today, with a
+control for this yet – it's an authenticated API call today, with a
 MoanDrop UI planned for a later release.
 
 ## Correcting a release's title
@@ -38,7 +38,7 @@ MoanDrop UI planned for a later release.
 Any logged-in account can open **Correct the details** on a release page
 and submit a title, studio, performers, or date. This adds *your*
 account of the scene alongside everyone else's rather than overwriting
-what's shown — the site works out the best answer from everyone's
+what's shown – the site works out the best answer from everyone's
 submissions, favoring agreement and the most recent word. Leaving a
 field blank says nothing about it; it doesn't clear anyone else's
 answer. Submitting the form again with every field cleared withdraws
@@ -56,5 +56,5 @@ encrypted. Once set, a key unlocks the **Find on stash-box** button:
   logged in).
 
 Either one looks the scene up on the box you selected and fills the form
-with title, date, studio, performers, and its id — for you to review.
+with title, date, studio, performers, and its id – for you to review.
 Nothing is written anywhere until you actually submit the form.

@@ -69,7 +69,7 @@ func TestStore_SearchAccounts_EmptyQueryMatchesAll(t *testing.T) {
 	if len(got) != 2 {
 		t.Errorf("got %d rows for an empty query, want both accounts", len(got))
 	}
-	// Newest first, unlike ListAccounts — an operator triaging accounts
+	// Newest first, unlike ListAccounts – an operator triaging accounts
 	// wants the recent ones, which are the ones worth triaging.
 	if len(got) == 2 && got[0].Name != "bob" {
 		t.Errorf("first row = %q, want bob (newest first)", got[0].Name)
@@ -210,7 +210,7 @@ func TestStore_CountAccountsByRole(t *testing.T) {
 }
 
 // A role nobody holds must simply be absent rather than reported as zero
-// by a query that invented the key — the caller reads a missing key as 0
+// by a query that invented the key – the caller reads a missing key as 0
 // either way, but a fabricated row would mean the GROUP BY was wrong.
 func TestStore_CountAccountsByRole_EmptyNode(t *testing.T) {
 	s := openTestStore(t)
@@ -253,7 +253,7 @@ func TestStore_InvitesByCreator(t *testing.T) {
 	}
 	for _, inv := range got {
 		if inv.CreatedBy != mine {
-			t.Errorf("invite %s was created by %d, want %d — /me must never show someone else's codes",
+			t.Errorf("invite %s was created by %d, want %d – /me must never show someone else's codes",
 				inv.Code, inv.CreatedBy, mine)
 		}
 	}
@@ -300,7 +300,7 @@ func TestStore_CountPendingInvites_ExcludesUnredeemable(t *testing.T) {
 		t.Fatalf("CreateInvite(expired): %v", err)
 	}
 	if n, err := s.CountPendingInvites(ctx); err != nil || n != 1 {
-		t.Errorf("CountPendingInvites = %d, %v; want 1 — an expired code is not pending", n, err)
+		t.Errorf("CountPendingInvites = %d, %v; want 1 – an expired code is not pending", n, err)
 	}
 
 	// Disabled.
@@ -312,7 +312,7 @@ func TestStore_CountPendingInvites_ExcludesUnredeemable(t *testing.T) {
 		t.Fatalf("DisableInvite: %v", err)
 	}
 	if n, err := s.CountPendingInvites(ctx); err != nil || n != 1 {
-		t.Errorf("CountPendingInvites = %d, %v; want 1 — a disabled code is not pending", n, err)
+		t.Errorf("CountPendingInvites = %d, %v; want 1 – a disabled code is not pending", n, err)
 	}
 
 	// Used up: a single-use code that has been redeemed.
@@ -328,7 +328,7 @@ func TestStore_CountPendingInvites_ExcludesUnredeemable(t *testing.T) {
 		t.Fatalf("CreateInvitedAccount: %v", err)
 	}
 	if n, err := s.CountPendingInvites(ctx); err != nil || n != 1 {
-		t.Errorf("CountPendingInvites = %d, %v; want 1 — a spent code is not pending", n, err)
+		t.Errorf("CountPendingInvites = %d, %v; want 1 – a spent code is not pending", n, err)
 	}
 }
 
@@ -370,7 +370,7 @@ func TestStore_VotesByAccountForTracks(t *testing.T) {
 	if v.Voter != "voter" {
 		t.Errorf("voter = %q, want the joined account name", v.Voter)
 	}
-	// An unvoted track must be absent, not present with a zero value —
+	// An unvoted track must be absent, not present with a zero value –
 	// the page renders "no vote" from absence.
 	if _, ok := got[otherID]; ok {
 		t.Error("an unvoted track appeared in the result")
@@ -397,7 +397,7 @@ func TestStore_VotesByAccountForTracks_ScopedToTheAccount(t *testing.T) {
 		t.Fatalf("VotesByAccountForTracks: %v", err)
 	}
 	if len(got) != 0 {
-		t.Errorf("got %v, want nothing — this account cast no vote", got)
+		t.Errorf("got %v, want nothing – this account cast no vote", got)
 	}
 }
 
@@ -408,7 +408,7 @@ func TestStore_VotesByAccountForTracks_EmptyInput(t *testing.T) {
 		t.Fatalf("VotesByAccountForTracks: %v", err)
 	}
 	if got == nil {
-		t.Error("got nil, want an empty map — callers index it directly")
+		t.Error("got nil, want an empty map – callers index it directly")
 	}
 	if len(got) != 0 {
 		t.Errorf("got %v, want empty", got)
@@ -447,7 +447,7 @@ func TestStore_CountFlaggedTracks_AgreesWithTheListing(t *testing.T) {
 		t.Fatalf("UpsertVote: %v", err)
 	}
 	if n, err := s.CountFlaggedTracks(ctx, minDown); err != nil || n != 1 {
-		t.Errorf("CountFlaggedTracks = %d, %v; want 1 — one spam vote flags a track", n, err)
+		t.Errorf("CountFlaggedTracks = %d, %v; want 1 – one spam vote flags a track", n, err)
 	}
 	assertAgrees("one spam vote")
 
@@ -456,7 +456,7 @@ func TestStore_CountFlaggedTracks_AgreesWithTheListing(t *testing.T) {
 		t.Fatalf("WithdrawTrack: %v", err)
 	}
 	if n, err := s.CountFlaggedTracks(ctx, minDown); err != nil || n != 0 {
-		t.Errorf("CountFlaggedTracks = %d, %v; want 0 — a withdrawn track is not flagged", n, err)
+		t.Errorf("CountFlaggedTracks = %d, %v; want 0 – a withdrawn track is not flagged", n, err)
 	}
 	assertAgrees("after withdrawal")
 }

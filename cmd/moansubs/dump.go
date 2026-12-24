@@ -33,7 +33,7 @@ type dumpMetaLine struct {
 
 // dumpReleaseLine is one non-withdrawn release, in the same shape the
 // lookup API returns a release (internal/api/lookup.go's lookupRelease)
-// minus its nested Tracks — tracks are their own dump lines instead — plus
+// minus its nested Tracks – tracks are their own dump lines instead – plus
 // the name metadata migration 0003 keeps server-side for /match: a mirror
 // without it would have a dead name fallback and an empty catalogue.
 type dumpReleaseLine struct {
@@ -51,36 +51,36 @@ type dumpReleaseLine struct {
 	Studio      *string  `json:"studio,omitempty"`
 	Performers  []string `json:"performers,omitempty"`
 	// StashIDs is migration 0011's stash-box scene identities (WP-C9a),
-	// additive like the rest of this line — dump format stays 1.
+	// additive like the rest of this line – dump format stays 1.
 	StashIDs []dumpStashID `json:"stash_ids,omitempty"`
 }
 
 // dumpStashID mirrors internal/api's lookupStashID: the full endpoint (not
-// its ehash — the dump is a trusted export, not a lookup query).
+// its ehash – the dump is a trusted export, not a lookup query).
 type dumpStashID struct {
 	Endpoint string `json:"endpoint"`
 	StashID  string `json:"stash_id"`
 }
 
 // dumpTrackLine is one non-withdrawn track. Uploader is the account's
-// display name, never its id or token — the only thing dump output carries
+// display name, never its id or token – the only thing dump output carries
 // from accounts (PLAN.md WP-B2: "Nothing from accounts, sessions,
-// track_votes beyond the aggregate") — and only when Authorship is
+// track_votes beyond the aggregate") – and only when Authorship is
 // "credited": a "shared" or "uncredited" track never names its uploader,
 // same rule as `/u/{name}` (API.md, WP-S2). Downloads and Up/Down are the
-// origin's counts, informational for a mirror — import starts its own
+// origin's counts, informational for a mirror – import starts its own
 // downloads at zero and never imports votes at all (WP-C3: a mirror has no
 // accounts of its own to have cast them).
 // SubtitleKind/SubtitleKindLabel (migration 0021, WP-K1) use that name, not
 // "kind", to avoid colliding with this line's own Kind discriminator field.
 // RootID/Revision/SupersedesID (migration 0024) are additive, absent on an
 // older dump. SupersedesID, like ReleaseID, names a track by this node's
-// own id — import has to re-link it, not trust it directly.
+// own id – import has to re-link it, not trust it directly.
 // Authorship/DeclaredGenerated (migration 0026, WP-S2) are additive too:
 // absent on an older dump, import defaults them to "shared"/false. Generated
-// keeps meaning detection only, as it always has — DeclaredGenerated is the
+// keeps meaning detection only, as it always has – DeclaredGenerated is the
 // separate wire signal a reader ORs in for display (CLAUDE.md). Authorship
-// here is only ever "credited" or "shared" — never "uncredited": since the
+// here is only ever "credited" or "shared" – never "uncredited": since the
 // dump is public, internal/store.DumpTracksAfter folds "uncredited" into
 // "shared" before this line is even built.
 type dumpTrackLine struct {
@@ -112,7 +112,7 @@ var dumpOutputPath string
 // dumpCmd implements `moansubs dump` (PLAN.md WP-B2): every non-withdrawn
 // release and track, as gzip JSONL, one meta line followed by one line per
 // row. Writes to stdout by default so `moansubs dump | rclone rcat ...`
-// works untouched by any other output this command might otherwise print —
+// works untouched by any other output this command might otherwise print –
 // nothing but the gzip stream ever reaches stdout here, in either mode.
 var dumpCmd = &cobra.Command{
 	Use:   "dump",

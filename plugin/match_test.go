@@ -34,7 +34,7 @@ func TestRankCandidates(t *testing.T) {
 		{ID: 1, OSHash: sceneOshash.String(), PHash: phashStr(0xffff000000000000), DurationMs: sceneDurMs},
 		// Hamming 3 with duration inside the 1s gate: level 3 (high).
 		{ID: 2, OSHash: "1111111111111111", PHash: phashStr(uint64(flip3)), DurationMs: sceneDurMs + 800},
-		// Hamming 3 but duration way off: excluded — the duration gate is
+		// Hamming 3 but duration way off: excluded – the duration gate is
 		// what makes phash matching trustworthy.
 		{ID: 3, OSHash: "2222222222222222", PHash: phashStr(uint64(flip3)), DurationMs: sceneDurMs + 30_000},
 		// Hamming 6: level 4, offer-only, exact mode only.
@@ -138,7 +138,7 @@ func TestStashLabel(t *testing.T) {
 // TestNameCandidates_OfferOnly asserts the offer-only guarantee for the v2
 // no-phash fallback: even a server CONFIRMED verdict must not upgrade a
 // name-match candidate to ConfidenceExact/ConfidenceHigh (the only levels
-// the UI treats as trustworthy) — name evidence is never fingerprint
+// the UI treats as trustworthy) – name evidence is never fingerprint
 // identity (PLAN.md "Matching").
 func TestNameCandidates_OfferOnly(t *testing.T) {
 	result := &client.MatchResult{
@@ -188,7 +188,7 @@ func TestNameCandidates_OfferOnly(t *testing.T) {
 // TestNameCandidates_CarriesDate covers WP-A7: the server's per-candidate
 // date (matchCandidate.Date, the stored release's own date) must reach the
 // UI so a date mismatch reason can be shown next to the date it disagrees
-// with — and a candidate with no stored date must come through as "", not
+// with – and a candidate with no stored date must come through as "", not
 // a nil-pointer panic, since the JS side only ever checks a JSON string.
 func TestNameCandidates_CarriesDate(t *testing.T) {
 	date := "2023-05-25"

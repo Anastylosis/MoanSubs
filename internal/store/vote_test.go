@@ -7,7 +7,7 @@ import (
 )
 
 // voteFixture creates a release, a track on it, and an account free to vote
-// on it (not the uploader) — the shared setup every vote test needs.
+// on it (not the uploader) – the shared setup every vote test needs.
 func voteFixture(t *testing.T, s *Store, oshash string) (trackID, voterID int64) {
 	t.Helper()
 	ctx := context.Background()
@@ -51,7 +51,7 @@ func TestStore_UpsertVote_UpvoteSetsCountsAndTrackRow(t *testing.T) {
 	}
 }
 
-// Re-voting must flip the counts, not stack a second vote — the (track,
+// Re-voting must flip the counts, not stack a second vote – the (track,
 // account) primary key upsert is the whole point of migration 0008's shape.
 func TestStore_UpsertVote_RevoteFlipsCounts(t *testing.T) {
 	s := openTestStore(t)
@@ -109,7 +109,7 @@ func TestStore_RetractVote_RemovesAndRecomputes(t *testing.T) {
 	}
 }
 
-// Retracting a vote that never existed must still succeed — WP-C3 spec:
+// Retracting a vote that never existed must still succeed – WP-C3 spec:
 // "DELETE with no existing vote -> 204 anyway (idempotent)".
 func TestStore_RetractVote_NoExistingVote_Idempotent(t *testing.T) {
 	s := openTestStore(t)
@@ -156,7 +156,7 @@ func TestStore_VotesForTrack_NewestFirst(t *testing.T) {
 		t.Fatalf("UpsertVote(second): %v", err)
 	}
 
-	// Re-voting `first` bumps its updated_at past `second`'s — it must now
+	// Re-voting `first` bumps its updated_at past `second`'s – it must now
 	// sort first, confirming the order is by recency, not account id.
 	if _, _, err := s.UpsertVote(ctx, trackID, first, -1, strPtr("spam"), nil); err != nil {
 		t.Fatalf("UpsertVote(first, re-vote): %v", err)
@@ -187,7 +187,7 @@ func TestStore_TrackSummariesByReleaseIDs_DefaultVoteOrder(t *testing.T) {
 	}
 
 	// generatedLowScore: generated=true, but would rank first on score
-	// alone — must still lose to any human track.
+	// alone – must still lose to any human track.
 	generatedLowScore, err := s.CreateSubtitleTrack(ctx, SubtitleTrack{
 		ReleaseID: releaseID, Lang: "en", Body: "1\n00:00:01,000 --> 00:00:02,000\ngen\n\n", Generated: true,
 	})
@@ -269,7 +269,7 @@ func TestStore_ListFlaggedTracks_DownThreshold(t *testing.T) {
 		}
 	}
 	// `fine` gets two downvotes and one upvote: down=2 < minDown=3, and
-	// down is not > up either — must not appear.
+	// down is not > up either – must not appear.
 	twoDown, oneUp := 2, 1
 	for i := 0; i < twoDown; i++ {
 		voterID, _, err := s.CreateAccount(ctx, "finedown"+string(rune('a'+i)))
@@ -306,7 +306,7 @@ func TestStore_ListFlaggedTracks_DownThreshold(t *testing.T) {
 }
 
 // A track with only one spam vote must be flagged even though it is nowhere
-// near minDown — WP-C3 spec draws the spam line separately from the
+// near minDown – WP-C3 spec draws the spam line separately from the
 // down-count threshold.
 func TestStore_ListFlaggedTracks_SpamVoteAloneFlags(t *testing.T) {
 	s := openTestStore(t)
@@ -327,7 +327,7 @@ func TestStore_ListFlaggedTracks_SpamVoteAloneFlags(t *testing.T) {
 	}
 }
 
-// A withdrawn track must never appear in the flagged queue — a takedown is
+// A withdrawn track must never appear in the flagged queue – a takedown is
 // already the operator's resolution.
 func TestStore_ListFlaggedTracks_ExcludesWithdrawn(t *testing.T) {
 	s := openTestStore(t)
@@ -377,7 +377,7 @@ func TestStore_UpsertVote_TrackNotFound(t *testing.T) {
 		t.Fatalf("CreateAccount: %v", err)
 	}
 
-	// A foreign-key violation, not ErrNotFound — UpsertVote doesn't
+	// A foreign-key violation, not ErrNotFound – UpsertVote doesn't
 	// pre-check the track's existence, matching the API layer's own
 	// GetSubtitleTrack + trackForVote check that happens first in
 	// practice; this only confirms the store call doesn't silently

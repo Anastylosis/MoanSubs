@@ -21,7 +21,7 @@ func newRelease(t *testing.T, s *Store, r Release) int64 {
 }
 
 // A shared stash-box id is an external catalogue asserting two releases are
-// one scene — the only signal strong enough to link without review, so it
+// one scene – the only signal strong enough to link without review, so it
 // must be found regardless of how far apart the durations are.
 func TestStore_StashIDCandidates_FindsSharedID(t *testing.T) {
 	s := openTestStore(t)
@@ -76,7 +76,7 @@ func TestStore_StashIDCandidates_RequiresTheSameEndpoint(t *testing.T) {
 		t.Fatalf("StashIDCandidates: %v", err)
 	}
 	if len(got) != 0 {
-		t.Errorf("got %d pairs, want none — the same id at two endpoints is a coincidence", len(got))
+		t.Errorf("got %d pairs, want none – the same id at two endpoints is a coincidence", len(got))
 	}
 }
 
@@ -159,7 +159,7 @@ func TestStore_NearDurationCandidates_RespectsTheDurationBound(t *testing.T) {
 		t.Fatalf("NearDurationCandidates: %v", err)
 	}
 	if len(got) != 0 {
-		t.Errorf("got %d pairs, want none — 240s apart is outside a 2s bound", len(got))
+		t.Errorf("got %d pairs, want none – 240s apart is outside a 2s bound", len(got))
 	}
 }
 
@@ -262,7 +262,7 @@ func TestStore_TrackBodiesByRelease_NoTracks(t *testing.T) {
 		t.Fatalf("TrackBodiesByRelease: %v", err)
 	}
 	if got == nil {
-		t.Error("got nil, want an empty map — callers index it directly")
+		t.Error("got nil, want an empty map – callers index it directly")
 	}
 	if len(got) != 0 {
 		t.Errorf("got %v, want empty", got)

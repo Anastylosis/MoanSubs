@@ -16,7 +16,7 @@ var workCmd = &cobra.Command{
 	Use:   "work",
 	Short: "Group releases that are the same video in different encodes",
 	Long: `A work groups releases that are the same video cut or encoded
-differently — the case phash cannot see, because Stash samples frames at
+differently – the case phash cannot see, because Stash samples frames at
 fixed fractions of a video's duration, so trimming an intro moves every
 sample and pushes two copies of one film far apart.
 

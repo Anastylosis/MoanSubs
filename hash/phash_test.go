@@ -61,7 +61,7 @@ func TestPHash_SignedBigintRoundTrip(t *testing.T) {
 		0,
 		1,
 		0x7fffffffffffffff, // max positive as int64
-		0x8000000000000000, // high bit set — becomes negative as int64
+		0x8000000000000000, // high bit set – becomes negative as int64
 		0xffffffffffffffff, // -1 as int64
 		0x00ffabcd12345678,
 	}
@@ -74,7 +74,7 @@ func TestPHash_SignedBigintRoundTrip(t *testing.T) {
 		}
 	}
 
-	// High-bit-set values must actually produce a negative int64 — that's
+	// High-bit-set values must actually produce a negative int64 – that's
 	// the whole point of storing as signed bigint rather than erroring or
 	// truncating.
 	h := PHash(0x8000000000000000)
@@ -101,7 +101,7 @@ func TestHamming(t *testing.T) {
 }
 
 // TestBlocks_Reassemble asserts that OR-ing the 5 extracted blocks back
-// into their bit positions reproduces the original hash exactly — this
+// into their bit positions reproduces the original hash exactly – this
 // catches any gap or overlap in the shift/mask arithmetic that individual
 // block-value assertions might miss.
 func TestBlocks_Reassemble(t *testing.T) {
@@ -180,12 +180,12 @@ func TestMIH_PigeonholeProperty(t *testing.T) {
 }
 
 // TestMIH_PigeonholeCanFailAboveDistance4 is a sanity check that the
-// property test above isn't vacuously true — beyond distance 4 it is
+// property test above isn't vacuously true – beyond distance 4 it is
 // expected (not guaranteed, but common) to sometimes find no shared block,
 // confirming the test would actually catch a broken bit-range split.
 func TestMIH_PigeonholeCanFailAboveDistance4(t *testing.T) {
 	// Two hashes differing in one high bit per block range (5 bits total,
-	// one per block) share no block by construction — a distance-5
+	// one per block) share no block by construction – a distance-5
 	// counterexample to the <=4 guarantee, proving the property is
 	// non-trivial rather than incidentally always true.
 	a := PHash(0)

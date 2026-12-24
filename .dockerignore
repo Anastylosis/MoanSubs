@@ -18,6 +18,6 @@ dist/
 coverage.out
 test-output.txt
 
-# Local dev config — never want these baked into an image
+# Local dev config – never want these baked into an image
 .env
 docker-compose.example.yml

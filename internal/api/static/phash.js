@@ -2,7 +2,7 @@
 // GET /upload (WP-D3), from the same video file upload.js fingerprints:
 // 25 frames sampled the way stash's pkg/hash/videophash samples them,
 // tiled 5×5 at 160 px wide, then goimagehash.PerceptionHash over the
-// sprite. The video never leaves the browser — frames are decoded by the
+// sprite. The video never leaves the browser – frames are decoded by the
 // <video> element and drawn to an offscreen canvas, nothing is uploaded.
 //
 // Two halves, with different fidelity:
@@ -165,7 +165,7 @@ function medianOf64(pixels) {
   return seq[k - 1] / 2 + seq[k] / 2;
 }
 
-// phashOfPixels hashes an RGBA pixel buffer (width w, height h — the sprite)
+// phashOfPixels hashes an RGBA pixel buffer (width w, height h – the sprite)
 // exactly as goimagehash.PerceptionHash would, returning 16 lowercase hex
 // chars.
 function phashOfPixels(rgba, w, h) {
@@ -195,7 +195,7 @@ function phashOfPixels(rgba, w, h) {
   }
 
   // Top-left 8×8, flattened row-major, thresholded at goimagehash's
-  // median — its own quickselect, ported verbatim (see medianOf64).
+  // median – its own quickselect, ported verbatim (see medianOf64).
   const flat = new Float64Array(64);
   for (let i = 0; i < 8; i++) {
     for (let j = 0; j < 8; j++) flat[i * 8 + j] = pixels[i * 64 + j];
@@ -216,7 +216,7 @@ function phashOfPixels(rgba, w, h) {
 // spriteOf decodes `file` in a detached <video>, seeks to each sample time,
 // and draws the frame into a 5×5 sprite canvas at 160 px wide. Resolves to
 // {rgba, w, h} or null when the browser cannot decode the container/codec
-// (HEVC in Firefox, say) — phash is then simply left for the user.
+// (HEVC in Firefox, say) – phash is then simply left for the user.
 function spriteOf(file) {
   return new Promise((resolve) => {
     const video = document.createElement('video');

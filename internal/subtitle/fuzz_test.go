@@ -8,7 +8,7 @@ import (
 
 // Parse is the one place moansubs reads attacker-controlled bytes: every
 // upload lands here before anything is stored. The invariants below are the
-// sanitization promise the rest of the server relies on — that what comes out
+// sanitization promise the rest of the server relies on – that what comes out
 // of Parse is safe to render, store and hand back to another client.
 func FuzzParse(f *testing.F) {
 	f.Add([]byte("1\n00:00:01,000 --> 00:00:03,250\nHello there.\n\n"))
@@ -55,7 +55,7 @@ func FuzzParse(f *testing.F) {
 		}
 
 		// The stored body is RenderSRT's output, so it must parse back to
-		// exactly the cues it was rendered from — otherwise the server counted
+		// exactly the cues it was rendered from – otherwise the server counted
 		// one thing and clients read another.
 		reparsed, err := Parse([]byte(RenderSRT(cues)))
 		if err != nil {

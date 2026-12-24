@@ -24,7 +24,7 @@ func TestRPCRoundTrip(t *testing.T) {
 	client := rpc.NewClientWithCodec(jsonrpc.NewClientCodec(hostSide))
 	defer func() { _ = client.Close() }()
 
-	// An unknown mode must come back as PluginOutput.Error — an RPC-level
+	// An unknown mode must come back as PluginOutput.Error – an RPC-level
 	// error would crash the task with no useful message in Stash's log.
 	var out PluginOutput
 	err := client.Call("RPCRunner.Run", PluginInput{

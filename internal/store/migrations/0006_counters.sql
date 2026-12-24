@@ -1,7 +1,7 @@
 -- Counters (PLAN.md WP-A2): a per-track download count, plus a small
 -- key/value table the in-process lookup hit-rate counters flush into
 -- periodically. Both are pure telemetry, unlike every other column in
--- this schema — losing a few seconds of increments to a crash is an
+-- this schema – losing a few seconds of increments to a crash is an
 -- accepted trade-off (api.Stats.Run flushes every 30s and once more on
 -- shutdown).
 

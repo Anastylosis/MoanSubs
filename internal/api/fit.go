@@ -14,7 +14,7 @@ import (
 // fitRequest is PUT /api/v1/subtitles/{id}/fit's JSON body. There is no
 // offset field, deliberately: a client reports only whether the track
 // lined up as the server actually served it, and can never inject a shift
-// of its own — the invariant this whole endpoint exists to protect is that
+// of its own – the invariant this whole endpoint exists to protect is that
 // an offset is never applied without evidence (CLAUDE.md).
 type fitRequest struct {
 	ReleaseID int64 `json:"release_id"`
@@ -33,8 +33,8 @@ func newFitResponse(c store.FitCounts) *fitResponse {
 }
 
 // fitPairing validates that releaseID is one this track's fit-report
-// endpoint may actually record against — its own release, or a sibling
-// release grouped into the same work — and applies the same 404/410
+// endpoint may actually record against – its own release, or a sibling
+// release grouped into the same work – and applies the same 404/410
 // visibility rules trackForVote does for votes. Returns the apiError to
 // report rather than writing one directly, matching trackForVote's own
 // shape.
@@ -69,8 +69,8 @@ func (s *Server) fitPairing(ctx context.Context, trackID, releaseID int64) (*sto
 	return track, nil
 }
 
-// castFit is PUT /api/v1/subtitles/{id}/fit's whole core — rate limit,
-// validate, look up and validate the pairing, upsert — the same shape
+// castFit is PUT /api/v1/subtitles/{id}/fit's whole core – rate limit,
+// validate, look up and validate the pairing, upsert – the same shape
 // castVote follows for votes.
 func (s *Server) castFit(ctx context.Context, account *store.Account, trackID int64, req fitRequest) (*fitResponse, *apiError) {
 	key := strconv.FormatInt(account.ID, 10)
@@ -95,7 +95,7 @@ func (s *Server) castFit(ctx context.Context, account *store.Account, trackID in
 
 // retractFit is DELETE /api/v1/subtitles/{id}/fit's whole core, mirroring
 // retractVote: idempotent, no existing report is not an error. Unlike
-// castFit it does not re-validate the pairing shape — a report that was
+// castFit it does not re-validate the pairing shape – a report that was
 // once valid can always be taken back, even if the work grouping that made
 // it valid has since changed.
 func (s *Server) retractFit(ctx context.Context, account *store.Account, trackID, releaseID int64) *apiError {
@@ -147,7 +147,7 @@ func (s *Server) handleFitPut(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleFitDelete implements DELETE /api/v1/subtitles/{id}/fit?release_id=N
-// (WP-fit): retracts the caller's own fit report on that pairing, if any —
+// (WP-fit): retracts the caller's own fit report on that pairing, if any –
 // idempotent, so no existing report is still a 204, not a 404, mirroring
 // DELETE .../vote.
 func (s *Server) handleFitDelete(w http.ResponseWriter, r *http.Request) {

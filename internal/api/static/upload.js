@@ -1,14 +1,14 @@
 // upload.js progressively enhances GET /upload (WP-D2): given the video
 // file (never the subtitle), it fills in oshash/duration_ms/stem entirely
-// client-side. The video file itself is never uploaded or read in full —
+// client-side. The video file itself is never uploaded or read in full –
 // only the first and last 64KiB pass through File.slice(...).arrayBuffer(),
 // and it has no `name` attribute so a browser never includes it in the
 // multipart POST. With JavaScript disabled this file never loads (CSP is
 // script-src 'self' only on this page) and the form is exactly WP-D1's:
 // three plain text fields the uploader copies from Stash by hand.
 //
-// The oshash half mirrors internal/hash/oshash.go's ComputeOSHash exactly —
-// same chunking, same wraparound arithmetic — and is cross-checked against
+// The oshash half mirrors internal/hash/oshash.go's ComputeOSHash exactly –
+// same chunking, same wraparound arithmetic – and is cross-checked against
 // it by internal/api/uploadjs_test.go's TestUploadJS_OSHashMatchesGo
 // (skipped when `node` is not on PATH). Do not change the algorithm here
 // without updating that Go file's fixtures too.
@@ -22,10 +22,10 @@ const OSHASH_CHUNK_SIZE = 64 * 1024;
 // oshashOf computes Stash's oshash for file: size plus the little-endian
 // uint64 sum of 8-byte words in the first and last chunk, wrapped mod 2^64,
 // formatted as 16 lowercase hex chars. Returns null for files of 8 bytes or
-// fewer — ComputeOSHash's own "size must be > 8 bytes" rejection, mirrored
+// fewer – ComputeOSHash's own "size must be > 8 bytes" rejection, mirrored
 // here rather than caught server-side, since the video file never reaches
 // the server. file only needs `.size` and `.slice(start, end).arrayBuffer()`
-// — the subset both the browser's File and Node's Blob (used by the Go
+// – the subset both the browser's File and Node's Blob (used by the Go
 // cross-check test) implement.
 async function oshashOf(file) {
   const size = file.size;
@@ -36,7 +36,7 @@ async function oshashOf(file) {
   let chunkSize = OSHASH_CHUNK_SIZE;
   if (size < chunkSize) {
     // Round down to a multiple of 8 so sumUint64LE never sees a partial
-    // word — this is what makes head and tail overlap for small files
+    // word – this is what makes head and tail overlap for small files
     // instead of erroring, same as oshash.go.
     chunkSize = Math.floor(size / 8) * 8;
   }
@@ -46,7 +46,7 @@ async function oshashOf(file) {
 
   // BigInt addition never overflows, so the mod-2^64 wrap oshash.go gets
   // for free from uint64 arithmetic is applied once at the end instead of
-  // after every word — arithmetically identical since modular addition is
+  // after every word – arithmetically identical since modular addition is
   // associative.
   const sum = sumUint64LE(head) + sumUint64LE(tail) + BigInt(size);
   const wrapped = BigInt.asUintN(64, sum);
@@ -110,7 +110,7 @@ if (typeof document !== 'undefined') {
       });
       video.addEventListener('error', () => {
         durationField.value = '';
-        setStatus("couldn't read the duration in this browser — type it from Stash.");
+        setStatus("couldn't read the duration in this browser – type it from Stash.");
         cleanup();
       });
       video.src = url;
@@ -118,7 +118,7 @@ if (typeof document !== 'undefined') {
 
     // probePhash fills the phash field from static/phash.js when that
     // script loaded and this browser can decode the file; otherwise the
-    // field is left exactly as it was (typed, or empty) — phash is optional
+    // field is left exactly as it was (typed, or empty) – phash is optional
     // and a wrong one is worse than none, so nothing here ever guesses.
     const phashField = document.getElementById('phash');
     // lastComputedPhash lets a second video pick replace the first pick's
@@ -137,7 +137,7 @@ if (typeof document !== 'undefined') {
       window.moansubsPhashOf(file).then((h) => {
         phashField.placeholder = '';
         if (h === null) {
-          setStatus("this browser couldn't decode the video for phash — paste it from Stash if you have it.");
+          setStatus("this browser couldn't decode the video for phash – paste it from Stash if you have it.");
           return;
         }
         if (phashField.value === before) {
@@ -164,12 +164,12 @@ if (typeof document !== 'undefined') {
 
       oshashOf(file).then((h) => {
         if (h === null) {
-          setStatus('file is too small to fingerprint — type oshash by hand.');
+          setStatus('file is too small to fingerprint – type oshash by hand.');
           return;
         }
         oshashField.value = h;
       }).catch((err) => {
-        setStatus('could not read this file in the browser — type oshash by hand.');
+        setStatus('could not read this file in the browser – type oshash by hand.');
         console.error('oshash:', err);
       });
 
@@ -202,14 +202,14 @@ if (typeof document !== 'undefined') {
     };
 
     // Greys the button out (and says why) whenever the selected endpoint
-    // has no personal key — set server-side, per option, as data-has-key,
+    // has no personal key – set server-side, per option, as data-has-key,
     // so this never has to guess or ask.
     const refreshButton = () => {
       const opt = select.options[select.selectedIndex];
       const hasKey = opt && opt.dataset.hasKey === 'true';
       findBtn.disabled = !hasKey;
       if (hintEl) {
-        hintEl.textContent = hasKey ? defaultHint : 'No personal key set for this stash-box — add one on /me first.';
+        hintEl.textContent = hasKey ? defaultHint : 'No personal key set for this stash-box – add one on /me first.';
       }
     };
     select.addEventListener('change', refreshButton);
@@ -252,8 +252,8 @@ if (typeof document !== 'undefined') {
         }
         if (scene.stash_id) document.getElementById('stash_id').value = scene.stash_id;
         setSbStatus(scenes.length > 1
-          ? `found ${scenes.length} matches — filled in the first; paste a specific scene id above to narrow it down`
-          : 'filled in above — review before uploading');
+          ? `found ${scenes.length} matches – filled in the first; paste a specific scene id above to narrow it down`
+          : 'filled in above – review before uploading');
       }).catch((err) => {
         setSbStatus('lookup failed');
         console.error('stashbox lookup:', err);

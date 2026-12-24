@@ -49,7 +49,7 @@ func mustOSHash(t *testing.T, s string) hash.OSHash {
 
 // runTrack executes `moansubs track <args...>` against rootCmd's real
 // command tree and returns everything written to stdout/stderr. Flags are
-// package-level vars (cobra's usual wiring — see resanitizeDryRun,
+// package-level vars (cobra's usual wiring – see resanitizeDryRun,
 // resanitizeID), and pflag only assigns a flag when it's present in args, so
 // every call passes both --dry-run and --id explicitly to avoid one test's
 // flags leaking into the next via unchanged package state.
@@ -70,7 +70,7 @@ func runTrack(t *testing.T, args ...string) string {
 const canonicalBody = "1\n00:00:01,000 --> 00:00:03,000\nhello\n\n"
 
 // staleBody is legacy-numbered SRT (cue number 5 instead of 1) that the
-// current sanitizer renumbers from 1 — a stand-in for "the sanitizer changed
+// current sanitizer renumbers from 1 – a stand-in for "the sanitizer changed
 // since this track was stored", the scenario `track resanitize` backfills.
 const staleBody = "5\n00:00:01,000 --> 00:00:03,000\nhello\n\n"
 
@@ -202,7 +202,7 @@ func TestTrackResanitize_IDFlagLimitsToOneTrack(t *testing.T) {
 
 // TestTrackResanitize_ParseFailureIsSkippedNotFatal is the spec's explicit
 // case: bodies are already sanitized SRT, so a parse failure is a bug in the
-// stored data, not user input — print and move on, never fail the whole run
+// stored data, not user input – print and move on, never fail the whole run
 // or withdraw the track (there is no withdrawal mechanism yet either).
 func TestTrackResanitize_ParseFailureIsSkippedNotFatal(t *testing.T) {
 	s := openTestStore(t)

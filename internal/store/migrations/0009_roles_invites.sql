@@ -1,7 +1,7 @@
 -- Roles and invites (PLAN.md WP-C7a). Roles are plumbing ahead of their
 -- consumer: nothing reads mod/admin yet except the CLI itself (WP-C7b adds
 -- the moderation endpoints that check it). Invites let a node run in
--- invite-only mode without collecting email — the code is the
+-- invite-only mode without collecting email – the code is the
 -- accountability mechanism self-registration otherwise has none of.
 --
 -- invited_by is kept even if the inviter's own account is later
@@ -13,7 +13,7 @@ ALTER TABLE accounts
     ADD COLUMN role text NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'mod', 'admin')),
     ADD COLUMN invited_by bigint NULL REFERENCES accounts(id);
 
--- code is the credential itself, like the session id in migration 0007 —
+-- code is the credential itself, like the session id in migration 0007 –
 -- not hashed, since it's already unguessable single-use (or bounded-use)
 -- capacity and a hash would only cost a lookup, never buy anything.
 CREATE TABLE invites (

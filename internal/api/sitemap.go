@@ -36,7 +36,7 @@ type sitemapURL struct {
 // handleSitemap implements GET /sitemap.xml.
 //
 // 404 on a node that does not index. A sitemap is an invitation to crawl,
-// and a node serving `Disallow: /` has issued the opposite one — worse, an
+// and a node serving `Disallow: /` has issued the opposite one – worse, an
 // enumerable list of every release would hand a scraper the catalogue in a
 // single request, which is precisely what the blanket disallow exists to
 // avoid advertising.
@@ -71,7 +71,7 @@ type sitemapEntry struct {
 // maxSitemapCacheEntries bounds the per-origin cache: the document bakes in
 // publicBase(r), so with MOANSUBS_PUBLIC_URL unset a request's own Host
 // header picks the cache slot, and an unbounded map would let arbitrary
-// Host values both grow it and — worse — hand a poisoned document to every
+// Host values both grow it and – worse – hand a poisoned document to every
 // crawler for sitemapCacheTTL. A node reached under more names than this
 // just renders the extras fresh.
 const maxSitemapCacheEntries = 4
@@ -135,7 +135,7 @@ func (s *Server) sitemapXML(r *http.Request) ([]byte, error) {
 }
 
 // InvalidateSitemapCache drops every cached sitemap rendering (WP-S8), so
-// the next GET /sitemap.xml rebuilds it — for tests that confirm a release
+// the next GET /sitemap.xml rebuilds it – for tests that confirm a release
 // after an earlier fetch.
 func (s *Server) InvalidateSitemapCache() {
 	s.sitemapCacheMu.Lock()
@@ -143,7 +143,7 @@ func (s *Server) InvalidateSitemapCache() {
 	s.sitemapCacheMu.Unlock()
 }
 
-// publicBase is this node's origin as a visitor reaches it — scheme and
+// publicBase is this node's origin as a visitor reaches it – scheme and
 // host, no trailing slash. Absolute URLs are required by the sitemap
 // protocol and by Open Graph, and neither can be derived from a path.
 //

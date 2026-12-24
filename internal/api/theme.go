@@ -61,7 +61,7 @@ var hexColor = regexp.MustCompile(`^#?[0-9a-fA-F]{6}$`)
 
 // defaultTheme is DefaultAccent resolved once at init. ParseAccent cannot
 // fail for it, so a panic here would mean this package's own constant is
-// malformed — a build-time mistake, not something to handle per request.
+// malformed – a build-time mistake, not something to handle per request.
 var defaultTheme = func() *Theme {
 	t, err := ParseAccent(DefaultAccent)
 	if err != nil {
@@ -126,8 +126,8 @@ func tint(accent rgb, t tone) rgb {
 	return quantise(fromHSL(h, t.L, t.S*math.Min(1, s/0.5)))
 }
 
-// fit walks a colour's lightness from startL — up for a dark theme, down
-// for a light one — until it clears target against every ground, keeping
+// fit walks a colour's lightness from startL – up for a dark theme, down
+// for a light one – until it clears target against every ground, keeping
 // hue and saturation. If no lightness manages it (a hue too close to the
 // ground to ever separate), the best attempt wins rather than failing
 // startup: a hard-to-read accent is a cosmetic problem, and refusing to

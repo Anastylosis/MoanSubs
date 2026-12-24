@@ -34,7 +34,7 @@ func TestStore_IncrementDownloads(t *testing.T) {
 	}
 }
 
-// A withdrawn track must not have its downloads bumped — WithdrawnAt is a
+// A withdrawn track must not have its downloads bumped – WithdrawnAt is a
 // guard on IncrementDownloads itself (belt-and-suspenders, see its doc
 // comment), so this must hold even if a caller forgets the higher-level
 // 410 check the API handler makes first.
@@ -93,7 +93,7 @@ func TestStore_MergeCounters_SumsAcrossFlushes(t *testing.T) {
 	}
 }
 
-// A zero-delta or empty flush must not touch the table at all — MergeCounters
+// A zero-delta or empty flush must not touch the table at all – MergeCounters
 // is called on every tick even when nothing happened in that interval.
 func TestStore_MergeCounters_EmptyAndZeroDeltasAreNoOps(t *testing.T) {
 	s := openTestStore(t)

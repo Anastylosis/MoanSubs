@@ -17,7 +17,7 @@ const (
 )
 
 // Releases still worth asking endpoint about: active, no id from that box
-// yet, and never answered by it — an earlier error is retried, a miss is not.
+// yet, and never answered by it – an earlier error is retried, a miss is not.
 func (s *Store) StashBoxSweepCandidates(ctx context.Context, endpoint string, limit int) ([]Release, error) {
 	q := `SELECT ` + releaseColumns + ` FROM releases
 		WHERE withdrawn_at IS NULL

@@ -26,14 +26,14 @@ import (
 var ErrNameTaken = errors.New("store: account name already taken")
 
 // ErrInvalidCredentials is VerifyAccountPassword's sentinel for "wrong name
-// or wrong password" — the two collapse into one outcome and one login
+// or wrong password" – the two collapse into one outcome and one login
 // message (WP-C8 spec: "an unknown name costs the same as a wrong
 // password"), so a login attempt can't be used to learn which names are
 // registered.
 var ErrInvalidCredentials = errors.New("store: invalid name or password")
 
 // ErrNoPassword is VerifyAccountPassword's sentinel for an account that
-// exists but has no password set — API-only registration, or a row that
+// exists but has no password set – API-only registration, or a row that
 // predates this feature. Distinguished from ErrInvalidCredentials only in
 // wording, never in cost: VerifyAccountPassword still runs one PBKDF2 pass
 // before returning it.
@@ -61,24 +61,24 @@ type Account struct {
 	CreatedAt time.Time
 	// Role is one of "user", "mod", "admin" (migration 0009). Every
 	// account defaults to "user"; nothing in this package grants mod/admin
-	// any privilege yet — that's WP-C7b — but the field is plumbed
+	// any privilege yet – that's WP-C7b – but the field is plumbed
 	// through now so auth.authResult can carry it.
 	Role string
 	// TokenEnc is the AES-256-GCM-encrypted token (migration 0010, nonce
 	// prefixed), or nil when no MOANSUBS_TOKEN_KEY was configured at
 	// mint/rotate time. Pass it to (*Store).DecryptToken to recover the
-	// plaintext — /me's own read path for showing the token again after a
+	// plaintext – /me's own read path for showing the token again after a
 	// restart, distinct from the one-shot RotatedToken display.
 	TokenEnc []byte
 }
 
-// tokenBytes is the size of the random token CreateAccount generates —
+// tokenBytes is the size of the random token CreateAccount generates –
 // 256 bits, matching PLAN.md "Upload safety": "prints a random 256-bit hex
 // token exactly once".
 const tokenBytes = 32
 
 // generateAccountToken mints a fresh 256-bit token and its SHA-256 hex
-// digest — the pair every account-creating/rotating function below needs,
+// digest – the pair every account-creating/rotating function below needs,
 // factored out so token_enc (WP-C8) gets computed identically everywhere
 // rather than risking three slightly different copies of this.
 func generateAccountToken() (token, tokenHash string, err error) {
@@ -100,7 +100,7 @@ type accountInserter interface {
 // core: passwordHash is nil for an API-only account (WP-C8: "without it
 // the account is API-only until an admin sets one"), non-nil for a
 // registration that supplied one. Also writes token_enc via s.encryptToken
-// — NULL when no MOANSUBS_TOKEN_KEY is configured, matching every other
+// – NULL when no MOANSUBS_TOKEN_KEY is configured, matching every other
 // account-minting method.
 func (s *Store) createAccount(ctx context.Context, q accountInserter, name string, passwordHash *string) (id int64, token string, err error) {
 	token, tokenHash, err := generateAccountToken()
@@ -130,7 +130,7 @@ func (s *Store) createAccount(ctx context.Context, q accountInserter, name strin
 
 // CreateAccount creates a new account named name and returns its id plus a
 // freshly generated 256-bit token, hex-encoded. Only the token's SHA-256 hex
-// digest is stored, in accounts.token_hash — the plaintext token returned
+// digest is stored, in accounts.token_hash – the plaintext token returned
 // here is the only time it ever exists outside the caller's memory, so
 // callers (the `moansubs account create` CLI, and self-registration with no
 // password field) must show it to the operator immediately and cannot
@@ -151,10 +151,10 @@ func (s *Store) CreateAccount(ctx context.Context, name string) (id int64, token
 // CreateAccountWithPassword is CreateAccount's WP-C8 variant: self-service
 // web registration's actual path now that a browser identity is name +
 // password, not just a token. pw must already satisfy MinPasswordLen/
-// MaxPasswordLen — this function hashes it (HashPassword) and does not
+// MaxPasswordLen – this function hashes it (HashPassword) and does not
 // re-validate length itself.
 // CreateAccountWithHash is CreateAccountWithPassword for a caller that has
-// already hashed the password — the register handler hashes once and then
+// already hashed the password – the register handler hashes once and then
 // may try two creation paths (invited, then plain), and must not pay for
 // PBKDF2 twice.
 func (s *Store) CreateAccountWithHash(ctx context.Context, name, passwordHash string) (id int64, token string, err error) {
@@ -210,7 +210,7 @@ func (s *Store) CreateAdminAccount(ctx context.Context, name, pw string) (id int
 }
 
 // ListAccounts returns every account, oldest first. The token hash is left
-// on the struct but is of no use to a caller — the plaintext is
+// on the struct but is of no use to a caller – the plaintext is
 // unrecoverable by construction.
 func (s *Store) ListAccounts(ctx context.Context) ([]Account, error) {
 	rows, err := s.pool.Query(ctx,
@@ -235,7 +235,7 @@ func (s *Store) ListAccounts(ctx context.Context) ([]Account, error) {
 }
 
 // AdminAccountRow is one row of /admin/accounts (WP-C7b): everything an
-// operator needs to triage an account without opening it individually —
+// operator needs to triage an account without opening it individually –
 // upload count and inviter name, both resolved via a join, on top of the
 // plain account columns.
 type AdminAccountRow struct {
@@ -254,13 +254,13 @@ type AdminAccountRow struct {
 }
 
 // SearchAccounts returns up to limit accounts whose name contains q
-// (case-insensitive), newest first — /admin/accounts?q= (WP-C7b). An empty
+// (case-insensitive), newest first – /admin/accounts?q= (WP-C7b). An empty
 // q matches every account, so the same query also backs the bare listing.
 //
 // Deliberately a distinct function from ListAccounts rather than an added
 // q/limit pair on it: ListAccounts already has its own signature and
 // callers (`moansubs account list`, unfiltered and unlimited) that WP-C7b
-// has no business changing — a second, differently-shaped query for a
+// has no business changing – a second, differently-shaped query for a
 // second, differently-shaped caller keeps the two from having to agree on
 // what their arguments mean.
 func (s *Store) SearchAccounts(ctx context.Context, q string, limit int) ([]AdminAccountRow, error) {
@@ -296,7 +296,7 @@ func (s *Store) SearchAccounts(ctx context.Context, q string, limit int) ([]Admi
 }
 
 // CountAccountsByRole returns the number of accounts holding each role,
-// keyed by role — /admin index's per-role counts (WP-C7b).
+// keyed by role – /admin index's per-role counts (WP-C7b).
 func (s *Store) CountAccountsByRole(ctx context.Context) (map[string]int, error) {
 	rows, err := s.pool.Query(ctx, `SELECT role, COUNT(*) FROM accounts GROUP BY role`)
 	if err != nil {
@@ -345,11 +345,11 @@ func (s *Store) SetAccountDisabled(ctx context.Context, name string, disabled bo
 // PurgeAccount is the transactional core of `account purge` and the admin
 // Purge button (WP-P10): withdraws every track accountID uploaded, deletes
 // every release_stash_ids row it added, disables the account, and kills its
-// sessions — all four in one tx, so a failure partway through can never
+// sessions – all four in one tx, so a failure partway through can never
 // leave a disabled account whose uploads or attached stash ids are still
 // live. The stash-id deletion is new here: migration 0012 recorded added_by
 // specifically so a malicious account's wrong ids could be found and
-// removed, but the old three-statement purge never did — a wrong id it
+// removed, but the old three-statement purge never did – a wrong id it
 // attached kept ranking a release "exact" for every plugin, purge or not.
 // Records disabled_reason/disabled_at like SetAccountDisabled.
 // Returns the number of tracks withdrawn.
@@ -473,7 +473,7 @@ func (s *Store) DeleteAccount(ctx context.Context, accountID int64) error {
 // GetAccountByName returns the account named name, matched
 // case-insensitively like SetAccountDisabled, or ErrNotFound. Needed
 // wherever a CLI command works from a name but a store call needs the
-// account's id — e.g. `account purge`'s WithdrawTracksByUploader (WP-A1).
+// account's id – e.g. `account purge`'s WithdrawTracksByUploader (WP-A1).
 func (s *Store) GetAccountByName(ctx context.Context, name string) (*Account, error) {
 	var a Account
 	err := s.pool.QueryRow(ctx,
@@ -490,7 +490,7 @@ func (s *Store) GetAccountByName(ctx context.Context, name string) (*Account, er
 }
 
 // AccountNameByID returns id's account name, or ErrNotFound. The single-name
-// counterpart to GetAccountByName's single-account lookup — used where a
+// counterpart to GetAccountByName's single-account lookup – used where a
 // caller already has an uploader_id and needs only the display name (e.g.
 // GET /api/v1/subtitles/{id}'s credited_to, migration 0026), not the
 // account's other fields.
@@ -506,7 +506,7 @@ func (s *Store) AccountNameByID(ctx context.Context, id int64) (string, error) {
 	return name, nil
 }
 
-// HashToken returns the SHA-256 hex digest of an API token — the only form
+// HashToken returns the SHA-256 hex digest of an API token – the only form
 // ever persisted or looked up against accounts.token_hash. Exported so the
 // API layer's auth middleware and this package's own CreateAccount hash a
 // token identically.
@@ -517,7 +517,7 @@ func HashToken(token string) string {
 
 // GetAccountByTokenHash returns the account whose token_hash matches
 // tokenHash, or ErrNotFound if none exists. Does not itself reject disabled
-// accounts — callers (the API's Bearer-auth middleware) check Disabled so
+// accounts – callers (the API's Bearer-auth middleware) check Disabled so
 // they can log the distinction between "no such token" and "token valid but
 // account disabled".
 func (s *Store) GetAccountByTokenHash(ctx context.Context, tokenHash string) (*Account, error) {
@@ -539,7 +539,7 @@ func (s *Store) GetAccountByTokenHash(ctx context.Context, tokenHash string) (*A
 // (case-insensitive), replacing the old token_hash and invalidating the
 // old token immediately. Returns the new token (unrecoverable once lost)
 // or ErrNotFound if no such account exists. Like CreateAccount, the new
-// token must be shown to the account holder exactly once — it is also
+// token must be shown to the account holder exactly once – it is also
 // re-encrypted into token_enc (WP-C8), so /me can show it again later too.
 func (s *Store) RotateAccountToken(ctx context.Context, name string) (token string, err error) {
 	token, tokenHash, err := generateAccountToken()
@@ -564,7 +564,7 @@ func (s *Store) RotateAccountToken(ctx context.Context, name string) (token stri
 }
 
 // SetAccountRole sets name's role (case-insensitive match, like
-// SetAccountDisabled) — the CLI's `account role NAME ROLE` (WP-C7a). The
+// SetAccountDisabled) – the CLI's `account role NAME ROLE` (WP-C7a). The
 // column's CHECK constraint (migration 0009) is the actual gate on what a
 // role can be; callers still validate before calling so a typo gets a
 // clean CLI error instead of a raw constraint-violation message.
@@ -585,7 +585,7 @@ func (s *Store) SetAccountRole(ctx context.Context, name, role string) error {
 // pbkdf2Iterations/pbkdf2SaltBytes/pbkdf2KeyBytes are HashPassword's
 // parameters. The iteration count travels inside the encoded hash itself
 // (see HashPassword's doc comment) rather than being implied by the code
-// version, so raising it later needs no migration — only new hashes get
+// version, so raising it later needs no migration – only new hashes get
 // the new count, and VerifyPassword reads whatever count a given hash was
 // made with.
 const (
@@ -594,7 +594,7 @@ const (
 )
 
 // pbkdf2Iterations is what HashPassword embeds in new hashes. A var, not a
-// const, only so UseFastPasswordHashing can lower it in test binaries —
+// const, only so UseFastPasswordHashing can lower it in test binaries –
 // VerifyPassword honors whatever count a given hash carries, so the two
 // counts never conflict.
 var pbkdf2Iterations = 600_000
@@ -615,16 +615,16 @@ var pbkdf2Gate = make(chan struct{}, 4)
 // dummyPasswordHash is what an unknown name or a password-less account is
 // verified against in VerifyAccountPassword, so a login attempt costs
 // exactly one PBKDF2 pass regardless of which of the three outcomes
-// (unknown name, no password set, wrong password) it hits — otherwise the
+// (unknown name, no password set, wrong password) it hits – otherwise the
 // presence/absence of a real hash to compare against would itself be a
 // timing side channel.
-var dummyPasswordHash = mustHashPassword("not anybody's password — pbkdf2 filler for constant-time login")
+var dummyPasswordHash = mustHashPassword("not anybody's password – pbkdf2 filler for constant-time login")
 
 func mustHashPassword(pw string) string {
 	h, err := HashPassword(pw)
 	if err != nil {
 		// Only rand.Read can fail here, at package init time with a fixed
-		// input — if that's broken, nothing else in this process works
+		// input – if that's broken, nothing else in this process works
 		// either.
 		panic(err)
 	}
@@ -655,14 +655,14 @@ func HashPassword(pw string) (string, error) {
 
 // VerifyPassword reports whether pw matches encoded (HashPassword's own
 // output), comparing in constant time. A malformed encoding is always a
-// mismatch, never a panic — this parses whatever is actually in
+// mismatch, never a panic – this parses whatever is actually in
 // accounts.password_hash, including a format this build didn't write
 // itself.
 func VerifyPassword(encoded, pw string) bool {
 	// One PBKDF2 pass costs a few hundred milliseconds of CPU by design;
 	// without a ceiling, a burst of login attempts from many addresses
 	// (each inside its own per-IP budget) could pin every core. Queue
-	// beyond a handful of concurrent verifications instead — latency for
+	// beyond a handful of concurrent verifications instead – latency for
 	// an attacker, not an outage for everyone.
 	pbkdf2Gate <- struct{}{}
 	defer func() { <-pbkdf2Gate }()
@@ -692,8 +692,8 @@ func VerifyPassword(encoded, pw string) bool {
 
 // VerifyAccountPassword is POST /login's whole check, and POST /me/password's
 // re-check of the caller's current password (WP-C8: the web login path is
-// name+password now, no token fallback). All three outcomes — unknown
-// name, an account with no password set, and a wrong password — run
+// name+password now, no token fallback). All three outcomes – unknown
+// name, an account with no password set, and a wrong password – run
 // exactly one PBKDF2 pass (against dummyPasswordHash when there's no real
 // hash to check), so a login attempt cannot be used to enumerate which
 // names are registered or which accounts have a password.
@@ -722,7 +722,7 @@ func (s *Store) VerifyAccountPassword(ctx context.Context, name, password string
 }
 
 // SetAccountPassword sets (or replaces) name's password hash, matched
-// case-insensitively like SetAccountDisabled — `account set-password`
+// case-insensitively like SetAccountDisabled – `account set-password`
 // (WP-C8) and POST /me/password's own write. pw must already satisfy
 // MinPasswordLen/MaxPasswordLen; this only hashes and stores it.
 func (s *Store) SetAccountPassword(ctx context.Context, name, pw string) error {
@@ -741,7 +741,7 @@ func (s *Store) SetAccountPassword(ctx context.Context, name, pw string) error {
 	return nil
 }
 
-// HasAdmin reports whether any account currently holds role "admin" —
+// HasAdmin reports whether any account currently holds role "admin" –
 // bootstrapAdmin's whole trigger condition (WP-C8: "the trigger is 'no
 // admin exists'", not "first run").
 func (s *Store) HasAdmin(ctx context.Context) (bool, error) {
@@ -767,7 +767,7 @@ type AccountDetail struct {
 	DisabledAt          *time.Time
 	InvitedByName       *string // nil when not invited (operator-created, or pre-dates invites)
 	HasPassword         bool
-	HasDisplayableToken bool // token_enc IS NOT NULL — a key was configured when the token was last minted/rotated
+	HasDisplayableToken bool // token_enc IS NOT NULL – a key was configured when the token was last minted/rotated
 }
 
 // AccountDetail returns name's detail row (case-insensitive match, like
@@ -794,7 +794,7 @@ func (s *Store) AccountDetail(ctx context.Context, name string) (*AccountDetail,
 
 // -- Token encryption (WP-C8) -------------------------------------------
 
-// tokenNonceBytes is AES-GCM's standard nonce size (96 bits) — using
+// tokenNonceBytes is AES-GCM's standard nonce size (96 bits) – using
 // cipher.NewGCM's own gcm.NonceSize() at call time rather than hardcoding
 // this would be equivalent, but a named constant makes the 12 visible
 // without chasing through the stdlib.
@@ -802,7 +802,7 @@ const tokenNonceBytes = 12
 
 // encryptToken returns token encrypted under s.tokenKey (AES-256-GCM, a
 // random 12-byte nonce prefixed to the ciphertext) for accounts.token_enc,
-// or (nil, nil) when no key is configured — every Create*/Rotate* method
+// or (nil, nil) when no key is configured – every Create*/Rotate* method
 // above treats that as "leave token_enc NULL", never as a hard failure:
 // a node running without MOANSUBS_TOKEN_KEY must still be able to mint
 // accounts, just without a redisplayable token on /me.
@@ -830,12 +830,12 @@ func encryptUnderKey(key []byte, plain string) ([]byte, error) {
 	return gcm.Seal(nonce, nonce, []byte(plain), nil), nil
 }
 
-// DecryptToken reverses encryptToken — /me's read path for showing the
+// DecryptToken reverses encryptToken – /me's read path for showing the
 // plaintext token again on a plain GET, as opposed to RotatedToken's
 // one-shot post-rotation display. ok is false whenever the token can't be
 // recovered: no key configured, a NULL/short ciphertext, or an
 // authentication failure (e.g. MOANSUBS_TOKEN_KEY was rotated since this
-// token was minted) — /me shows the same "can't display it" message for
+// token was minted) – /me shows the same "can't display it" message for
 // every one of those, since none of them is something a visitor can act
 // on beyond rotating the token.
 func (s *Store) DecryptToken(enc []byte) (token string, ok bool) {

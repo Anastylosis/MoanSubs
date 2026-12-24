@@ -179,7 +179,7 @@ function PushForm({ files, busy, onPush }) {
       })));
 }
 
-const list = (parts, notes) => parts.filter(Boolean).join(", ") + (notes.length ? " — " + notes.join("; ") : "");
+const list = (parts, notes) => parts.filter(Boolean).join(", ") + (notes.length ? " – " + notes.join("; ") : "");
 
 function SubtitlesTab({ entityId }) {
   const queries = useQueryClient();

@@ -40,7 +40,7 @@ jobs:
       platform-tests: true
       # internal/store and internal/api skip without DATABASE_URL, so this
       # run exercises the parser (internal/subtitle) and plugin packages with
-      # no network reachable — a scorer or parser test that quietly depends
+      # no network reachable – a scorer or parser test that quietly depends
       # on a live host would pass the main job and fail here.
       offline-isolation: true
       # Off: the Dockerfile's GO_VERSION default is a fallback that may lag
@@ -68,7 +68,7 @@ jobs:
 
   # The upgrade path a release actually takes: a node's database at the
   # previous release tag's schema, with rows already in it, meeting this
-  # commit's migrations. Nothing else in CI covers that — `go test` only ever
+  # commit's migrations. Nothing else in CI covers that – `go test` only ever
   # migrates an empty, current-tree database, so a migration that is fine on
   # a fresh schema and wrong on a populated one passes everything else.
   #
@@ -187,7 +187,7 @@ jobs:
 
 # NOTE: the shared workflow exports DATABASE_URL with generic ci/ci/ci_test
 # credentials rather than moansubs/moansubs/moansubs_test. internal/store's
-# tests read DATABASE_URL and skip when unset, so nothing needs to change —
+# tests read DATABASE_URL and skip when unset, so nothing needs to change –
 # but do not hardcode the old credentials anywhere new.
 #
 # The SRT/VTT parser has fuzz targets in internal/subtitle (FuzzParse,

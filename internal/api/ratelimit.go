@@ -16,7 +16,7 @@ import (
 // client's effective rate.
 //
 // In-memory means limits reset on process restart and don't share state
-// across replicas — an accepted trade-off for a single-node deploy; nothing
+// across replicas – an accepted trade-off for a single-node deploy; nothing
 // in PLAN.md calls for anything heavier here.
 type RateLimiter struct {
 	mu      sync.Mutex
@@ -25,7 +25,7 @@ type RateLimiter struct {
 	burst   float64 // bucket capacity == the per-hour budget
 	now     func() time.Time
 	// calls counts Allow invocations so pruning can run every pruneEvery
-	// calls rather than on a timer — no goroutine, no Stop to forget.
+	// calls rather than on a timer – no goroutine, no Stop to forget.
 	calls int
 }
 
@@ -56,7 +56,7 @@ func NewRateLimiter(perHour int) *RateLimiter {
 // NewRateLimiterPerMinute returns a limiter allowing perMinute requests per
 // minute per key, otherwise identical to NewRateLimiter. The anonymous
 // lookup endpoints (PLAN.md "Upload safety": "rate-limit ... anonymous
-// downloads/lookups per IP") need a per-minute rather than per-hour budget —
+// downloads/lookups per IP") need a per-minute rather than per-hour budget –
 // browsing fires lookups continuously, so the ceiling has to be generous and
 // fine-grained rather than a slow-refilling hourly pool.
 func NewRateLimiterPerMinute(perMinute int) *RateLimiter {
@@ -70,14 +70,14 @@ func NewRateLimiterPerMinute(perMinute int) *RateLimiter {
 
 // clientIP returns the address to rate-limit r by: the rightmost
 // X-Forwarded-For entry NOT inside a trusted proxy CIDR, when RemoteAddr
-// itself is inside one — the host portion of RemoteAddr otherwise.
+// itself is inside one – the host portion of RemoteAddr otherwise.
 //
 // A chain can have more than one trusted hop (e.g. a CDN in front of the
 // reference proxy), so this walks the header right-to-left rather than
 // trusting only the last entry: each proxy appends the peer address it
 // saw, so a trusted entry is a hop's own signature and gets skipped, while
 // the first entry that isn't inside any TrustedProxyCIDRs is whatever the
-// client (or the first untrusted hop) sent — the real caller. An entry
+// client (or the first untrusted hop) sent – the real caller. An entry
 // that doesn't parse as an IP (a garbage or blank token) ends the walk
 // with RemoteAddr: it sits where the client's address should be, and
 // everything left of it is whatever the client chose to send, so nothing
@@ -91,7 +91,7 @@ func NewRateLimiterPerMinute(perMinute int) *RateLimiter {
 // proxies (and, if one sits in front of them, a CDN's published ranges)
 // allowed to set it; a direct caller pretending to be one of them can't
 // forge RemoteAddr, so only requests that actually transited a trusted hop
-// get the header believed. Unset — the default — trusts no CIDR, so the
+// get the header believed. Unset – the default – trusts no CIDR, so the
 // header is always ignored and RemoteAddr wins even behind a real proxy;
 // this is a deliberate change from earlier versions, which trusted the
 // header unconditionally regardless of where the request came from
@@ -142,7 +142,7 @@ func (s *Server) clientIP(r *http.Request) string {
 // and inflating the bucket map for free. IPv4 has no equivalent
 // per-customer subnet convention here, so it stays keyed per address.
 //
-// Only the limiter key is masked — ip itself (used for logging or
+// Only the limiter key is masked – ip itself (used for logging or
 // display, where any is added later) must stay the exact address seen.
 // A value that doesn't parse as an IP (RemoteAddr's last-resort fallback
 // for a malformed peer address) is returned unchanged: there's no subnet
@@ -175,7 +175,7 @@ func (l *RateLimiter) Allow(key string) bool {
 // AllowN reports whether a request costing n tokens is permitted right now,
 // consuming all n from key's bucket if so, or none at all otherwise (WP-S8:
 // the batch lookup endpoint charges one token per entry instead of one per
-// request, and that charge has to be atomic — n separate Allow calls could
+// request, and that charge has to be atomic – n separate Allow calls could
 // interleave with another request's own spend on the same bucket).
 func (l *RateLimiter) AllowN(key string, n int) bool {
 	l.mu.Lock()
@@ -208,7 +208,7 @@ func (l *RateLimiter) AllowN(key string, n int) bool {
 
 // RetryAfter reports how long until key's bucket next holds a full token,
 // reading the same refill math Allow uses so a denial's Retry-After is
-// derived, never guessed. Read-only — it consumes nothing, so it is safe to
+// derived, never guessed. Read-only – it consumes nothing, so it is safe to
 // call right after a denied Allow without racing its own answer. A key with
 // no bucket yet, or one that already has a token, has nothing to wait for.
 func (l *RateLimiter) RetryAfter(key string) time.Duration {
@@ -216,7 +216,7 @@ func (l *RateLimiter) RetryAfter(key string) time.Duration {
 }
 
 // RetryAfterN is RetryAfter for a request costing n tokens: the wait until
-// key's bucket holds all n, which is what an AllowN denial has to report —
+// key's bucket holds all n, which is what an AllowN denial has to report –
 // a batch told to wait for one token would come straight back and be
 // refused again.
 func (l *RateLimiter) RetryAfterN(key string, n int) time.Duration {
@@ -256,14 +256,14 @@ func retryAfterSeconds(d time.Duration) int {
 	return secs
 }
 
-// setRetryAfter sets the Retry-After header in that format — the one place
+// setRetryAfter sets the Retry-After header in that format – the one place
 // its wire format is decided, so every 429 site agrees on it.
 func setRetryAfter(w http.ResponseWriter, d time.Duration) {
 	w.Header().Set("Retry-After", strconv.Itoa(retryAfterSeconds(d)))
 }
 
 // writeRateLimited writes a 429 whose Retry-After is limiter's own answer
-// for key, right after limiter denied it — the JSON shape for every
+// for key, right after limiter denied it – the JSON shape for every
 // endpoint that checks its limiter and renders straight to w, with no
 // apiError in between.
 func writeRateLimited(w http.ResponseWriter, limiter *RateLimiter, key, msg string) {
@@ -272,14 +272,14 @@ func writeRateLimited(w http.ResponseWriter, limiter *RateLimiter, key, msg stri
 }
 
 // rateLimitError builds the 429 apiError for a denied Allow, carrying an
-// honest Retry-After from limiter's own state for key — the shape for
+// honest Retry-After from limiter's own state for key – the shape for
 // every endpoint whose limiter check reports through an apiError rather
 // than writing to a ResponseWriter directly.
 func rateLimitError(limiter *RateLimiter, key, msg string) *apiError {
 	return &apiError{http.StatusTooManyRequests, msg, limiter.RetryAfter(key)}
 }
 
-// prune drops every bucket idle long enough to have refilled completely —
+// prune drops every bucket idle long enough to have refilled completely –
 // such a bucket is indistinguishable from a fresh one. Caller holds l.mu.
 func (l *RateLimiter) prune(now time.Time) {
 	idle := time.Duration(l.burst/l.rate*float64(time.Second)) + time.Second

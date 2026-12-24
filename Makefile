@@ -1,4 +1,4 @@
-# moansubs — common dev targets.
+# moansubs – common dev targets.
 #
 # Run `make help` for the full list.
 

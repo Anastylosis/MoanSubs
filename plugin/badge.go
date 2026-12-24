@@ -21,7 +21,7 @@ type badgeStatus struct {
 const maxBadgeScenes = 100
 
 // badge answers "does the server have subtitles for these scenes?" for a
-// wall of SceneCards in one exec invocation — the UI must never fire one
+// wall of SceneCards in one exec invocation – the UI must never fire one
 // process per card (PLAN.md step 5: batched lookups). Scenes without an
 // oshash, or that error individually, simply report no matches: a badge is
 // a hint, not a diagnostic, and one broken scene must not sink the wall.

@@ -9,7 +9,7 @@ import (
 )
 
 // Vote is one account's rating of one track (migration 0008, WP-C3). Voter
-// is the account's display name, resolved via a JOIN — VotesForTrack's
+// is the account's display name, resolved via a JOIN – VotesForTrack's
 // only consumers (GET /api/v1/subtitles/{id}/votes and `moansubs track
 // show`) both need a name to print or return, never the account id.
 type Vote struct {
@@ -24,9 +24,9 @@ type Vote struct {
 }
 
 // recomputeVoteCounts counts trackID's current up/down votes from
-// track_votes and writes them onto subtitle_tracks.up/down, inside tx —
+// track_votes and writes them onto subtitle_tracks.up/down, inside tx –
 // WP-C3 spec: "maintained in the same transaction as the vote upsert
-// (recompute the two counts for that track — cheap and never drifts)".
+// (recompute the two counts for that track – cheap and never drifts)".
 // Counting fresh on every write, rather than incrementing/decrementing a
 // running total, means a lost or duplicated update can never leave up/down
 // disagreeing with the rows that actually justify them.
@@ -42,8 +42,8 @@ func recomputeVoteCounts(ctx context.Context, tx pgx.Tx, trackID int64) (up, dow
 	return up, down, nil
 }
 
-// UpsertVote records accountID's vote on trackID — insert on a first vote,
-// overwrite on a re-vote (WP-C3: "re-vote flips counts") — then recomputes
+// UpsertVote records accountID's vote on trackID – insert on a first vote,
+// overwrite on a re-vote (WP-C3: "re-vote flips counts") – then recomputes
 // and returns the track's refreshed up/down counts, all in one transaction.
 // reason/note are exactly what the caller validated and wants stored; pass
 // nil for either when there is none.
@@ -82,7 +82,7 @@ func (s *Store) UpsertVote(ctx context.Context, trackID, accountID int64, value 
 }
 
 // RetractVote deletes accountID's vote on trackID, if any, and recomputes
-// up/down regardless — idempotent, per WP-C3 spec: "DELETE with no
+// up/down regardless – idempotent, per WP-C3 spec: "DELETE with no
 // existing vote -> 204 anyway (idempotent), counts recomputed".
 func (s *Store) RetractVote(ctx context.Context, trackID, accountID int64) (up, down int, err error) {
 	tx, err := s.pool.Begin(ctx)
@@ -114,7 +114,7 @@ func (s *Store) RetractVote(ctx context.Context, trackID, accountID int64) (up, 
 }
 
 // VotesForTrack returns every vote cast on trackID, newest (most recently
-// cast or changed) first — the shared source data behind both `moansubs
+// cast or changed) first – the shared source data behind both `moansubs
 // track show`'s "votes with reasons and notes" and
 // GET /api/v1/subtitles/{id}/votes, which derives its reason counts and
 // capped note list from this same list in Go rather than two more SQL
@@ -147,7 +147,7 @@ func (s *Store) VotesForTrack(ctx context.Context, trackID int64) ([]Vote, error
 }
 
 // VotesByAccountForTracks returns accountID's own vote on each of
-// trackIDs that has one, keyed by track id — the release page's per-track
+// trackIDs that has one, keyed by track id – the release page's per-track
 // "your vote: ▲/▼" state (WP-C5), fetched in one query rather than one per
 // track on a page that can list several.
 func (s *Store) VotesByAccountForTracks(ctx context.Context, accountID int64, trackIDs []int64) (map[int64]Vote, error) {
@@ -196,7 +196,7 @@ type FlaggedTrack struct {
 
 // ListFlaggedTracks returns active tracks needing operator attention:
 // either down >= minDown AND down > up (net-negative once seriously
-// downvoted), or carrying any spam vote regardless of counts — WP-C3
+// downvoted), or carrying any spam vote regardless of counts – WP-C3
 // spec draws the spam line separately and lower, since one credible spam
 // report is a much lower bar than a merely mediocre subtitle. Withdrawn
 // tracks are excluded: a takedown is already the operator's resolution,
@@ -234,7 +234,7 @@ func (s *Store) ListFlaggedTracks(ctx context.Context, minDown int) ([]FlaggedTr
 }
 
 // CountFlaggedTracks returns how many active tracks ListFlaggedTracks(minDown)
-// would list, without fetching the rows themselves — /admin index's flagged
+// would list, without fetching the rows themselves – /admin index's flagged
 // count (WP-C7b). Shares ListFlaggedTracks's exact predicate so the number
 // there can never drift from what /mod/flagged actually shows.
 func (s *Store) CountFlaggedTracks(ctx context.Context, minDown int) (int, error) {

@@ -74,7 +74,7 @@ func TestMatch_FindsUploadedReleaseByName(t *testing.T) {
 	}
 
 	// Query with a differently-junked name for the same content plus the
-	// same duration — the exact level-5 situation: no phash, oshash miss.
+	// same duration – the exact level-5 situation: no phash, oshash miss.
 	resp = doPostJSON(t, ts, "/api/v1/match", map[string]any{
 		"stem":        "thehousenextdoor2024 - The Reluctant Dog Sitter - Compressed",
 		"duration_ms": int64(3541000),
@@ -132,7 +132,7 @@ func TestMatch_FindsUploadedReleaseByName(t *testing.T) {
 // WP-A7: two stored releases share title, stem prefix and duration and
 // differ only in release_date. A query that carries the date matching one
 // of them must rank that one first, and the other must carry a "date
-// mismatch" reason — the discriminator studios' lazy titling defeats.
+// mismatch" reason – the discriminator studios' lazy titling defeats.
 func TestMatch_DateDiscriminatesSameTitleSameRuntime(t *testing.T) {
 	ts, _, token := newTestServer(t)
 
@@ -267,7 +267,7 @@ func TestMatch_RecordsLookupAndHitStats(t *testing.T) {
 
 // -- retrieval key caps (WP-S8) ---------------------------------------------
 
-// An over-long name/stem is truncated like /search's own q, not rejected —
+// An over-long name/stem is truncated like /search's own q, not rejected –
 // a client with an unusually long filename should still get a scored
 // comparison on what fits.
 func TestHandleMatch_OverlongStemIsAcceptedNotRejected(t *testing.T) {
@@ -283,7 +283,7 @@ func TestHandleMatch_OverlongStemIsAcceptedNotRejected(t *testing.T) {
 }
 
 // matchRetrievalKeys and rarest cap what is looked up at MaxSearchQueryTokens even when the
-// input tokenizes to far more than that — the retrieval query must never
+// input tokenizes to far more than that – the retrieval query must never
 // grow with an attacker-chosen name's token density.
 func TestMatchRetrievalKeys_CapsTokensAndCodes(t *testing.T) {
 	words := make([]string, MaxSearchQueryTokens*3)
@@ -379,7 +379,7 @@ func TestServerCreatorNames_CachedWithinTTL(t *testing.T) {
 	}
 }
 
-// A release uploaded without metadata must never surface from name match —
+// A release uploaded without metadata must never surface from name match –
 // it has nothing to match on (and its uploader said nothing about names).
 func TestMatch_MetadatalessReleaseInvisible(t *testing.T) {
 	ts, _, token := newTestServer(t)

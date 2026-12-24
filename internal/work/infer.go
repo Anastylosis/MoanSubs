@@ -1,5 +1,5 @@
 // Package work infers which releases are the same video in different
-// encodes or cuts. It is pure: no database, no network, no clock — every
+// encodes or cuts. It is pure: no database, no network, no clock – every
 // function takes what it needs and returns a candidate with the reason it
 // was proposed, so the caller decides what to do with it.
 //
@@ -27,7 +27,7 @@ const (
 	SignalStashID = "stash-id"
 	// SignalSubtitleOverlap: their subtitles share many identical lines.
 	// The answer for files with no stash-box entry, needing no external
-	// service and no API key — only the corpus the node already holds.
+	// service and no API key – only the corpus the node already holds.
 	SignalSubtitleOverlap = "subtitle-overlap"
 	// SignalNameDuration: normalised names match and runtimes are close.
 	// Weakest; proposes for review, never links on its own.
@@ -35,7 +35,7 @@ const (
 )
 
 // Candidate is one proposed grouping. Confidence is comparable only within
-// a signal — a 0.9 name match is not evidence of the same strength as a
+// a signal – a 0.9 name match is not evidence of the same strength as a
 // 0.9 subtitle overlap.
 type Candidate struct {
 	ReleaseA   int64
@@ -103,7 +103,7 @@ func distinctLines(cues []string) map[string]struct{} {
 }
 
 // Overlap reports how many distinct lines two cue lists share, and that
-// count as a fraction of the smaller list — the fraction that matters,
+// count as a fraction of the smaller list – the fraction that matters,
 // since a 600-cue track fully containing a 200-cue one is strong evidence
 // even though it is only a third of the larger.
 func Overlap(a, b []string) (shared int, fraction float64) {
@@ -175,7 +175,7 @@ const MaxNameDurationDeltaMs int64 = 60_000
 // SuggestedOffsetMs is the correction to show a human for playing a track
 // authored against `from` on the release `to`. It is the runtime
 // difference, which is right only when the extra footage sits at the head
-// — true for the case that motivated this, but a guess in general, which
+// – true for the case that motivated this, but a guess in general, which
 // is why it is stored as OffsetDurationDelta and never applied unasked.
 func SuggestedOffsetMs(fromDurationMs, toDurationMs int64) int64 {
 	return toDurationMs - fromDurationMs

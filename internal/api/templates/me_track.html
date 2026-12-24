@@ -18,8 +18,8 @@
   <input type="text" id="kind_label" name="kind_label" value="{{.KindLabel}}" maxlength="40">
   <h3>Authorship</h3>
   <label class="check"><input type="radio" name="authorship" value="shared"{{if eq .Authorship "shared"}} checked{{end}}> I'm sharing a file I found</label>
-  <label class="check"><input type="radio" name="authorship" value="credited"{{if eq .Authorship "credited"}} checked{{end}}> I made this — credit me</label>
-  <label class="check"><input type="radio" name="authorship" value="uncredited"{{if eq .Authorship "uncredited"}} checked{{end}}> I made this — don't credit me</label>
+  <label class="check"><input type="radio" name="authorship" value="credited"{{if eq .Authorship "credited"}} checked{{end}}> I made this – credit me</label>
+  <label class="check"><input type="radio" name="authorship" value="uncredited"{{if eq .Authorship "uncredited"}} checked{{end}}> I made this – don't credit me</label>
   {{if .Detected}}<p class="hint">Detected as machine-made from the file itself, so it is labelled that way.</p>
   {{else if .Declared}}<p class="hint">Labelled AI-generated because you said so. That can't be taken back.</p>
   {{else}}<label class="check"><input type="checkbox" name="generated" value="on"> This subtitle is AI-generated <span class="opt">can't be taken back</span></label>{{end}}

@@ -34,7 +34,7 @@ func TestStore_DumpReleasesAfter_ExcludesWithdrawn(t *testing.T) {
 }
 
 // TestStore_DumpReleasesAfter_Paging exercises the id > afterID cursor the
-// same way SubtitleTracksAfter's test does — a full walk in small batches
+// same way SubtitleTracksAfter's test does – a full walk in small batches
 // must see every row exactly once, in ascending id order.
 func TestStore_DumpReleasesAfter_Paging(t *testing.T) {
 	s := openTestStore(t)
@@ -78,7 +78,7 @@ func TestStore_DumpReleasesAfter_Paging(t *testing.T) {
 // TestStore_DumpTracksAfter_ExcludesWithdrawn covers both ways a track can
 // be hidden from a dump: withdrawn on its own, and withdrawn only via its
 // release (WithdrawRelease's cascade, or a track uploaded after the release
-// was already withdrawn — the join, not just the track's own withdrawn_at,
+// was already withdrawn – the join, not just the track's own withdrawn_at,
 // is what has to catch that second case).
 func TestStore_DumpTracksAfter_ExcludesWithdrawn(t *testing.T) {
 	s := openTestStore(t)
@@ -105,7 +105,7 @@ func TestStore_DumpTracksAfter_ExcludesWithdrawn(t *testing.T) {
 		t.Fatalf("WithdrawTrack: %v", err)
 	}
 
-	// Uploaded to a release that gets withdrawn afterwards — the cascade
+	// Uploaded to a release that gets withdrawn afterwards – the cascade
 	// covers this, but the dump query's own join must too, independent of
 	// the cascade having run.
 	underWithdrawnRelease, err := s.CreateSubtitleTrack(ctx, SubtitleTrack{ReleaseID: withdrawnRelease, Lang: "en", Body: "1\n00:00:01,000 --> 00:00:02,000\nyo\n\n"})
@@ -128,7 +128,7 @@ func TestStore_DumpTracksAfter_ExcludesWithdrawn(t *testing.T) {
 
 // TestStore_DumpTracksAfter_UploaderName confirms the LEFT JOIN surfaces the
 // uploader's account name (never the id, never the token) for a credited
-// track and stays nil for uploader-less tracks — exactly the two shapes
+// track and stays nil for uploader-less tracks – exactly the two shapes
 // moansubs dump has to handle; the shared/uncredited case is covered by
 // TestStore_DumpTracksAfter_UploaderNameOnlyWhenCredited below.
 func TestStore_DumpTracksAfter_UploaderName(t *testing.T) {
@@ -176,7 +176,7 @@ func TestStore_DumpTracksAfter_UploaderName(t *testing.T) {
 
 // TestStore_DumpTracksAfter_UploaderNameOnlyWhenCredited pins WP-S2's fix:
 // the dump's LEFT JOIN must not surface an uploader's name unless authorship
-// is "credited" — "shared" is not an authorship claim, and "uncredited"
+// is "credited" – "shared" is not an authorship claim, and "uncredited"
 // must never surface on any public surface, dump lines included (API.md).
 // Also checks Authorship/DeclaredGenerated scan through DumpTrack intact,
 // and that a stored "uncredited" comes back as "shared": the dump is public,
@@ -241,7 +241,7 @@ func TestStore_DumpTracksAfter_UploaderNameOnlyWhenCredited(t *testing.T) {
 // TestStore_DumpTracksAfter_NeverEmitsUncreditedAuthorship pins the public
 // dump's stricter rule directly: unlike every other reader, which is
 // allowed to see "uncredited" as long as it doesn't surface an uploader's
-// name, the dump must never emit the value "uncredited" at all — it is a
+// name, the dump must never emit the value "uncredited" at all – it is a
 // public, redistributable export, and CLAUDE.md says the label itself must
 // never appear on any public response.
 func TestStore_DumpTracksAfter_NeverEmitsUncreditedAuthorship(t *testing.T) {

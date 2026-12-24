@@ -37,7 +37,7 @@ func TestStore_CreateAccountAndGetByTokenHash(t *testing.T) {
 	}
 	// The plaintext token itself must never be recoverable from storage.
 	if got.TokenHash == token {
-		t.Error("stored token_hash equals the plaintext token — token was not hashed")
+		t.Error("stored token_hash equals the plaintext token – token was not hashed")
 	}
 }
 
@@ -54,7 +54,7 @@ func TestStore_GetAccountByTokenHash_WrongTokenNotFound(t *testing.T) {
 	}
 }
 
-// Two accounts must never collide on a generated token — this is a coarse
+// Two accounts must never collide on a generated token – this is a coarse
 // sanity check on crypto/rand wiring, not a birthday-bound proof.
 func TestStore_CreateAccount_TokensAreDistinct(t *testing.T) {
 	s := openTestStore(t)
@@ -205,7 +205,7 @@ func TestHashPassword_DistinctSaltsForSamePassword(t *testing.T) {
 		t.Fatalf("HashPassword: %v", err)
 	}
 	if h1 == h2 {
-		t.Error("two HashPassword calls on the same password produced identical output — salt is not random")
+		t.Error("two HashPassword calls on the same password produced identical output – salt is not random")
 	}
 }
 
@@ -462,7 +462,7 @@ func TestStore_CreateAdminAccount_CreatesWithAdminRoleAtomically(t *testing.T) {
 }
 
 // CreateAdminAccount must not leave a stray role=admin row behind when the
-// name is already taken — ErrNameTaken and a clean rollback, same as
+// name is already taken – ErrNameTaken and a clean rollback, same as
 // CreateAccountWithPassword.
 func TestStore_CreateAdminAccount_NameTaken(t *testing.T) {
 	s := openTestStore(t)
@@ -530,7 +530,7 @@ func TestStore_AccountDetail_NotFound(t *testing.T) {
 
 // TestStore_PurgeAccount_WithdrawsDisablesAndKillsSessions is WP-P10's named
 // test: PurgeAccount's one tx does everything the old three-statement purge
-// did — and, unlike it, also removes the account's release_stash_ids rows,
+// did – and, unlike it, also removes the account's release_stash_ids rows,
 // so a stash id it maliciously attached stops making the release a
 // "stash" match the moment it's purged.
 func TestStore_PurgeAccount_WithdrawsDisablesAndKillsSessions(t *testing.T) {
@@ -610,7 +610,7 @@ func TestStore_PurgeAccount_WithdrawsDisablesAndKillsSessions(t *testing.T) {
 		t.Fatalf("StashIDsByReleaseIDs: %v", err)
 	}
 	if len(stashIDs[releaseID]) != 0 {
-		t.Errorf("StashIDsByReleaseIDs after purge = %+v, want none — the purged account's ids must be gone", stashIDs[releaseID])
+		t.Errorf("StashIDsByReleaseIDs after purge = %+v, want none – the purged account's ids must be gone", stashIDs[releaseID])
 	}
 
 	// The whole point (WP-P10 finding): a lookup by that stash id must no

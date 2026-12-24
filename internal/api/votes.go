@@ -16,7 +16,7 @@ import (
 )
 
 // validVoteReasons mirrors migration 0008's CHECK constraint on
-// track_votes.reason — kept in sync by hand, same as any Go/SQL constraint
+// track_votes.reason – kept in sync by hand, same as any Go/SQL constraint
 // pair in this codebase, so a bad reason 400s here instead of surfacing as
 // an opaque constraint-violation 500 from the database.
 var validVoteReasons = map[string]bool{
@@ -54,7 +54,7 @@ type voteResponse struct {
 }
 
 // hasControlChar reports whether s contains any control character (rune <
-// 0x20) — factored out of validateVoteNote so upload metadata caps
+// 0x20) – factored out of validateVoteNote so upload metadata caps
 // (subtitles.go, WP-P3: title/stem/studio/performers) reject the same class
 // of input rather than duplicating the loop. A NUL byte is the case that
 // matters most in practice: unlike a bare `text` column, which stores it
@@ -70,8 +70,8 @@ func hasControlChar(s string) bool {
 }
 
 // validateVoteNote trims raw and rejects any control character (rune <
-// 0x20) — WP-C3 spec: "note plain text ... reject any rune < 0x20 except
-// none (no newlines — the note is one line)" — and enforces the same
+// 0x20) – WP-C3 spec: "note plain text ... reject any rune < 0x20 except
+// none (no newlines – the note is one line)" – and enforces the same
 // 300-character cap the schema's CHECK constraint holds. Returns nil for
 // an empty note: "not sent" and "sent empty" are the same "no note" case,
 // same convention as subtitles.go's optString.
@@ -91,7 +91,7 @@ func validateVoteNote(raw string) (*string, error) {
 
 // validateVoteRequest checks value/reason/note together: value must be
 // exactly 1 or -1, reason is required (and must be one of the closed
-// vocabulary) on a downvote, dropped silently on an upvote — WP-C3 spec:
+// vocabulary) on a downvote, dropped silently on an upvote – WP-C3 spec:
 // "reason on an upvote is dropped silently (not an error)".
 func validateVoteRequest(req voteRequest) (value int16, reason, note *string, err error) {
 	if req.Value != 1 && req.Value != -1 {
@@ -122,7 +122,7 @@ func validateVoteRequest(req voteRequest) (value int16, reason, note *string, er
 // spent on, or something a stranger should learn anything about via the
 // public votes listing. Returns the apiError to report rather than writing
 // one directly, so it works from castVote/retractVote too (WP-C5), which
-// have no ResponseWriter of their own — a JSON handler renders it as a
+// have no ResponseWriter of their own – a JSON handler renders it as a
 // body, the web vote form as a re-rendered page.
 func (s *Server) trackForVote(ctx context.Context, id int64) (*store.SubtitleTrack, *apiError) {
 	track, err := s.Store.GetSubtitleTrack(ctx, id)
@@ -148,8 +148,8 @@ func (s *Server) trackForVote(ctx context.Context, id int64) (*store.SubtitleTra
 	return track, nil
 }
 
-// castVote is PUT /api/v1/subtitles/{id}/vote's whole core — rate limit,
-// validate, look up the track, refuse a self-vote, upsert — pulled out so
+// castVote is PUT /api/v1/subtitles/{id}/vote's whole core – rate limit,
+// validate, look up the track, refuse a self-vote, upsert – pulled out so
 // the web vote form's up/down path (WP-C5, POST /release/{id}/vote) runs
 // exactly the same rules rather than a second copy of them, the same shape
 // subtitles.go's ingest is shared between the JSON and web upload paths.
@@ -169,7 +169,7 @@ func (s *Server) castVote(ctx context.Context, account *store.Account, trackID i
 		return nil, aerr
 	}
 	// A mirror-imported track (uploader_id NULL) has no uploader to protect
-	// from itself — anyone may vote on it (WP-C3 spec).
+	// from itself – anyone may vote on it (WP-C3 spec).
 	if track.UploaderID != nil && *track.UploaderID == account.ID {
 		return nil, &apiError{http.StatusBadRequest, "cannot vote on your own upload", 0}
 	}
@@ -239,7 +239,7 @@ func (s *Server) handleVotePut(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleVoteDelete implements DELETE /api/v1/subtitles/{id}/vote (WP-C3):
-// retracts the caller's own vote, if any — idempotent, so no existing vote
+// retracts the caller's own vote, if any – idempotent, so no existing vote
 // is still a 204, not a 404.
 func (s *Server) handleVoteDelete(w http.ResponseWriter, r *http.Request) {
 	id, err := strconv.ParseInt(r.PathValue("id"), 10, 64)
@@ -282,7 +282,7 @@ type votesResponse struct {
 const maxVoteNotesReturned = 50
 
 // handleListVotes implements GET /api/v1/subtitles/{id}/votes (WP-C3):
-// public, no auth — counts by reason plus the notes (with voter name),
+// public, no auth – counts by reason plus the notes (with voter name),
 // newest first, capped at 50, notes-only entries with a non-empty note.
 // up/down come straight from the track row (store.UpsertVote/RetractVote
 // keep it current) rather than a second aggregate query.

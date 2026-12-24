@@ -43,7 +43,7 @@ func TestParse_BasicVTT(t *testing.T) {
 }
 
 // The WEBVTT header, cue numbers and NOTE blocks are not timestamp lines, so
-// the timestamp-anchored parser drops them for free — this IS the
+// the timestamp-anchored parser drops them for free – this IS the
 // sanitization PLAN.md describes.
 func TestParse_SkipsHeaderCueNumbersAndNoteBlocks(t *testing.T) {
 	src := "WEBVTT\n\n" +
@@ -380,7 +380,7 @@ func TestSanitize_EmptiedLineDoesNotSplitTheCue(t *testing.T) {
 func TestParse_TimingLineInsideBodyStartsNewCue(t *testing.T) {
 	// A cue body that happens to contain a well-formed timing line (as real
 	// SRT files with a missing blank separator do) must split there, exactly
-	// as ffmpeg's demuxer and every WebVTT parser would split it — otherwise
+	// as ffmpeg's demuxer and every WebVTT parser would split it – otherwise
 	// the node's cue count and timing math disagree with what viewers see.
 	src := "00:00:01,000 --> 00:00:02,000\nhello\n00:00:03,000 --> 00:00:04,000\nworld\n"
 	cues, err := Parse([]byte(src))
@@ -427,7 +427,7 @@ func TestSanitize_UnicodeWhitespaceOnlyLineDoesNotSplitCue(t *testing.T) {
 	// The raw line is NBSP followed by a bare "<": not blank going into
 	// the body loop (the "<" is a real character), so it survives to
 	// sanitizeText, which drops the "<" and leaves a line holding only NBSP
-	// — Unicode-whitespace but not in RE2's ASCII-only \s, so blankLineRe
+	// – Unicode-whitespace but not in RE2's ASCII-only \s, so blankLineRe
 	// never collapsed it. The line then survived sanitization, got rendered
 	// verbatim, and Parse's own (Unicode-aware) blank check truncated the
 	// cue on re-parse.
@@ -452,7 +452,7 @@ func TestSanitize_UnicodeWhitespaceOnlyLineDoesNotSplitCue(t *testing.T) {
 func TestSanitize_UnicodeWhitespacePlusControlCharLineDoesNotSplitCue(t *testing.T) {
 	// A line combining a Unicode-whitespace rune with a stripped control
 	// character: after collapseControlChars removes \x07, only U+3000 is
-	// left — same failure mode as above, reached via a different input shape.
+	// left – same failure mode as above, reached via a different input shape.
 	src := "1\n00:00:01,000 --> 00:00:02,000\na\n　\x07\nb\n"
 	cues, err := Parse([]byte(src))
 	if err != nil {

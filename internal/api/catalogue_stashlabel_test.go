@@ -15,7 +15,7 @@ func TestStashLabel_MatchesEveryDefaultEndpoint(t *testing.T) {
 	}
 	for _, e := range DefaultStashEndpoints {
 		if _, ok := want[e]; !ok {
-			t.Errorf("default endpoint %q has no expected label — add one here and in stashLabel", e)
+			t.Errorf("default endpoint %q has no expected label – add one here and in stashLabel", e)
 			continue
 		}
 		if got := stashLabel(e); got != want[e] {

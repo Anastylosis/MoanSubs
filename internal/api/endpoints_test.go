@@ -53,7 +53,7 @@ func TestParseStashEndpoints_Wildcard(t *testing.T) {
 	}
 }
 
-// Entries are normalized on the way in — the whole point of parsing through
+// Entries are normalized on the way in – the whole point of parsing through
 // hash.NormalizeStashEndpoint is that the allow-list and the upload values
 // checked against it agree on spelling.
 func TestParseStashEndpoints_NormalizesEntries(t *testing.T) {

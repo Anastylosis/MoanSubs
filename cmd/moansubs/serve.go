@@ -316,7 +316,7 @@ var serveCmd = &cobra.Command{
 			publicURL = strings.TrimSuffix(u.Scheme+"://"+u.Host, "/")
 		}
 
-		// Unset (the default) hides the front page's dump link entirely —
+		// Unset (the default) hides the front page's dump link entirely –
 		// publishing a dump is an out-of-band operator choice (WP-C2,
 		// deploy/README.md), not something this server does on its own.
 		dumpURL := os.Getenv("MOANSUBS_DUMP_URL")
@@ -378,7 +378,7 @@ var serveCmd = &cobra.Command{
 		// Search-engine indexing is off by default: /robots.txt disallows
 		// everything and the catalogue pages send noindex, which is what
 		// this node has always done. MOANSUBS_INDEXABLE=true opens the
-		// public catalogue and lets the major crawlers past the age gate —
+		// public catalogue and lets the major crawlers past the age gate –
 		// see MANUAL.md, including what that second part trades away.
 		indexable := false
 		if v := os.Getenv("MOANSUBS_INDEXABLE"); v != "" {
@@ -546,7 +546,7 @@ var serveCmd = &cobra.Command{
 		// Stats.Run flushes the in-memory lookup counters to the stats
 		// table every api.StatsFlushInterval, and once more when ctx is
 		// cancelled (WP-A2). A WaitGroup so both exit paths below can wait
-		// for that final flush to land before returning — s.Close() is
+		// for that final flush to land before returning – s.Close() is
 		// deferred above and would otherwise race closing the pool against
 		// a flush still in flight.
 		var statsWG sync.WaitGroup
@@ -598,8 +598,8 @@ func init() {
 	rootCmd.AddCommand(serveCmd)
 }
 
-// adminPasswordAlphabet mirrors invite.go's inviteCodeAlphabet reasoning —
-// no look-alike characters — for a password an operator has to actually
+// adminPasswordAlphabet mirrors invite.go's inviteCodeAlphabet reasoning –
+// no look-alike characters – for a password an operator has to actually
 // type once, off a container log, before changing it.
 const adminPasswordAlphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
@@ -626,7 +626,7 @@ func randomPassword(n int) (string, error) {
 }
 
 // bootstrapAdmin creates the node's first admin account when none exists
-// yet (WP-C8). The trigger is "no admin exists", not "first run" — a node
+// yet (WP-C8). The trigger is "no admin exists", not "first run" – a node
 // that already has an admin (from a previous start, or hand-created with
 // `account role`) always no-ops here, silently and without a query beyond
 // the one existence check. serve's RunE calls this once after migrations,
@@ -638,7 +638,7 @@ func randomPassword(n int) (string, error) {
 //
 // name is MOANSUBS_ADMIN_NAME's value, or "" for the default ("admin").
 // The generated password and API token are printed to out with fmt.Fprintf
-// — not the logger — exactly once, so they appear as plain lines rather
+// – not the logger – exactly once, so they appear as plain lines rather
 // than a leveled/timestamped log entry, and never again after this call
 // returns created=true.
 func bootstrapAdmin(ctx context.Context, s *store.Store, name string, enabled bool, out io.Writer) (created bool, err error) {
@@ -658,7 +658,7 @@ func bootstrapAdmin(ctx context.Context, s *store.Store, name string, enabled bo
 	}
 
 	if _, err := s.GetAccountByName(ctx, name); err == nil {
-		// A non-admin account already holds this name — an admin account
+		// A non-admin account already holds this name – an admin account
 		// would have been caught by HasAdmin above, so this is a genuine
 		// collision, not the account we're about to create. Refuse rather
 		// than silently promoting or overwriting someone else's account.

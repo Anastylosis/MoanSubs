@@ -12,14 +12,14 @@ import (
 )
 
 // ErrInviteInvalid is CreateInvitedAccount's sentinel for "this code does
-// not currently redeem" — missing, disabled, expired, and exhausted all
+// not currently redeem" – missing, disabled, expired, and exhausted all
 // collapse to the same outcome from a registrant's point of view (WP-C7a
 // spec: "0 rows → 403 invite code is not valid").
 var ErrInviteInvalid = errors.New("store: invite code is not valid")
 
 // Invite is one registration code (migration 0009): a capability token
 // like the session id in migration 0007, not a secret like an account
-// token — a member hands the code itself to a friend, so it is stored and
+// token – a member hands the code itself to a friend, so it is stored and
 // returned as-is, never hashed.
 type Invite struct {
 	Code       string
@@ -38,7 +38,7 @@ type InvitedMember struct {
 	JoinedAt time.Time
 }
 
-// InviteWithCreator is one invite plus its creator's name — the CLI's
+// InviteWithCreator is one invite plus its creator's name – the CLI's
 // node-wide `invite list` (no --for) needs to say who minted each code,
 // since the code alone doesn't.
 type InviteWithCreator struct {
@@ -54,7 +54,7 @@ const inviteCodeLen = 12
 
 // generateInviteCode returns a fresh inviteCodeLen-character code drawn
 // uniformly from inviteCodeAlphabet. Rejection sampling (rather than a
-// plain modulo) keeps every character equally likely — the alphabet's 58
+// plain modulo) keeps every character equally likely – the alphabet's 58
 // symbols don't evenly divide 256, so a naive `% len(alphabet)` would
 // favor the low end of it.
 func generateInviteCode() (string, error) {
@@ -73,7 +73,7 @@ func generateInviteCode() (string, error) {
 	return string(out), nil
 }
 
-// CreateInvite mints an arbitrary invite code attributed to createdBy —
+// CreateInvite mints an arbitrary invite code attributed to createdBy –
 // both the operator's admin-minted codes (CLI `invite create`) and an
 // account's own self-minted code from POST /me/invites (WP-C7c,
 // handleCreateInvite) go through this. maxUses nil means unlimited;
@@ -103,12 +103,12 @@ type inviteBudgetQuerier interface {
 
 // inviteBudgetCounts is InviteBudget's raw accounting query: uploads (new
 // tracks only, or one-click reverts would earn invites),
-// minted (every code accountID has ever created, active or not — an
+// minted (every code accountID has ever created, active or not – an
 // admin-minted code attributed `--for` this account counts too;
 // CreateInvite doesn't distinguish who ran it, and re-deriving
 // "self-minted only" would need a column this schema doesn't have;
 // documented in MANUAL.md/SECURITY.md), and unusedActive (the subset
-// still redeemable — enabled, unexpired, under max_uses, the same gate
+// still redeemable – enabled, unexpired, under max_uses, the same gate
 // createInvitedAccount's UPDATE enforces).
 func inviteBudgetCounts(ctx context.Context, q inviteBudgetQuerier, accountID int64) (uploads, minted, unusedActive int, err error) {
 	err = q.QueryRow(ctx, `
@@ -135,7 +135,7 @@ func inviteBudgetCounts(ctx context.Context, q inviteBudgetQuerier, accountID in
 }
 
 // inviteBudgetArithmetic turns inviteBudgetCounts' raw numbers into
-// earned/available — the one formula InviteBudget and
+// earned/available – the one formula InviteBudget and
 // CreateInviteWithinBudget both compute from, so a change to it can never
 // land in only one of them.
 //
@@ -169,7 +169,7 @@ func inviteBudgetArithmetic(uploads, minted, unusedActive, initial, perUploads, 
 //
 // uploads is also returned since /me's budget line shows it alongside the
 // derived numbers (WP-C7c spec: "Uploads counted"). This is a plain read
-// outside any transaction — the point-in-time display on /me, not the
+// outside any transaction – the point-in-time display on /me, not the
 // gate that actually mints (CreateInviteWithinBudget).
 func (s *Store) InviteBudget(ctx context.Context, accountID int64, initial, perUploads, capLimit int) (earned, minted, unusedActive, available, uploads int, err error) {
 	uploads, minted, unusedActive, err = inviteBudgetCounts(ctx, s.pool, accountID)
@@ -258,7 +258,7 @@ func (s *Store) GetInvite(ctx context.Context, code string) (*Invite, error) {
 }
 
 // InvitesByCreator returns every invite accountID has created, newest
-// first — the data behind /me's invite table and `invite list --for`.
+// first – the data behind /me's invite table and `invite list --for`.
 func (s *Store) InvitesByCreator(ctx context.Context, accountID int64) ([]Invite, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT code, created_by, max_uses, uses, expires_at, disabled_at, created_at
@@ -283,7 +283,7 @@ func (s *Store) InvitesByCreator(ctx context.Context, accountID int64) ([]Invite
 }
 
 // ListInvitesWithCreators returns every invite on the node, newest first,
-// joined to its creator's name — `invite list` with no --for, an
+// joined to its creator's name – `invite list` with no --for, an
 // operator's node-wide view.
 func (s *Store) ListInvitesWithCreators(ctx context.Context) ([]InviteWithCreator, error) {
 	rows, err := s.pool.Query(ctx, `
@@ -310,7 +310,7 @@ func (s *Store) ListInvitesWithCreators(ctx context.Context) ([]InviteWithCreato
 }
 
 // CountPendingInvites returns how many invite codes are currently
-// redeemable — enabled, unexpired, under their use limit — /admin index's
+// redeemable – enabled, unexpired, under their use limit – /admin index's
 // "pending invites" count (WP-C7b). Shares createInvitedAccount's exact
 // redemption gate as a plain SELECT so the count can never disagree with
 // what actually redeems.
@@ -327,7 +327,7 @@ func (s *Store) CountPendingInvites(ctx context.Context) (int, error) {
 	return n, nil
 }
 
-// DisableInvite marks code disabled. Idempotent — disabling an
+// DisableInvite marks code disabled. Idempotent – disabling an
 // already-disabled code, or one that doesn't exist, is not an error, the
 // same "the end state is already true" reasoning as DeleteSession. Callers
 // that need to distinguish "no such code" (404) from "already off" call
@@ -342,7 +342,7 @@ func (s *Store) DisableInvite(ctx context.Context, code string) error {
 }
 
 // MembersInvitedBy returns every account whose invited_by is accountID,
-// oldest first — /me's "members you invited" list.
+// oldest first – /me's "members you invited" list.
 func (s *Store) MembersInvitedBy(ctx context.Context, accountID int64) ([]InvitedMember, error) {
 	rows, err := s.pool.Query(ctx,
 		`SELECT name, created_at FROM accounts WHERE invited_by = $1 ORDER BY created_at`, accountID)
@@ -368,8 +368,8 @@ func (s *Store) MembersInvitedBy(ctx context.Context, accountID int64) ([]Invite
 // CreateInvitedAccount is CreateAccount's invite-gated variant: redeeming
 // the code and creating the account happen in one transaction (WP-C7a
 // spec), so a code can never be consumed by a registration that then
-// fails on a taken name. The UPDATE's WHERE clause is the whole gate —
-// enabled, unexpired, under max_uses — and doing that check as part of
+// fails on a taken name. The UPDATE's WHERE clause is the whole gate –
+// enabled, unexpired, under max_uses – and doing that check as part of
 // the row write rather than a separate SELECT is what makes two
 // concurrent redemptions of a max_uses=1 code resolve to exactly one
 // winner: Postgres serializes the second UPDATE behind the first's
@@ -412,11 +412,11 @@ func (s *Store) CreateInvitedAccountWithPassword(ctx context.Context, name, code
 }
 
 // createInvitedAccount is CreateInvitedAccount and
-// CreateInvitedAccountWithPassword's shared core — redeeming the code and
+// CreateInvitedAccountWithPassword's shared core – redeeming the code and
 // creating the account happen in one transaction (WP-C7a spec), so a code
 // can never be consumed by a registration that then fails on a taken name.
-// The UPDATE's WHERE clause is the whole redemption gate — enabled,
-// unexpired, under max_uses — and doing that check as part of the row
+// The UPDATE's WHERE clause is the whole redemption gate – enabled,
+// unexpired, under max_uses – and doing that check as part of the row
 // write rather than a separate SELECT is what makes two concurrent
 // redemptions of a max_uses=1 code resolve to exactly one winner: Postgres
 // serializes the second UPDATE behind the first's commit, then

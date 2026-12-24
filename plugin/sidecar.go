@@ -18,7 +18,7 @@ import (
 //
 // Regional tags lose their region: pt-BR becomes pt, and the caller is told
 // (Normalized) so the UI can say so. Two variants of the same base language
-// cannot coexist as sidecars — the conflict check in SidecarPath handles
+// cannot coexist as sidecars – the conflict check in SidecarPath handles
 // that side.
 type CaptionLang struct {
 	// Base is the bare subtag written into the filename, e.g. "pt".
@@ -62,7 +62,7 @@ func SidecarPath(scenePath string, lang CaptionLang) string {
 }
 
 // WriteSidecar writes body next to the scene file. It refuses to overwrite
-// an existing caption unless overwrite is set — the existing file may be a
+// an existing caption unless overwrite is set – the existing file may be a
 // hand-made subtitle, which must never be destroyed by a plugin action
 // (same principle as stash-subs's should_write).
 //
@@ -99,7 +99,7 @@ func WriteSidecar(scenePath string, lang CaptionLang, body string, overwrite boo
 
 // writeFileAtomic writes data to a randomly-named temp file in target's
 // directory, fsyncs and closes it, then renames it into place. A write that
-// fails partway — disk full, permission denied — must never leave a
+// fails partway – disk full, permission denied – must never leave a
 // truncated file at target: WriteSidecar's never-overwrite guard only ever
 // checks the final name, so a half-written file there would be "protected"
 // as if it were a real caption forever after. Any failure removes the temp

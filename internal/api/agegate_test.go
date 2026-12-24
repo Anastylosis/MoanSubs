@@ -9,8 +9,8 @@ import (
 	"testing"
 )
 
-// ageGateServer wires a DB-backed test server with the age gate left on —
-// the production default — unlike every other helper in this package,
+// ageGateServer wires a DB-backed test server with the age gate left on –
+// the production default – unlike every other helper in this package,
 // which turns it off (web_test.go's webServer) so the rest of the test
 // suite doesn't have to carry the cookie.
 func ageGateServer(t *testing.T) *httptest.Server {
@@ -51,7 +51,7 @@ func TestAgeGate_ShownWithoutCookie(t *testing.T) {
 	if !strings.Contains(body, "https://www.google.com") {
 		t.Error("gate page has no Leave link")
 	}
-	// The front page's own content must not have rendered underneath —
+	// The front page's own content must not have rendered underneath –
 	// the gate replaces it entirely rather than layering on top.
 	if strings.Contains(body, `name="q"`) {
 		t.Error("gate page also shows the front page's search box")
@@ -199,7 +199,7 @@ func TestAgeGate_PostWrongOriginRejected(t *testing.T) {
 }
 
 // The API, healthz, robots.txt and the static assets must stay reachable
-// with no age cookie at all — a script, health checker or crawler is never
+// with no age cookie at all – a script, health checker or crawler is never
 // shown an HTML interstitial.
 func TestAgeGate_APIAndHealthzUnaffected(t *testing.T) {
 	ts := ageGateServer(t)

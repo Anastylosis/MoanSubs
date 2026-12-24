@@ -81,7 +81,7 @@ func TestWriteSidecar(t *testing.T) {
 		t.Errorf("wrote %s, want video.en.srt", path)
 	}
 
-	// A second write without overwrite must refuse — the existing file may
+	// A second write without overwrite must refuse – the existing file may
 	// be a hand-made subtitle.
 	if _, _, err := WriteSidecar(scene, lang, "new", false); err == nil {
 		t.Error("overwrite without flag: want refusal, got success")
@@ -123,8 +123,8 @@ func TestWriteSidecar_RejectsOversizedBody(t *testing.T) {
 }
 
 // TestWriteSidecar_FailureLeavesNoFileOrTemp guards WP-P4 (c): a write that
-// fails partway — here, a read-only directory that refuses even the
-// temp-file create — must leave neither a truncated caption at the final
+// fails partway – here, a read-only directory that refuses even the
+// temp-file create – must leave neither a truncated caption at the final
 // name (which the never-overwrite guard would then protect forever) nor a
 // stray temp file behind.
 func TestWriteSidecar_FailureLeavesNoFileOrTemp(t *testing.T) {

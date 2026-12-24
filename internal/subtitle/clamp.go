@@ -31,7 +31,7 @@ const (
 // machine-made upload with the same defect.
 //
 // Only for machine-made tracks. A hand-authored subtitle may legitimately
-// hold a cue — a sign, a song lyric, a translator's note — and rewriting
+// hold a cue – a sign, a song lyric, a translator's note – and rewriting
 // someone's timing on suspicion is not this function's call to make.
 //
 // The true end is not recoverable from a stored body, only bounded.

@@ -29,7 +29,7 @@ func TestStore_FindIdenticalTrack(t *testing.T) {
 }
 
 // "Identical" means all three of release, language and body. Differing in
-// any one of them is a different track, not a duplicate — collapsing them
+// any one of them is a different track, not a duplicate – collapsing them
 // would silently discard a real upload.
 func TestStore_FindIdenticalTrack_AllThreeMustMatch(t *testing.T) {
 	s := openTestStore(t)
@@ -57,7 +57,7 @@ func TestStore_FindIdenticalTrack_AllThreeMustMatch(t *testing.T) {
 				t.Fatalf("FindIdenticalTrack: %v", err)
 			}
 			if got != 0 {
-				t.Errorf("FindIdenticalTrack = %d, want 0 — this is not the same track", got)
+				t.Errorf("FindIdenticalTrack = %d, want 0 – this is not the same track", got)
 			}
 		})
 	}
@@ -76,7 +76,7 @@ func TestStore_FindIdenticalTrack_NoneIsZeroNotAnError(t *testing.T) {
 }
 
 // A wrong stash id makes the plugin rank a release "exact", so it
-// misdirects every user with that scene — detaching one is the moderation
+// misdirects every user with that scene – detaching one is the moderation
 // remedy, and it must remove only the id named.
 func TestStore_RemoveReleaseStashID(t *testing.T) {
 	s := openTestStore(t)
@@ -102,7 +102,7 @@ func TestStore_RemoveReleaseStashID(t *testing.T) {
 		t.Fatalf("got %d ids, want 1 left", len(got))
 	}
 	if got[0].StashID != keep.StashID {
-		t.Errorf("remaining id = %q, want %q — the wrong one was removed", got[0].StashID, keep.StashID)
+		t.Errorf("remaining id = %q, want %q – the wrong one was removed", got[0].StashID, keep.StashID)
 	}
 }
 
@@ -289,7 +289,7 @@ func TestStore_ConfirmedReleaseIDs_EmptyInput(t *testing.T) {
 		t.Fatalf("ConfirmedReleaseIDs: %v", err)
 	}
 	if got == nil {
-		t.Error("got nil, want an empty map — callers index it directly")
+		t.Error("got nil, want an empty map – callers index it directly")
 	}
 }
 
@@ -330,7 +330,7 @@ func TestStore_DeleteProposal_RetractsOnlyTheCallersOwn(t *testing.T) {
 	}
 }
 
-// Deleting a proposal that isn't there reports false rather than failing —
+// Deleting a proposal that isn't there reports false rather than failing –
 // the page needs to distinguish "retracted" from "there was nothing to
 // retract", not error out on a double click.
 func TestStore_DeleteProposal_AbsentReportsFalse(t *testing.T) {

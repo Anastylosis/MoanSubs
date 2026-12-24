@@ -151,20 +151,20 @@ func TestRegisterAccount_OpenMode_IgnoresAbsentInvite(t *testing.T) {
 
 	resp := doRegisterWithInvite(t, ts, "newcomer", "")
 	if resp.StatusCode != http.StatusCreated {
-		t.Errorf("status = %d, want 201 — open mode must not require an invite", resp.StatusCode)
+		t.Errorf("status = %d, want 201 – open mode must not require an invite", resp.StatusCode)
 	}
 }
 
 // TestRegisterAccount_OpenMode_BadCodeDoesNotBlockRegistration is the other
 // half: a code sent along on an open node is "redeemed and recorded, but
-// costs nothing" (WP-C7a spec) — a bad one must not refuse the
+// costs nothing" (WP-C7a spec) – a bad one must not refuse the
 // registration, since the code there is accountability, not a gate.
 func TestRegisterAccount_OpenMode_BadCodeDoesNotBlockRegistration(t *testing.T) {
 	ts, _, _ := newTestServer(t)
 
 	resp := doRegisterWithInvite(t, ts, "newcomer", "BOGUSCODE123")
 	if resp.StatusCode != http.StatusCreated {
-		t.Errorf("status = %d, want 201 — a bad code must not block open registration", resp.StatusCode)
+		t.Errorf("status = %d, want 201 – a bad code must not block open registration", resp.StatusCode)
 	}
 }
 
@@ -231,7 +231,7 @@ func TestRegisterForm_OpenMode_HasNoInviteField(t *testing.T) {
 // TestMe_ShowsInviteBudgetAndDoesNotAutoMint replaces the old
 // EnsureInvites-era test: a fresh account's first /me visit must show the
 // budget (DefaultInvitesInitial earned, nothing minted yet) but must not
-// mint anything on its own any more — minting only happens from
+// mint anything on its own any more – minting only happens from
 // POST /me/invites now.
 func TestMe_ShowsInviteBudgetAndDoesNotAutoMint(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)
@@ -490,13 +490,13 @@ func TestDisableInvite_DoesNotRefundMinted(t *testing.T) {
 		t.Fatalf("InviteBudget: %v", err)
 	}
 	if mintedAfter != mintedBefore {
-		t.Errorf("minted changed from %d to %d after disabling — minted must never shrink", mintedBefore, mintedAfter)
+		t.Errorf("minted changed from %d to %d after disabling – minted must never shrink", mintedBefore, mintedAfter)
 	}
 	if unusedActiveAfter != 0 {
 		t.Errorf("unusedActive = %d after disabling the only code, want 0", unusedActiveAfter)
 	}
 	if availableAfter != availableBefore {
-		t.Errorf("available changed from %d to %d after disabling — disabling must not refund a mint", availableBefore, availableAfter)
+		t.Errorf("available changed from %d to %d after disabling – disabling must not refund a mint", availableBefore, availableAfter)
 	}
 }
 

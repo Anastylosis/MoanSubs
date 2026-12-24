@@ -12,7 +12,7 @@ import (
 // stays the one its uploader authored, so a wrong offset is a bad download
 // rather than a corrupted track, and clearing the offset restores the
 // original exactly. Cues that would start before zero are clamped rather
-// than dropped — a subtitle that begins slightly early is a visible
+// than dropped – a subtitle that begins slightly early is a visible
 // annoyance, one with missing lines is a silent loss.
 func shiftSRT(body string, offset time.Duration) (string, error) {
 	if offset == 0 {

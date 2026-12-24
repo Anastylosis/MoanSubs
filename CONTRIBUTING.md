@@ -13,7 +13,7 @@ Nothing needs bumping by hand. Every place the version used to be written
 out now derives it: the compose files track `latest` (operators pin with
 `MOANSUBS_TAG` in `.env`), the README shows the Release badge rather than a
 number, and `scripts/plugin-package.sh` rewrites `plugin/moansubs.yml`'s
-`version:` from the tag when it packages the bundle — so the tag is the
+`version:` from the tag when it packages the bundle – so the tag is the
 single source of truth for what Stash reports as installed.
 
 ```bash
@@ -22,7 +22,7 @@ git push origin v0.3.0
 ```
 
 The tag's annotation opens the release page, with the commits folded away
-below it — use it for what the commits cannot say on their own:
+below it – use it for what the commits cannot say on their own:
 
 ```bash
 git tag -a v0.3.0 -m "adds the work grouping UI
@@ -38,7 +38,7 @@ Every release also opens a linked **Discussion** in the *Announcements*
 category, seeded with the release body. Two consequences worth knowing:
 
 - The category is named in `release.yml`. Renaming or deleting *Announcements*
-  on GitHub breaks the release job — and it breaks it late, after the binaries
+  on GitHub breaks the release job – and it breaks it late, after the binaries
   are built and the gate is approved.
 - A release's discussion cannot be changed once created, so re-running the
   `release` job for a tag that already published will fail at that step. Cut a
@@ -50,7 +50,7 @@ Then go to **Actions → Release**, click *Review deployments*, tick
 automatically: `docker` pushes the image to `ghcr.io`, and `plugin` packages
 the Stash bundles, attaches them to the release, and republishes the package
 index to `gh-pages`, and `cove` attaches the Cove extension. All sit behind the
-single approval gate — if one fails, re-run *just that job* without re-cutting the release.
+single approval gate – if one fails, re-run *just that job* without re-cutting the release.
 
 ### Approver checklist
 
@@ -58,7 +58,7 @@ Before clicking approve, confirm:
 
 - [ ] This tag's plugin bundle installs into a live Stash, and **Settings →
       Plugins → Reload plugins** shows it without error.
-- [ ] One subtitle fetched end to end through the plugin against that Stash —
+- [ ] One subtitle fetched end to end through the plugin against that Stash –
       the RPC and log-envelope failure modes are silent, and CI cannot reach a
       live Stash to find them.
 - [ ] This tag's Cove extension (`make cove`) installs into a live Cove, and one
@@ -66,20 +66,20 @@ Before clicking approve, confirm:
 - [ ] Release notes describe the user-visible changes, and the tag annotation
       says anything the commits cannot.
 
-The gate is a **trust-me** check — nothing verifies that you actually ran any
+The gate is a **trust-me** check – nothing verifies that you actually ran any
 of it. Its only job is to force a pause-and-think before a release goes public.
 So it asks only for what CI cannot do: the two claims it used to make about
 the database are now CI's job, on every push.
 
 - The DB-gated tests in `internal/store` and `internal/api` run against a real
-  `postgres:18-alpine` in the `ci / Test` job, with `DATABASE_URL` exported —
+  `postgres:18-alpine` in the `ci / Test` job, with `DATABASE_URL` exported –
   they no longer skip silently.
 - The `migration-upgrade` job restores the **previous release tag's** schema,
   seeds it with releases, tracks and an account, then applies this commit's
   migrations to it. Migrations run automatically on `serve` startup, so a bad
   one would otherwise be discovered by the deploy rather than by you.
 
-If either job is red, **do not approve** — the gate does not block on them.
+If either job is red, **do not approve** – the gate does not block on them.
 
 ### What the release produces
 
@@ -94,7 +94,7 @@ If either job is red, **do not approve** — the gate does not block on them.
 Only the two Linux platforms the Dockerfile builds: moansubs is a server, and
 nobody runs it from a macOS or Windows binary.
 
-The image is tagged without the leading `v` — a `v0.3.0` git tag publishes
+The image is tagged without the leading `v` – a `v0.3.0` git tag publishes
 `0.3.0` / `0.3` / `0` / `latest`, which is the usual convention for image tags
 and an easy mismatch to write by accident.
 
@@ -107,7 +107,7 @@ and an easy mismatch to write by accident.
 ## Workflows
 
 CI, Docker and release workflows are thin callers of the shared reusable
-workflows in [`Anastylosis/.github`](https://github.com/Anastylosis/.github) —
+workflows in [`Anastylosis/.github`](https://github.com/Anastylosis/.github) –
 change behaviour there, not here. What lives in this repository is the `with:`
 block that configures it for moansubs.
 

@@ -33,7 +33,7 @@ jobs:
       # server: nobody runs it from a macOS or Windows binary.
       platforms: 'linux/amd64 linux/arm64'
       # Pauses until a reviewer of the `manual-smoke-gate` environment approves,
-      # attesting they ran the release checklist against a live Stash — the one
+      # attesting they ran the release checklist against a live Stash – the one
       # thing CI cannot reach. The Postgres tests and the migration upgrade
       # path are ci.yml's job (`migration-upgrade`), so they are deliberately
       # not in the checklist below. The docker and plugin jobs inherit the gate
@@ -51,7 +51,7 @@ jobs:
               annotation says anything the commits cannot.
 
         The Postgres tests and the migration-upgrade path are covered by CI
-        now. If either job is red, **do not approve** — the gate does not
+        now. If either job is red, **do not approve** – the gate does not
         block on them.
       pre-release-notice: >-
         I installed this tag's plugin bundle into a live Stash, reloaded plugins,
@@ -91,7 +91,7 @@ jobs:
           -C /path/to/stash/plugins
         ```
 
-        Pick the bundle matching the architecture Stash itself runs on —
+        Pick the bundle matching the architecture Stash itself runs on –
         the exec half is a static native binary, so an arm64 NAS needs the
         arm64 bundle even when the server runs elsewhere. Configure the
         server URL (and an upload token, for pushing) in the plugin's
@@ -179,7 +179,7 @@ jobs:
         run: gh release upload "$TAG" dist-plugin/*.zip dist-plugin/*.tar.gz --clobber
 
       # The index lives on a stable URL while the zips it points at are
-      # per-release assets — Stash resolves an absolute `path` as-is
+      # per-release assets – Stash resolves an absolute `path` as-is
       # (pkg/pkg/repository_http.go resolvePath), so nothing has to be mirrored
       # here. Users add the URL once and every later release reaches them.
       - name: Publish the package index to gh-pages

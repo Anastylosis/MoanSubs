@@ -1,9 +1,9 @@
 // The moderation surface (WP-C7b): a browser front end onto the exact same
 // store primitives `moansubs track/release withdraw|restore` and `track
-// list --flagged`/`track show` already use — no new semantics here, only
+// list --flagged`/`track show` already use – no new semantics here, only
 // pages. Every page and POST here is session-only, full stop:
-// requireWebRole reads the session cookie only (authenticateWeb, WP-P1) — a
-// Bearer header reaches nothing on this surface — and the Origin check on
+// requireWebRole reads the session cookie only (authenticateWeb, WP-P1) – a
+// Bearer header reaches nothing on this surface – and the Origin check on
 // every POST is unconditional, matching /me/rotate-token and /logout rather
 // than the Bearer-exempt pattern subtitles.go/votes.go use, since nothing
 // here is meant to be driven by a script holding a bare token.
@@ -24,7 +24,7 @@ import (
 )
 
 // FlaggedMinDown mirrors cmd/moansubs/track.go's unexported flaggedMinDown
-// — the down-vote floor /mod/flagged shares with `track list --flagged`, so
+// – the down-vote floor /mod/flagged shares with `track list --flagged`, so
 // the web queue and the CLI queue are always exactly the same list. Kept as
 // a separate constant (package main's isn't importable here) rather than a
 // shared one, the same duplication api.go already carries for several other
@@ -41,7 +41,7 @@ const maxWithdrawReasonRunes = 300
 const modTrackPreviewCues = 20
 
 // setModPageHeaders marks a mod/admin page unindexable and uncached
-// (WP-C7b spec) — this surface exists only for people who already hold a
+// (WP-C7b spec) – this surface exists only for people who already hold a
 // role on this node, never for a crawler or a shared cache.
 func setModPageHeaders(w http.ResponseWriter) {
 	w.Header().Set("X-Robots-Tag", "noindex, nofollow")
@@ -49,10 +49,10 @@ func setModPageHeaders(w http.ResponseWriter) {
 }
 
 // requireWebRole is every moderation/admin page's gate. It authenticates
-// via authenticateWeb (WP-P1) — the session cookie only, so a Bearer
-// header carries no weight here — and a missing or invalid session sends
+// via authenticateWeb (WP-P1) – the session cookie only, so a Bearer
+// header carries no weight here – and a missing or invalid session sends
 // the visitor to /login exactly like /me does; an insufficient role
-// answers a plain 404, not 403 — deliberately, so a mod or admin page's
+// answers a plain 404, not 403 – deliberately, so a mod or admin page's
 // very existence isn't advertised to an account that isn't allowed to see
 // it (WP-C7b spec). Writes the response itself; ok is false iff it did.
 func (s *Server) requireWebRole(w http.ResponseWriter, r *http.Request, want string) (*authResult, bool) {
@@ -69,8 +69,8 @@ func (s *Server) requireWebRole(w http.ResponseWriter, r *http.Request, want str
 }
 
 // validateWithdrawReason mirrors validateVoteNote's control-character and
-// length checks but requires a non-empty result — WP-C7b spec: "withdraw
-// forms require a non-empty reason (≤300 chars) — the same reason text the
+// length checks but requires a non-empty result – WP-C7b spec: "withdraw
+// forms require a non-empty reason (≤300 chars) – the same reason text the
 // CLI takes".
 func validateWithdrawReason(raw string) (string, error) {
 	trimmed := strings.TrimSpace(raw)
@@ -88,7 +88,7 @@ func validateWithdrawReason(raw string) (string, error) {
 	return trimmed, nil
 }
 
-// trackBodyPreview renders the first modTrackPreviewCues cues of body — the
+// trackBodyPreview renders the first modTrackPreviewCues cues of body – the
 // track detail page's preview (WP-C7b spec: "TrackBodyPreview can just use
 // the existing full track fetch and cut in Go"). Re-parses rather than
 // slicing the raw text so the cap lands on a cue boundary; a stored body is
@@ -108,8 +108,8 @@ func trackBodyPreview(body string) string {
 // modRedirectTarget lets a withdraw form say where it wants to land back:
 // the flagged queue (WP-C7b spec's row action on /mod/flagged) or the
 // track's own detail page (the default, and /mod/track/{id}'s own form).
-// Only ever one of two known-safe internal paths — never the raw posted
-// value — so this can't become an open redirect.
+// Only ever one of two known-safe internal paths – never the raw posted
+// value – so this can't become an open redirect.
 func modRedirectTarget(r *http.Request, id int64) string {
 	if r.PostFormValue("redirect") == "/mod/flagged" {
 		return "/mod/flagged"
@@ -119,9 +119,9 @@ func modRedirectTarget(r *http.Request, id int64) string {
 
 // -- GET /mod/flagged ----------------------------------------------------
 
-// modFlaggedRow is one row of /mod/flagged — FlaggedTrack with its optional
+// modFlaggedRow is one row of /mod/flagged – FlaggedTrack with its optional
 // fields resolved to plain strings (never a raw pointer field on template
-// data — see catalogueRelease's doc comment, catalogue.go) plus the track's
+// data – see catalogueRelease's doc comment, catalogue.go) plus the track's
 // single newest note, read from the same VotesForTrack call `track show`
 // itself uses.
 type modFlaggedRow struct {
@@ -158,10 +158,10 @@ func newModRemovalRow(req store.RemovalRequest) modRemovalRow {
 	return row
 }
 
-// modMisfitRow is one row of /mod/flagged's misfit-pairings section —
+// modMisfitRow is one row of /mod/flagged's misfit-pairings section –
 // store.MisfitPairing verbatim, given its own template-facing type for the
 // same reason modFlaggedRow gets one (never a raw store type in template
-// data — see catalogueRelease's doc comment, catalogue.go).
+// data – see catalogueRelease's doc comment, catalogue.go).
 type modMisfitRow struct {
 	TrackID   int64
 	ReleaseID int64
@@ -217,7 +217,7 @@ func (s *Server) renderModFlagged(w http.ResponseWriter, r *http.Request, ares *
 			row.TopReason = *t.TopReason
 		}
 		if votes, verr := s.Store.VotesForTrack(ctx, t.ID); verr != nil {
-			// The row still renders without a newest-note column — a
+			// The row still renders without a newest-note column – a
 			// per-row lookup hiccup shouldn't take down the whole queue.
 			log.Printf("api: VotesForTrack (mod flagged, track %d): %v", t.ID, verr)
 		} else {
@@ -245,7 +245,7 @@ func (s *Server) renderModFlagged(w http.ResponseWriter, r *http.Request, ares *
 	}
 
 	s.renderPage(w, withAuth(r, ares), status, "mod_flagged.html", modFlaggedData{
-		Title: "Moderate — flagged tracks", Removals: removalRows, Rows: rows, MisfitRows: misfitRows, Error: formErr,
+		Title: "Moderate – flagged tracks", Removals: removalRows, Rows: rows, MisfitRows: misfitRows, Error: formErr,
 	}, true)
 }
 
@@ -346,7 +346,7 @@ type modTrackDetailView struct {
 	Lang      string
 	Generated bool
 	// GeneratedSource distinguishes marker detection from a bare uploader
-	// declaration — see authorship.go's generatedSource doc comment. A
+	// declaration – see authorship.go's generatedSource doc comment. A
 	// moderator gets the full picture regardless of the uploader's own
 	// public-credit choice, unlike the public pages.
 	GeneratedSource string
@@ -358,7 +358,7 @@ type modTrackDetailView struct {
 	// Kind/KindLabel: migration 0021 (WP-K1), correctable below.
 	Kind      string
 	KindLabel string
-	// Authorship: migration 0026 (WP-authorship) — shown, not correctable
+	// Authorship: migration 0026 (WP-authorship) – shown, not correctable
 	// here (unlike Kind); mods already see UploaderName regardless of it.
 	Authorship string
 }
@@ -383,7 +383,7 @@ func newModTrackDetailView(d *store.TrackDetail) modTrackDetailView {
 	return v
 }
 
-// modVoteRow is one row of /mod/track/{id}'s votes table — Vote with its
+// modVoteRow is one row of /mod/track/{id}'s votes table – Vote with its
 // optional fields resolved to plain strings, same reasoning again.
 type modVoteRow struct {
 	Voter     string
@@ -421,7 +421,7 @@ func (s *Server) handleModTrack(w http.ResponseWriter, r *http.Request) {
 	s.renderModTrack(w, r, ares, id, http.StatusOK, "")
 }
 
-// renderModTrack builds and renders /mod/track/{id}'s full page — shared
+// renderModTrack builds and renders /mod/track/{id}'s full page – shared
 // between the plain GET and a failed withdraw POST's re-render, the same
 // pattern renderReleasePage uses for the public release page (catalogue.go).
 func (s *Server) renderModTrack(w http.ResponseWriter, r *http.Request, ares *authResult, id int64, status int, formErr string) {
@@ -599,7 +599,7 @@ func (s *Server) handleModTrackRestore(w http.ResponseWriter, r *http.Request) {
 // -- /mod/release/{id} ----------------------------------------------------
 
 // modReleaseView is a minimal, template-ready view of a release for
-// /mod/release/{id} — reuses catalogue.go's formatDuration/formatResolution
+// /mod/release/{id} – reuses catalogue.go's formatDuration/formatResolution
 // rather than reimplementing them, and (unlike the public catalogueRelease)
 // shows the oshash, since a moderator identifying a specific file is exactly
 // the audience WP-C2's "publishing full fingerprints is a gift to nobody"
@@ -677,7 +677,7 @@ type modReleaseData struct {
 	// as a starting point. It is right only when the extra footage is at
 	// the head, so the form labels it a suggestion.
 	SuggestedOffsets map[int64]int64
-	// MetadataConfirmed is whether this release's metadata is pinned —
+	// MetadataConfirmed is whether this release's metadata is pinned –
 	// which is also what lets its page be indexed (releaseIsIndexable
 	// governs the name, this governs whether a mod has vouched for it).
 	MetadataConfirmed bool
@@ -761,7 +761,7 @@ func (s *Server) renderModRelease(w http.ResponseWriter, r *http.Request, ares *
 
 	data.Siblings = s.siblingViews(r.Context(), id)
 	// Pre-fill each form with the runtime delta so a mod has a starting
-	// number rather than a blank box — labelled a suggestion, because it
+	// number rather than a blank box – labelled a suggestion, because it
 	// only holds when the extra footage sits at the head.
 	if len(data.Siblings) > 0 {
 		data.SuggestedOffsets = map[int64]int64{}
@@ -779,7 +779,7 @@ func (s *Server) renderModRelease(w http.ResponseWriter, r *http.Request, ares *
 }
 
 // handleModReleaseStashRemove implements POST /mod/release/{id}/stash/remove:
-// the remedy for a wrong or malicious stash id (review finding on WP-C9a —
+// the remedy for a wrong or malicious stash id (review finding on WP-C9a –
 // ids are attached by any uploader and make the plugin rank the release
 // "exact", so a wrong one misdirects everyone with that scene). Removal is
 // the only non-additive operation on release_stash_ids, and it is mod-only.
@@ -889,7 +889,7 @@ func (s *Server) handleModReleaseRestore(w http.ResponseWriter, r *http.Request)
 // that this release and another are the same video in different encodes.
 //
 // A mod's assertion always wins over inference, because the inferred
-// signals cannot see everything a person can — the two files being
+// signals cannot see everything a person can – the two files being
 // visibly the same scene, or visibly not.
 func (s *Server) handleModReleaseLink(w http.ResponseWriter, r *http.Request) {
 	ares, ok := s.requireWebRole(w, r, "mod")
@@ -931,7 +931,7 @@ func (s *Server) handleModReleaseLink(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/mod/release/"+strconv.FormatInt(id, 10), http.StatusSeeOther)
 }
 
-// handleModReleaseUnlink implements POST /mod/release/{id}/work/unlink —
+// handleModReleaseUnlink implements POST /mod/release/{id}/work/unlink –
 // the remedy for a wrong grouping, which restores the previous state
 // exactly and is what makes an advisory guess cheap to make.
 func (s *Server) handleModReleaseUnlink(w http.ResponseWriter, r *http.Request) {
@@ -962,7 +962,7 @@ func (s *Server) handleModReleaseUnlink(w http.ResponseWriter, r *http.Request) 
 
 // handleModReleaseOffset implements POST /mod/release/{id}/work/offset:
 // record (or clear) how far a sibling's track must shift to fit this
-// release. Entered by a person, so it is stored as OffsetManual — the one
+// release. Entered by a person, so it is stored as OffsetManual – the one
 // source the interface presents as authoritative rather than a suggestion.
 func (s *Server) handleModReleaseOffset(w http.ResponseWriter, r *http.Request) {
 	ares, ok := s.requireWebRole(w, r, "mod")
@@ -1007,7 +1007,7 @@ func (s *Server) handleModReleaseOffset(w http.ResponseWriter, r *http.Request) 
 	// different cut, and is far more likely to be a typo than a real sync.
 	if ms > maxOffsetMs || ms < -maxOffsetMs {
 		s.renderModRelease(w, r, ares, id, http.StatusBadRequest,
-			"offset must be within ±10 minutes — a larger one means these are not the same video")
+			"offset must be within ±10 minutes – a larger one means these are not the same video")
 		return
 	}
 	if err := s.Store.SetOffset(r.Context(), trackID, id, ms, store.OffsetManual); err != nil {

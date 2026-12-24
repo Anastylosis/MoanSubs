@@ -15,8 +15,8 @@ import (
 )
 
 // The node's human-facing surface: a front door, a registration form, and
-// (WP-C2) a small public catalogue. It is deliberately tiny — almost no
-// assets, almost no JavaScript — because this is a JSON API server that
+// (WP-C2) a small public catalogue. It is deliberately tiny – almost no
+// assets, almost no JavaScript – because this is a JSON API server that
 // happens to greet people, not a web app. The exceptions are
 // static/upload.js (WP-D2) and static/phash.js (WP-D3), the in-browser
 // video fingerprinters.
@@ -50,14 +50,14 @@ var fontFS embed.FS
 
 // defaultCSP is every page's Content-Security-Policy except /upload: the
 // page is entirely self-contained, so the strictest useful policy applies
-// — nothing loads from anywhere but this node, and the only form target is
+// – nothing loads from anywhere but this node, and the only form target is
 // this node itself. img-src and font-src 'self' are there for the icons
 // and the self-hosted typefaces: under default-src 'none' a browser refuses
 // to fetch even a same-origin asset.
 const defaultCSP = "default-src 'none'; img-src 'self'; font-src 'self'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 
 // uploadCSP is /upload's policy: script-src 'self' allows static/upload.js
-// (served from this node, not inlined — CSP has no clean way to allow an
+// (served from this node, not inlined – CSP has no clean way to allow an
 // inline <script> without a nonce, and a nonce per request would mean this
 // page can never be cached), media-src blob: allows the detached <video>
 // element upload.js creates to probe duration from
@@ -81,7 +81,7 @@ const scriptCSP = "default-src 'none'; script-src 'self'; img-src 'self'; font-s
 // an unbounded read.
 const formBodyCap = 64 << 10
 
-// capFormBody wraps r.Body in an http.MaxBytesReader sized formBodyCap —
+// capFormBody wraps r.Body in an http.MaxBytesReader sized formBodyCap –
 // call before r.ParseForm() on every plain form route except /upload
 // (its own budget) and any JSON handler (already capped by its own
 // http.MaxBytesReader).
@@ -97,7 +97,7 @@ var tokenPages = map[string]bool{"me.html": true, "register.html": true}
 // scriptPages get scriptCSP: the token pages plus the front page's tabs.
 func scriptPage(body string) bool { return tokenPages[body] || body == "index.html" }
 
-// sessionLookups counts fallback session lookups (WP-R7) — incremented when
+// sessionLookups counts fallback session lookups (WP-R7) – incremented when
 // renderPage does a cookie lookup because authFromContext was nil. Read
 // only by tests.
 var sessionLookups atomic.Int64
@@ -106,7 +106,7 @@ var sessionLookups atomic.Int64
 // failing here is better than discovering it on someone's first visit.
 var pages = template.Must(template.New("").Funcs(template.FuncMap{
 	// words turns a closed-vocabulary key ("out_of_sync") into its label
-	// ("out of sync") — the keys are API contract, the labels are not.
+	// ("out of sync") – the keys are API contract, the labels are not.
 	"words": func(s string) string { return strings.ReplaceAll(s, "_", " ") },
 	"num":   groupDigits,
 	// loggedIn, roleAtLeast and analytics are rebound per request in
@@ -160,7 +160,7 @@ type registerData struct {
 	Title string
 	Open  bool
 	// InviteRequired shows the invite field: true only in invite mode
-	// (WP-C7a spec — the field is entirely absent in open mode, since a
+	// (WP-C7a spec – the field is entirely absent in open mode, since a
 	// code there is optional accountability, not a gate).
 	InviteRequired bool
 	Invite         string
@@ -177,7 +177,7 @@ type registerData struct {
 // page. AddParseTree re-homes the chosen file under the "body" name the
 // layout expects.
 //
-// data is any per-page struct with a Title field — the layout depends on
+// data is any per-page struct with a Title field – the layout depends on
 // nothing else. noStore is explicit rather than inferred from data because
 // the login page needs it without ever carrying a secret.
 func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, status int, body string, data any, noStore bool) {
@@ -188,11 +188,11 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, status int, 
 	tpl, err := pages.Clone()
 	if err == nil {
 		// The layout's one piece of session awareness: "Log in" vs
-		// "Account" in the nav. Cookie presence, not validity — a stale
+		// "Account" in the nav. Cookie presence, not validity – a stale
 		// cookie just means /me bounces to /login, which is fine for a
 		// signpost and costs no query per page.
 
-		// First, try to get the authResult from the context (WP-R7) — a
+		// First, try to get the authResult from the context (WP-R7) – a
 		// handler that authenticated may have stored it there to avoid a
 		// redundant session lookup in renderPage.
 		ares := authFromContext(r)
@@ -202,13 +202,13 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, status int, 
 			role = ares.Role
 		} else {
 			// Fallback to a cookie lookup when no authResult was passed.
-			// Cookie presence, not validity — a stale cookie just means /me
+			// Cookie presence, not validity – a stale cookie just means /me
 			// bounces to /login, which is fine for a signpost and costs no
 			// query per page.
 			_, cerr := r.Cookie(sessionCookieName)
 			loggedIn = cerr == nil
 
-			// roleAtLeast (WP-C7b) gates the nav's "Moderate"/"Admin" links —
+			// roleAtLeast (WP-C7b) gates the nav's "Moderate"/"Admin" links –
 			// unlike loggedIn, it needs the account behind the cookie, not just
 			// the cookie's presence, so it costs one lookup per page render
 			// when a cookie is present. Deliberately uncached: a role change
@@ -274,7 +274,7 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, status int, 
 		w.Header().Set("Cache-Control", "no-store")
 	case loggedIn:
 		// A page that isn't itself secret (no noStore) still varies by who's
-		// looking at it — the nav shows "Log in" vs. an account name — so a
+		// looking at it – the nav shows "Log in" vs. an account name – so a
 		// shared cache in front of this node must not serve one visitor's
 		// render to the next (WP-S6).
 		w.Header().Set("Cache-Control", "private, no-cache")
@@ -296,7 +296,7 @@ func (s *Server) renderPage(w http.ResponseWriter, r *http.Request, status int, 
 // csp is the Content-Security-Policy for one rendered page. /upload is the
 // only page that loads a script of its own, so it is the only one on the
 // looser base policy. A configured tracker widens whichever base applies
-// (analytics.go), but only on the pages that actually carry it — /me and
+// (analytics.go), but only on the pages that actually carry it – /me and
 // the admin/mod screens keep the unwidened policy, since a page with no
 // <script> on it has no reason to permit one. An unconfigured node serves
 // both consts untouched.
@@ -320,10 +320,10 @@ func (s *Server) csp(body string) string {
 }
 
 // handleUploadJS and handlePhashJS serve this node's two static assets
-// (GET /static/upload.js, GET /static/phash.js) — dedicated routes rather
+// (GET /static/upload.js, GET /static/phash.js) – dedicated routes rather
 // than a generic file server. Cached for an hour: the files only change on
 // a deploy, and they exist at all only because /upload's CSP (script-src
-// 'self', no inline scripts, no nonce — see uploadCSP) requires scripts to
+// 'self', no inline scripts, no nonce – see uploadCSP) requires scripts to
 // be same-origin rather than embedded in the page.
 func (s *Server) handleUploadJS(w http.ResponseWriter, _ *http.Request) {
 	serveScript(w, uploadJS)
@@ -377,7 +377,7 @@ func (s *Server) handleFont(w http.ResponseWriter, r *http.Request) {
 
 // handleFavicon and handleTouchIcon serve the site icon: a 32px PNG for the
 // browser tab and a 180px one for an iOS home screen. Cached for a day
-// rather than the scripts' hour — an icon changes on a rebrand, not on a
+// rather than the scripts' hour – an icon changes on a rebrand, not on a
 // deploy, and a browser re-fetching it on every visit is pure waste.
 //
 // The touch icon is full-bleed where the tab icon keeps its transparent
@@ -410,7 +410,7 @@ func servePNG(w http.ResponseWriter, body []byte) {
 // indexPageData is the front page's data: catalogue stats read through the
 // same 5-minute cache GET /api/v1/stats uses (WP-C2), a link to /browse and
 // a search box, and the operator's published dump link when one is
-// configured (Server.DumpURL / MOANSUBS_DUMP_URL — unset hides the link
+// configured (Server.DumpURL / MOANSUBS_DUMP_URL – unset hides the link
 // entirely, since publishing a dump is an out-of-band operator choice, not
 // something this server does itself).
 type indexPageData struct {
@@ -427,7 +427,7 @@ type indexPageData struct {
 	// Newest, Trending and Popular are the three front-page lists
 	// (homepage.go). Each is nil when it could not be built or has nothing
 	// to show, and the template omits the whole section rather than
-	// rendering an empty heading — a new node has no trending anything,
+	// rendering an empty heading – a new node has no trending anything,
 	// and a bare "Trending this week" over nothing reads as broken.
 	Newest   []catalogueRelease
 	Trending []catalogueRelease
@@ -437,7 +437,7 @@ type indexPageData struct {
 
 // handleIndex serves the front page. Registered as "GET /", which in
 // net/http's mux is a catch-all prefix rather than an exact match, so
-// anything unrouted lands here and has to be turned back into a 404 —
+// anything unrouted lands here and has to be turned back into a 404 –
 // otherwise every typo would render the front page with a 200.
 func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 	if r.URL.Path != "/" {
@@ -447,7 +447,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 
 	data := indexPageData{Title: "Home", Open: s.OpenForStrangers(), DumpURL: s.DumpURL, Timeline: homeTimeline}
 	// Stats are best-effort here: a snapshot error omits the numbers rather
-	// than failing the whole front page (WP-C2 spec) — this is the node's
+	// than failing the whole front page (WP-C2 spec) – this is the node's
 	// front door, and it must render even when the stats aggregate query
 	// has a bad day.
 	if body, err := s.Stats.snapshot(r.Context()); err != nil {
@@ -462,7 +462,7 @@ func (s *Server) handleIndex(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleRegisterForm serves the registration form (or the closed notice).
-// GET /register?invite=CODE prefills the invite field (WP-C7a spec) — the
+// GET /register?invite=CODE prefills the invite field (WP-C7a spec) – the
 // link an inviter hands out.
 func (s *Server) handleRegisterForm(w http.ResponseWriter, r *http.Request) {
 	status := http.StatusOK
@@ -480,7 +480,7 @@ func (s *Server) handleRegisterForm(w http.ResponseWriter, r *http.Request) {
 // comes back in a response body rather than anywhere it could be logged.
 //
 // Unlike the JSON API, the web form always requires a password (WP-C8:
-// "web identity becomes name + password") — passwordRequired=true below —
+// "web identity becomes name + password") – passwordRequired=true below –
 // and carries its own "password again" field, checked here before ever
 // calling register(), since password confirmation is a form-UX concern
 // register() (shared with the passwordless-capable JSON path) has no

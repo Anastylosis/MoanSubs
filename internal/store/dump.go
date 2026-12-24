@@ -7,7 +7,7 @@ import (
 )
 
 // DumpReleasesAfter returns up to limit non-withdrawn releases with id >
-// afterID, ordered by id — the paging primitive `moansubs dump` walks (same
+// afterID, ordered by id – the paging primitive `moansubs dump` walks (same
 // pattern as SubtitleTracksAfter) so a full-table export streams in batches
 // instead of loading every release into memory at once.
 func (s *Store) DumpReleasesAfter(ctx context.Context, afterID int64, limit int) ([]Release, error) {
@@ -26,10 +26,10 @@ func (s *Store) DumpReleasesAfter(ctx context.Context, afterID int64, limit int)
 
 // DumpTrack is one subtitle_tracks row shaped for `moansubs dump`: the full
 // track record plus the uploader's account name (never the account id or
-// token) via a LEFT JOIN — dump output must carry nothing from accounts
+// token) via a LEFT JOIN – dump output must carry nothing from accounts
 // beyond that one display name (PLAN.md WP-B2: "Nothing from accounts,
 // sessions, track_votes beyond the aggregate"). UploaderName is nil unless
-// Authorship is "credited" — a "shared" or "uncredited" track is not a
+// Authorship is "credited" – a "shared" or "uncredited" track is not a
 // public credit and a dump line is not exempt from that rule (API.md).
 // Authorship is never "uncredited" here: the query folds it into "shared",
 // as on every other public surface.
@@ -46,7 +46,7 @@ type DumpTrack struct {
 	CreatedAt    time.Time
 	Downloads    int64
 	// Up/Down are migration 0008's vote counts (WP-C3): informational,
-	// like Downloads — `moansubs import` never carries them onto the
+	// like Downloads – `moansubs import` never carries them onto the
 	// created track, since importing a dump does not import its votes.
 	Up   int
 	Down int
@@ -61,7 +61,7 @@ type DumpTrack struct {
 	Revision     int
 	SupersedesID *int64
 	// Authorship/DeclaredGenerated (migration 0026): carried so a mirror's
-	// import doesn't have to re-derive them from nothing (WP-S2) — without
+	// import doesn't have to re-derive them from nothing (WP-S2) – without
 	// this a mirror would import every declared-AI track as human and every
 	// track as "shared".
 	Authorship        string
@@ -70,7 +70,7 @@ type DumpTrack struct {
 
 // DumpTracksAfter returns up to limit DumpTracks with id > afterID, ordered
 // by id. Excludes a track withdrawn on its own AND a track whose release is
-// withdrawn — WithdrawRelease cascades onto every track active at the time,
+// withdrawn – WithdrawRelease cascades onto every track active at the time,
 // but a track uploaded to an already-withdrawn release would have none of
 // its own withdrawn_at set, so the join against releases is required, not
 // redundant with the track-level filter.

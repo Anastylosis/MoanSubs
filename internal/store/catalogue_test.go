@@ -7,7 +7,7 @@ import (
 )
 
 // mkNamedRelease creates a release with name metadata and one visible track
-// in lang, returning the release — the shape every catalogue query gates
+// in lang, returning the release – the shape every catalogue query gates
 // on (name_tokens IS NOT NULL, at least one visible track).
 func mkNamedRelease(t *testing.T, s *Store, oshash, title, lang string) *Release {
 	t.Helper()
@@ -236,7 +236,7 @@ func TestStore_VisibleTracksByAccount_ExcludesWithdrawn(t *testing.T) {
 		t.Fatalf("WithdrawTrack: %v", err)
 	}
 
-	// A second release, entirely withdrawn — its track must not appear
+	// A second release, entirely withdrawn – its track must not appear
 	// either, even though it was never individually withdrawn.
 	otherRelease, err := s.GetOrCreateRelease(ctx, Release{OSHash: mustOSHash(t, "1000000000000071"), DurationMs: 1})
 	if err != nil {
@@ -261,7 +261,7 @@ func TestStore_VisibleTracksByAccount_ExcludesWithdrawn(t *testing.T) {
 }
 
 // An uncredited track (migration 0026, WP-authorship) must never appear on
-// the public /u/{name} page — that would leak exactly the credit its
+// the public /u/{name} page – that would leak exactly the credit its
 // uploader declined. A shared track (the default, not an authorship claim)
 // keeps appearing, same as today.
 func TestStore_VisibleTracksByAccount_ExcludesUncredited(t *testing.T) {

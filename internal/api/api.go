@@ -25,8 +25,8 @@ const UploadRateLimitPerHour = 30
 
 // LookupRateLimitPerMinute is the per-IP budget for the anonymous lookup
 // endpoints (PLAN.md "Upload safety": "anonymous downloads/lookups per
-// IP"). Deliberately generous — PLAN.md calls for it explicitly ("Generous
-// limits (e.g. 300/min per IP) — browsing fires these continuously"),
+// IP"). Deliberately generous – PLAN.md calls for it explicitly ("Generous
+// limits (e.g. 300/min per IP) – browsing fires these continuously"),
 // with the batch endpoint as the actual pressure valve for a SceneCard wall.
 const LookupRateLimitPerMinute = 300
 
@@ -34,7 +34,7 @@ const LookupRateLimitPerMinute = 300
 // /api/v1/subtitles/{id} (WP-S3): separate from LookupRateLimitPerMinute on
 // purpose, so a download loop can't starve the lookups the plugin fires
 // while browsing, and vice versa. It is the only unthrottled write on the
-// anonymous surface before this — every hit ran an UPDATE plus an in-memory
+// anonymous surface before this – every hit ran an UPDATE plus an in-memory
 // stats write, and downloads feeds trending/popular ranking, so a loop could
 // inflate any track's rank at will.
 const DownloadRateLimitPerMinute = 120
@@ -53,7 +53,7 @@ const SearchRateLimitPerMinute = 30
 // MaxTitleLen, MaxStemLen and MaxStudioLen cap an upload's optional scene
 // name metadata (WP-P3, API.md "POST /api/v1/subtitles"), measured in runes
 // after strings.TrimSpace. These are bare `text` columns (migration 0003)
-// with no limit of their own besides the upload's overall body-size cap —
+// with no limit of their own besides the upload's overall body-size cap –
 // this metadata is tokenized into name_tokens, rendered on /browse and
 // /release/{id}, and injected into every Stash panel that matches the
 // release, so an unbounded value was both a storage and a rendering-cost
@@ -67,7 +67,7 @@ const (
 // MaxPerformers caps how many performer names one upload's performers list
 // may carry; MaxPerformerLen caps each individual name, same rune-after-trim
 // measure as MaxTitleLen above. An empty entry (after trimming) is dropped
-// rather than counted against either cap or rejected outright — Stash's own
+// rather than counted against either cap or rejected outright – Stash's own
 // performer list can itself carry blank entries the plugin doesn't filter.
 const (
 	MaxPerformers   = 50
@@ -75,8 +75,8 @@ const (
 )
 
 // MaxSearchQueryLen and MaxSearchQueryTokens cap GET /search's q (WP-P3):
-// truncated silently rather than rejected with 400 — a person pasting a
-// long filename should still get a search on what fits, not an error —
+// truncated silently rather than rejected with 400 – a person pasting a
+// long filename should still get a search on what fits, not an error –
 // since /search otherwise has no bound but SearchRateLimitPerMinute and
 // store.CatalogueSearchCap's row cap. MaxSearchQueryLen is measured in
 // runes (never splitting a multi-byte character); MaxSearchQueryTokens
@@ -116,12 +116,12 @@ const RemovalRateLimitPerHour = 5
 const RevisionRateLimitPerHour = 20
 
 // DefaultRevisionMaxDivergence is MOANSUBS_REVISION_MAX_DIVERGENCE's
-// default (PLAN_1.md "Settled decisions"): generous on purpose — real
+// default (PLAN_1.md "Settled decisions"): generous on purpose – real
 // fixes score well under this, a different subtitle well over it.
 const DefaultRevisionMaxDivergence = 0.20
 
 // StashBoxRateLimitPerHour is the per-account budget for a stash-box
-// lookup (WP-C9b spec: "e.g. 30/hour") — generous enough for someone
+// lookup (WP-C9b spec: "e.g. 30/hour") – generous enough for someone
 // working through a backlog of uploads in one sitting, tight enough that
 // a compromised account can't use it to grind a personal key against the
 // box's own rate limit on the node's behalf.
@@ -139,7 +139,7 @@ const DefaultInvitesPerUploads = 5
 
 // DefaultInvitesCap is MOANSUBS_INVITES_CAP's default (WP-C7c): a ceiling
 // on codes sitting unused at once, independent of how much has been
-// earned — a compromised account can't mint an unbounded pool of
+// earned – a compromised account can't mint an unbounded pool of
 // registration codes even after a lot of contribution.
 const DefaultInvitesCap = 5
 
@@ -233,7 +233,7 @@ func parseEndpointList(csv string, fallback []string) ([]string, error) {
 }
 
 // stashEndpointAllowed reports whether endpoint (already
-// hash.NormalizeStashEndpoint'd) is accepted by allowed — either present
+// hash.NormalizeStashEndpoint'd) is accepted by allowed – either present
 // verbatim, or allowed is the single-entry wildcard.
 func stashEndpointAllowed(allowed []string, endpoint string) bool {
 	if len(allowed) == 1 && allowed[0] == stashEndpointWildcard {
@@ -281,7 +281,7 @@ type Server struct {
 	// endpoints, also exported for the same reason as Limiter.
 	LookupLimiter *RateLimiter
 	// DownloadLimiter is the per-IP limiter for GET /api/v1/subtitles/{id}
-	// (WP-S3), separate from LookupLimiter — see DownloadRateLimitPerMinute.
+	// (WP-S3), separate from LookupLimiter – see DownloadRateLimitPerMinute.
 	// Exported for the same reason as Limiter.
 	DownloadLimiter *RateLimiter
 	// RegisterLimiter is the per-IP limiter for self-registration.
@@ -301,7 +301,7 @@ type Server struct {
 	// MOANSUBS_REGISTRATION): open, invite, or closed. Code that only
 	// needs "can a stranger register here at all" (the old OpenRegistration
 	// bool's question) should call OpenForStrangers rather than compare
-	// this directly — that is true for open and invite alike.
+	// this directly – that is true for open and invite alike.
 	Registration RegistrationMode
 	// InvitesInitial, InvitesPerUploads and InvitesCap are the invite
 	// economy's knobs (WP-C7c, MOANSUBS_INVITES_INITIAL/_PER_UPLOADS/_CAP):
@@ -319,7 +319,7 @@ type Server struct {
 	// TrustedProxyCIDRs gates clientIP's use of X-Forwarded-For: the header
 	// is only honoured when RemoteAddr falls inside one of these networks.
 	// Nil (the default) trusts none, so RemoteAddr always wins. Exported for
-	// the same reason as Limiter — tests set it directly.
+	// the same reason as Limiter – tests set it directly.
 	TrustedProxyCIDRs []*net.IPNet
 	// Stats holds the in-memory lookup hit-rate counters (WP-A2): the four
 	// lookup handlers and handleMatch record into it directly, cmd/moansubs
@@ -327,7 +327,7 @@ type Server struct {
 	// GET /api/v1/stats reads its persisted, cached snapshot.
 	Stats *Stats
 	// DumpURL is the operator-published dump link the front page shows
-	// (WP-C2, MOANSUBS_DUMP_URL). Empty — the default — hides the link:
+	// (WP-C2, MOANSUBS_DUMP_URL). Empty – the default – hides the link:
 	// publishing a dump is an out-of-band operator choice this server
 	// doesn't make on its own.
 	DumpURL string
@@ -348,7 +348,7 @@ type Server struct {
 
 	// AutoConfirmEndpoints are the stash-boxes whose ids may pin a name
 	// unreviewed (MOANSUBS_AUTOCONFIRM_ENDPOINTS). Narrower than
-	// StashEndpoints on purpose — see DefaultAutoConfirmEndpoints. Nil
+	// StashEndpoints on purpose – see DefaultAutoConfirmEndpoints. Nil
 	// falls back to that default.
 	AutoConfirmEndpoints []string
 
@@ -362,7 +362,7 @@ type Server struct {
 
 	// PublicURL is this node's origin as visitors reach it
 	// (MOANSUBS_PUBLIC_URL), used for the absolute URLs the sitemap
-	// protocol and Open Graph both require. Empty — the default — derives
+	// protocol and Open Graph both require. Empty – the default – derives
 	// it from each request's own Host, which is correct for a node reached
 	// under one name and keeps a single-domain install knob-free.
 	PublicURL string
@@ -389,15 +389,15 @@ type Server struct {
 	// the env var value "*") means any http(s) endpoint is accepted.
 	StashEndpoints []string
 	// Analytics is the optional visitor-analytics tag public pages carry
-	// (analytics.go, MOANSUBS_ANALYTICS_SCRIPT/_WEBSITE_ID). Nil — the
-	// default — means no tracker and the unwidened CSP on every page.
+	// (analytics.go, MOANSUBS_ANALYTICS_SCRIPT/_WEBSITE_ID). Nil – the
+	// default – means no tracker and the unwidened CSP on every page.
 	Analytics *Analytics
 	// Theme is the derived accent palette every page renders into its
 	// :root blocks (theme.go, MOANSUBS_ACCENT). Never nil on a Server from
 	// NewServer; renderPage falls back to the default if it ever is.
 	Theme *Theme
 	// Indexable opens this node to search engines (MOANSUBS_INDEXABLE).
-	// False — the default — keeps the historical posture: /robots.txt
+	// False – the default – keeps the historical posture: /robots.txt
 	// disallows everything and every catalogue page sends
 	// X-Robots-Tag: noindex, nofollow. True narrows both to the public
 	// catalogue and lets the major crawlers past the age gate
@@ -456,7 +456,7 @@ type Server struct {
 
 	// sitemapCacheMu guards sitemapCache, sitemap.go's 10-minute cache
 	// (WP-S8) over the rendered sitemap XML, keyed by the origin the
-	// document bakes in — IndexableReleases can scan up to 50,000 rows per
+	// document bakes in – IndexableReleases can scan up to 50,000 rows per
 	// call.
 	sitemapCacheMu sync.Mutex
 	sitemapCache   map[string]sitemapEntry
@@ -504,7 +504,7 @@ func NewServer(s *store.Store) *Server {
 }
 
 // OpenForStrangers reports whether a visitor with no existing account can
-// register at all — true for open and invite, false for closed. This is
+// register at all – true for open and invite, false for closed. This is
 // what the old OpenRegistration bool used to mean; call sites that only
 // care about "is registration reachable" (the register form's gate, the
 // front page's link) use this rather than comparing Registration
@@ -517,7 +517,7 @@ func (s *Server) OpenForStrangers() bool {
 // s.page (WP-C10, agegate.go), which shows the 18+ click-through before the
 // handler ever runs when Server.AgeGate is on and the visitor has no
 // moansubs_age cookie yet. The API, health, robots, static asset and /age
-// routes itself are left bare — a script or crawler must never be asked to
+// routes itself are left bare – a script or crawler must never be asked to
 // click through an HTML interstitial, and /age is how the cookie gets set
 // in the first place.
 //
@@ -559,7 +559,7 @@ func NewMux(s *Server) http.Handler {
 	mux.HandleFunc("GET /static/fonts/{name}", s.handleFont)
 	// /favicon.ico is what a browser, crawler or bookmark service asks for
 	// when it has no <link rel="icon"> to go on. Served as the PNG it
-	// actually is — every browser has accepted a PNG at this path for
+	// actually is – every browser has accepted a PNG at this path for
 	// years, and "GET /" is a catch-all, so without this route it would
 	// come back as an HTML 404 page.
 	mux.HandleFunc("GET /favicon.ico", s.handleFavicon)
@@ -647,19 +647,19 @@ func NewMux(s *Server) http.Handler {
 // restated for non-page responses. Per-page headers (CSP, robots) stay
 // with the handlers that know them. Wrapped by s.requestLog (middleware.go)
 // rather than wrapping it, so the request log sees the exact same
-// ResponseWriter — and therefore the exact final status — every handler
+// ResponseWriter – and therefore the exact final status – every handler
 // below writes to.
 func baseHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		// https://xclacksoverhead.org — a name kept moving through the
+		// https://xclacksoverhead.org – a name kept moving through the
 		// overhead is a name not forgotten.
 		w.Header().Set("X-Clacks-Overhead", "GNU Terry Pratchett")
 		next.ServeHTTP(w, r)
 	})
 }
 
-// handleHealthz reports 200 only when the database is actually reachable —
+// handleHealthz reports 200 only when the database is actually reachable –
 // a process that's up but can't talk to Postgres should fail its
 // healthcheck, not report healthy.
 func (s *Server) handleHealthz(w http.ResponseWriter, r *http.Request) {

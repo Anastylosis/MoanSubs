@@ -10,7 +10,7 @@ func TestNormaliseLine(t *testing.T) {
 		{"Esto es aquí.", "esto es aquí"},
 		{"  ESTO   ES   AQUÍ!  ", "esto es aquí"},
 		{"Don't!", "dont"},
-		{"— ¿Qué tal?", "qué tal"},
+		{"\u2014 ¿Qué tal?", "qué tal"},
 		{"...", ""},
 		{"", ""},
 	} {
@@ -21,7 +21,7 @@ func TestNormaliseLine(t *testing.T) {
 }
 
 // Two encodes of one film share most of their dialogue even when the
-// subtitle files are segmented differently — which is exactly the case
+// subtitle files are segmented differently – which is exactly the case
 // this signal exists for.
 func TestOverlap_SameFilmDifferentSegmentation(t *testing.T) {
 	var a, b []string
@@ -60,7 +60,7 @@ func TestOverlap_IgnoresRepeatedAndTinyLines(t *testing.T) {
 	a := []string{"ahh", "ahh", "ahh", "yes", "yes", "no", "ok"}
 	b := []string{"ahh", "ahh", "yes", "no", "ok"}
 	if shared, _ := Overlap(a, b); shared != 0 {
-		t.Errorf("shared = %d, want 0 — repeated and very short lines are not evidence", shared)
+		t.Errorf("shared = %d, want 0 – repeated and very short lines are not evidence", shared)
 	}
 }
 
@@ -110,7 +110,7 @@ func TestNameDurationCandidate(t *testing.T) {
 }
 
 // The suggestion is the runtime delta, and it is only correct when the
-// extra footage is at the head — hence "suggested", stored as a guess.
+// extra footage is at the head – hence "suggested", stored as a guess.
 func TestSuggestedOffsetMs(t *testing.T) {
 	if got := SuggestedOffsetMs(2206920, 2210000); got != 3080 {
 		t.Errorf("SuggestedOffsetMs = %d, want 3080", got)

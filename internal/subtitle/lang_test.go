@@ -14,7 +14,7 @@ func TestBaseLang(t *testing.T) {
 		{"garbage is rejected, not guessed at", "not a tag!!", "", true},
 		{"empty tag is rejected", "", "", true},
 		// "und" parses cleanly but Base() only guesses "en" at Low
-		// confidence — accepting it would silently mislabel an
+		// confidence – accepting it would silently mislabel an
 		// undetermined-language track as English (WP-P2 finding).
 		{"und has no real base language", "und", "", true},
 		// Private-use tags parse but Base() reports No confidence.

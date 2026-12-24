@@ -11,9 +11,9 @@ necessarily the one running the moansubs server):
 
 Stash's Add Source dialog asks for three fields:
 
-- **Name** — `MoanSubs` (just a label).
-- **Source URL** — the index URL from the table above.
-- **Local path** — `moansubs`. This is the subfolder under Stash's plugins
+- **Name** – `MoanSubs` (just a label).
+- **Source URL** – the index URL from the table above.
+- **Local path** – `moansubs`. This is the subfolder under Stash's plugins
   directory that packages from this source install into; pick one folder per
   source and don't change it later, since Stash won't move installed packages
   for you.
@@ -25,22 +25,22 @@ plugins**.
 Only linux/amd64 and linux/arm64 are published. The plugin's binary is
 native, so on any other platform (32-bit ARM, for instance) there is no
 matching index, and installing the wrong one leaves a binary that cannot run
-— Stash reports the plugin as failing to start. Build it from source for your
+– Stash reports the plugin as failing to start. Build it from source for your
 platform instead; see the plugin README.
 
 ## Settings
 
 Open **Settings → Plugins → moansubs**:
 
-- **moansubs server URL** — leave this empty to use the public node at
+- **moansubs server URL** – leave this empty to use the public node at
   `https://moansubs.org`. Only fill it in if you're pointed at a different
   server.
-- **Upload token** — your account's token, from the website's `/me` page
+- **Upload token** – your account's token, from the website's `/me` page
   after you register. Only needed if you want to push subtitles or vote;
   searching and downloading work with nothing set here at all.
 
 If your Stash instance requires you to log in, it's also worth setting
-**Stash API key** (from your own Stash account) — the plugin otherwise
+**Stash API key** (from your own Stash account) – the plugin otherwise
 relies on your browser session, which can expire partway through a long
 bulk task.
 
@@ -66,4 +66,4 @@ almost never byte-identical, so `oshash` alone rarely matches anything.
 rip of the same scene.
 
 Once that's done, open any scene page and look for the **Subtitles**
-section — see [Finding and downloading subtitles](getting-subtitles.md).
+section – see [Finding and downloading subtitles](getting-subtitles.md).

@@ -17,7 +17,7 @@ services:
     environment:
       MOANSUBS_LISTEN: ":8080"
       DATABASE_URL: "postgres://moansubs:moansubs@postgres:5432/moansubs?sslmode=disable"
-      # Both optional and off by default — see MANUAL.md. Indexing also
+      # Both optional and off by default – see MANUAL.md. Indexing also
       # changes how the age gate treats crawlers; analytics needs both
       # variables or the server refuses to start.
       # MOANSUBS_INDEXABLE: "true"

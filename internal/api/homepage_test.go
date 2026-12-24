@@ -13,7 +13,7 @@ import (
 )
 
 // homepageFixture makes a release listable on the front page: a curated
-// title, a visible track, and — because the front page is crawlable — a
+// title, a visible track, and – because the front page is crawlable – a
 // moderator's pin. pinned=false exercises the release that must be
 // filtered out.
 func homepageFixture(t *testing.T, st *store.Store, oshash, title string, pinned bool) (releaseID, trackID int64) {
@@ -55,7 +55,7 @@ func homepageSections(body string) map[string][]string {
 	return out
 }
 
-// A node with nothing pinned shows no lists at all — not three empty
+// A node with nothing pinned shows no lists at all – not three empty
 // headings. An empty "Trending this week" reads as broken rather than as
 // quiet.
 func TestHomepage_NoListsWhenNothingIsListable(t *testing.T) {
@@ -94,7 +94,7 @@ func TestHomepage_RecentlyAddedIsNewestFirst(t *testing.T) {
 // The front page is the one catalogue surface a crawler may be offered
 // even on a node that publishes nothing else, so a release without a
 // curated, pinned name must be dropped rather than listed as "(untitled)"
-// — its filename would be cached beyond this server's reach.
+// – its filename would be cached beyond this server's reach.
 func TestHomepage_DropsUnpinnedReleases(t *testing.T) {
 	ts, st := webServer(t, true)
 	homepageFixture(t, st, "1000000010000000", "Pinned Release", true)
@@ -133,7 +133,7 @@ func TestHomepage_TrendingOrdersByThisWeek(t *testing.T) {
 	_, body := getBody(t, ts.URL+"/")
 	got := homepageSections(body)["trending"]
 	if len(got) != 1 || got[0] != "Climbing Now" {
-		t.Errorf("trending = %v, want only Climbing Now — 900 downloads a month ago is not trending", got)
+		t.Errorf("trending = %v, want only Climbing Now – 900 downloads a month ago is not trending", got)
 	}
 }
 

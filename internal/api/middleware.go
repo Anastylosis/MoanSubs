@@ -13,7 +13,7 @@ import (
 // responseLogger wraps an http.ResponseWriter to capture the status code
 // and byte count a handler actually wrote, for requestLog's completion
 // line. wroteHeader distinguishes "explicitly answered" from "never wrote
-// anything" — requestLog's recover only writes a response of its own in
+// anything" – requestLog's recover only writes a response of its own in
 // the latter case, so it never stomps on a handler that already started
 // one.
 type responseLogger struct {
@@ -69,7 +69,7 @@ func wrapResponseLogger(w http.ResponseWriter) (http.ResponseWriter, *responseLo
 // e.g. /release/{id} aggregates one log shape instead of one line per
 // release id. r.Pattern is only set once the mux actually dispatches to a
 // registered pattern, so a request that matched nothing at all (wrong
-// method, no fallback route) falls back to the literal path — still never
+// method, no fallback route) falls back to the literal path – still never
 // the query string, same reasoning as the analytics tag's own
 // data-exclude-search (/search?q= is private).
 func routeLabel(r *http.Request) string {
@@ -82,13 +82,13 @@ func routeLabel(r *http.Request) string {
 	return r.Pattern
 }
 
-// maxLoggedUA caps the User-Agent slice requestLog logs — long enough to
+// maxLoggedUA caps the User-Agent slice requestLog logs – long enough to
 // identify a browser or bot, short enough that a hostile client can't
 // inflate the log by sending a giant header.
 const maxLoggedUA = 80
 
-// sanitizeUA strips control characters — the same class that would let a
-// crafted User-Agent inject fake newlines/log lines — and caps the result
+// sanitizeUA strips control characters – the same class that would let a
+// crafted User-Agent inject fake newlines/log lines – and caps the result
 // to maxLoggedUA runes, in one pass.
 func sanitizeUA(ua string) string {
 	var b strings.Builder
@@ -108,7 +108,7 @@ func sanitizeUA(ua string) string {
 
 // requestLog wraps next with one completion-line log per request and panic
 // recovery, so a panicking handler answers 500 instead of taking the
-// process down — previously the only logging in this package was ~100
+// process down – previously the only logging in this package was ~100
 // scattered log.Printf("api: ...: %v") error sites, with no per-request
 // line and no recover() anywhere. NewMux wraps the whole mux (including
 // baseHeaders) in this, so the ResponseWriter it wraps is the one every
@@ -123,13 +123,13 @@ func (s *Server) requestLog(next http.Handler) http.Handler {
 
 		defer func() {
 			rec := recover()
-			// recover() returns any, not error — type-assert before
+			// recover() returns any, not error – type-assert before
 			// errors.Is rather than comparing rec directly (errorlint),
 			// since an arbitrary panic value need not implement error at
 			// all.
 			if err, ok := rec.(error); ok && errors.Is(err, http.ErrAbortHandler) {
 				// The handler wants the connection silently torn down
-				// (e.g. after hijacking it) — net/http's own top-level
+				// (e.g. after hijacking it) – net/http's own top-level
 				// recover does this quietly, and so must this one: no
 				// log line, no response written, just let it propagate.
 				panic(rec)

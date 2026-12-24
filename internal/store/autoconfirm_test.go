@@ -205,7 +205,7 @@ func TestAutoConfirm_OnlyPinsOnAnEndpointTrustedToPin(t *testing.T) {
 	)
 	acct := trustedProposer(t, st, "seeder-endpoints")
 
-	// A trusted account, a real id — but from a stash-box this node stores
+	// A trusted account, a real id – but from a stash-box this node stores
 	// ids from and does not pin on.
 	rel := mkRelease(t, st, "eeee1111eeee1111", "f")
 	looseEndpoint := loose

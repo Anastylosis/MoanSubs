@@ -19,19 +19,19 @@ import (
 // -- shared catalogue rendering shape --------------------------------------
 
 // catalogueTrack is one visible track as shown on a catalogue page (browse,
-// search, release) — badge-worthy fields only, no body.
+// search, release) – badge-worthy fields only, no body.
 type catalogueTrack struct {
 	ID   int64
 	Lang string
 	// Generated/GeneratedSource: migration 0026 (WP-authorship). Generated
 	// is detection OR declaration; GeneratedSource ("provenance"/"declared"/
 	// "") is what lets the template show a visibly distinct label for a
-	// bare declaration instead of the marker-backed badge — see
+	// bare declaration instead of the marker-backed badge – see
 	// authorship.go's generatedSource doc comment.
 	Generated       bool
 	GeneratedSource string
 	// ProvenanceLine: authorship.go's provenanceLine, "" unless
-	// GeneratedSource is "provenance" and the stored jsonb parsed — the
+	// GeneratedSource is "provenance" and the stored jsonb parsed – the
 	// release page's badge explainer (WP-fitweb).
 	ProvenanceLine string
 	Downloads      int64
@@ -42,11 +42,11 @@ type catalogueTrack struct {
 	Kind      string
 	KindLabel *string
 	// CreditedTo: migration 0026 (WP-authorship), "" unless the track's
-	// authorship is "credited" — see authorship.go's creditedTo doc
+	// authorship is "credited" – see authorship.go's creditedTo doc
 	// comment. Rendered as "by <name>" on the release page.
 	CreditedTo string
 	// Fits/Misfits/SyncVerified are migration 0025's standing fit reports
-	// against this track's own release (WP-fitweb) — always populated
+	// against this track's own release (WP-fitweb) – always populated
 	// (TrackSummariesByReleaseIDs already fetches them for every caller),
 	// though only release.html renders them.
 	Fits         int
@@ -59,7 +59,7 @@ type catalogueTrack struct {
 	Locked  bool
 	// IsOwn, MyVote and MyFit are the release page's per-track viewer state
 	// (WP-C5, WP-fitweb): populated only by renderReleasePage, for a
-	// logged-in viewer, after buildCatalogueRelease returns — browse and
+	// logged-in viewer, after buildCatalogueRelease returns – browse and
 	// search never show vote/fit controls, so their callers leave all
 	// three at their zero value and release.html is the only template
 	// that reads them.
@@ -83,18 +83,18 @@ type ownFit struct {
 }
 
 // catalogueRelease is one release as rendered on a catalogue page.
-// Deliberately carries no oshash/phash/md5 — WP-C2: "publishing full
-// fingerprints is a gift to nobody" — and no raw pointer fields: every
+// Deliberately carries no oshash/phash/md5 – WP-C2: "publishing full
+// fingerprints is a gift to nobody" – and no raw pointer fields: every
 // optional value is pre-resolved to a plain, template-ready string here
 // rather than in the template, since html/template's default formatting of
 // a pointer to a scalar prints its address, not its value.
 type catalogueRelease struct {
 	ID    int64
-	Title string // never empty — see displayTitle
+	Title string // never empty – see displayTitle
 	// CuratedTitle is the title a human asserted, empty when nobody has.
 	// Title is not a substitute: it falls back to a cleaned filename, and
-	// the places that must never emit one — a link preview's card, a
-	// crawlable listing's link text — have to tell the two apart (meta.go).
+	// the places that must never emit one – a link preview's card, a
+	// crawlable listing's link text – have to tell the two apart (meta.go).
 	CuratedTitle string
 	Studio       string // "" when unknown
 	Byline       string // "studio with performers", collapsed when they are the same name
@@ -113,7 +113,7 @@ type catalogueRelease struct {
 	PHashBlocks []uint16
 	MD5         string
 	// StashLinks is migration 0011's stash-box scene identities (WP-C9a),
-	// rendered as "On StashDB ↗" links — populated only by
+	// rendered as "On StashDB ↗" links – populated only by
 	// renderReleasePage (browse/search never show it, so their callers
 	// leave this nil, same pattern as IsOwn/MyVote above).
 	StashLinks []stashLink
@@ -168,7 +168,7 @@ type stashLink struct {
 // stashLabel maps a stash-box endpoint to a short display label (WP-C9a
 // spec: "endpoint host-derived label: stashdb.org → StashDB, fansdb.cc →
 // FansDB, else the host"). Falls back to the raw endpoint when it doesn't
-// even parse as a URL — should never happen for a value NormalizeStashEndpoint
+// even parse as a URL – should never happen for a value NormalizeStashEndpoint
 // already accepted, but a display helper degrades rather than panics.
 func stashLabel(endpoint string) string {
 	u, err := url.Parse(endpoint)
@@ -213,7 +213,7 @@ func buildStashLinks(ids []store.ReleaseStashID) []stashLink {
 // observation about one uploader's file, not a claim about the scene.
 //
 // This is the value that decides whether a page may be indexed, so it must
-// never fall back to anything derived from a filename — see
+// never fall back to anything derived from a filename – see
 // releaseIsIndexable.
 func curatedTitle(r store.Release) string {
 	if r.Title != nil && strings.TrimSpace(*r.Title) != "" {
@@ -252,7 +252,7 @@ func displayTitle(r store.Release) string {
 // The rule is structural rather than heuristic on purpose. A filename
 // published to an indexable page is cached beyond this server's reach
 // within hours and cannot be retracted by editing the database, so the
-// question is never "does this stem look safe" — it is "did a human assert
+// question is never "does this stem look safe" – it is "did a human assert
 // this name". Everything else stays readable to people and invisible to
 // crawlers.
 //
@@ -260,7 +260,7 @@ func displayTitle(r store.Release) string {
 // trustworthy: a derived title is whatever the evidence currently favours,
 // so any account can move it, and without confirmation a single proposal
 // would be enough to publish a name under this node's domain. Confirming
-// is the moderator saying so on the record — which is also why it pins
+// is the moderator saying so on the record – which is also why it pins
 // values rather than setting a flag (metadata_mod.go).
 func releaseIsIndexable(r store.Release, confirmed bool) bool {
 	return confirmed && curatedTitle(r) != ""
@@ -328,7 +328,7 @@ func hasWordLikeRun(fields []string) bool {
 }
 
 // formatDuration renders a millisecond duration as "M:SS", or "H:MM:SS"
-// once it runs an hour or more — a plain, template-ready string, not the
+// once it runs an hour or more – a plain, template-ready string, not the
 // raw duration_ms the catalogue deliberately doesn't otherwise expose.
 func formatDuration(ms int64) string {
 	if ms <= 0 {
@@ -456,8 +456,8 @@ const robotsClosed = "User-agent: *\nDisallow: /\n"
 // robotsOpen is /robots.txt on an Indexable node. What stays disallowed is
 // everything that is private (/me, /admin, /mod), a form rather than
 // content (/login, /register, /upload), or an unbounded query space a
-// crawler would grind forever for nothing (/search). The catalogue — /,
-// /browse, /release/*, /u/* — is what there is to index, and is left
+// crawler would grind forever for nothing (/search). The catalogue – /,
+// /browse, /release/*, /u/* – is what there is to index, and is left
 // implicitly allowed rather than spelled out, since Allow has no effect
 // without a Disallow to carve out of.
 const robotsOpen = `User-agent: *
@@ -523,7 +523,7 @@ func (s *Server) setCatalogueRobots(w http.ResponseWriter) {
 // setReleaseRobots keeps a release page out of the index until someone has
 // asserted a name for it. An Indexable node still says noindex for a
 // release whose only name is a filename, because a heading crawled once is
-// cached past any later correction here — and a scene filename can carry a
+// cached past any later correction here – and a scene filename can carry a
 // performer's legal name as easily as it carries a resolution tag.
 //
 // Narrower than setCatalogueRobots on purpose: this is a per-release
@@ -698,7 +698,7 @@ type searchPageData struct {
 // subtitlematch's tokenizer (the same call handleMatch uses), retrieves via
 // store.SearchReleases's GIN array-overlap query (cap
 // store.CatalogueSearchCap), and shows the best store.CatalogueBrowsePageSize
-// of them. Per-IP rate-limited — the only catalogue page where a stranger
+// of them. Per-IP rate-limited – the only catalogue page where a stranger
 // makes the database do real work.
 func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	// Not setCatalogueRobots: results stay out of an index even on an
@@ -713,9 +713,9 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 
 	human := r.URL.Query().Get("human") == "1"
 
-	// WP-P3: truncate rather than reject — a person pasting a whole
+	// WP-P3: truncate rather than reject – a person pasting a whole
 	// filename (or a lot more) should still search on what fits, not get a
-	// 400 — since /search otherwise has no bound but SearchLimiter and
+	// 400 – since /search otherwise has no bound but SearchLimiter and
 	// store.CatalogueSearchCap's row cap. Runes, not bytes, so a
 	// multi-byte character is never split mid-codepoint.
 	if qRunes := []rune(q); len(qRunes) > MaxSearchQueryLen {
@@ -733,7 +733,7 @@ func (s *Server) handleSearch(w http.ResponseWriter, r *http.Request) {
 	if !s.SearchLimiter.Allow(key) {
 		setRetryAfter(w, s.SearchLimiter.RetryAfter(key))
 		s.renderPage(w, r, http.StatusTooManyRequests, "search.html", searchPageData{
-			Title: "Search", Q: q, Lang: lang, Human: human, Error: "too many searches — try again in a minute",
+			Title: "Search", Q: q, Lang: lang, Human: human, Error: "too many searches – try again in a minute",
 		}, false)
 		return
 	}
@@ -794,10 +794,10 @@ type releasePageData struct {
 	Notice string
 	// Error is a failed POST /release/{id}/vote's message, re-rendered at
 	// the top of this same page (WP-C5 spec) rather than a separate error
-	// page — empty on a plain GET.
+	// page – empty on a plain GET.
 	Error string
 	// Siblings are visible tracks belonging to other releases of the same
-	// work — a different encode of the same video. Empty for an ungrouped
+	// work – a different encode of the same video. Empty for an ungrouped
 	// release, which is the common case.
 	Siblings []siblingTrackView
 	// Preview is the sample ?preview=<track id> opens under its track.
@@ -806,13 +806,13 @@ type releasePageData struct {
 	// the only thing the correction form pre-fills. Deliberately not the
 	// release's derived values: those are everyone's evidence resolved,
 	// and pre-filling them would mean a user correcting one field silently
-	// files the other three as their own claim too — manufacturing the
+	// files the other three as their own claim too – manufacturing the
 	// agreement that derivation uses as its anti-vandal tie-break. Nil
 	// until the viewer has said something, so the form opens blank and
 	// "leave a field blank to say nothing about it" is literally true.
 	Mine *proposalForm
 	// Found is a stash-box lookup's result (WP-C9b), taking over the
-	// correction form's pre-fill in place of Mine for this one render —
+	// correction form's pre-fill in place of Mine for this one render –
 	// never written to the database itself, so the viewer still has to
 	// press Send. Nil on every render except the one right after
 	// POST /release/{id}/stashbox/find succeeds.
@@ -826,7 +826,7 @@ type releasePageData struct {
 
 // releaseFindResult carries a successful POST /release/{id}/stashbox/find
 // into renderReleasePage without widening its signature at all thirteen
-// call sites — the same trick withAuth/authFromContext already play for
+// call sites – the same trick withAuth/authFromContext already play for
 // the authResult. Notice is separate from formError because a found match
 // is not a failure: it renders in the page's neutral notice slot, the same
 // one ?removal=sent uses, not the red error one.
@@ -874,7 +874,7 @@ type siblingTrackView struct {
 	OffsetText     string // e.g. "+3.08s", only meaningful when SyncKnown
 	SourceText     string // manual / duration-delta / measured
 	// Fits/Misfits/SyncVerified: migration 0025's standing fit reports on
-	// this exact pairing (WP-fitweb) — Misfits alone used to be surfaced
+	// this exact pairing (WP-fitweb) – Misfits alone used to be surfaced
 	// only on the mod page; the public release page now shows the full
 	// picture (counts and the verified marker), same as it does for a
 	// track's own release, just never who reported.
@@ -882,14 +882,14 @@ type siblingTrackView struct {
 	Misfits      int
 	SyncVerified bool
 	// MyFit is the release page's per-sibling viewer state (WP-fitweb),
-	// populated only by renderReleasePage for a logged-in viewer — mirrors
+	// populated only by renderReleasePage for a logged-in viewer – mirrors
 	// catalogueTrack.MyFit.
 	MyFit *ownFit
 }
 
 // handleReleasePage implements GET /release/{id} (WP-C2): title/stem/
-// studio/performers/date, duration and resolution — never oshash/phash/md5
-// — with tracks linking to the format=srt download. 404s for anything the
+// studio/performers/date, duration and resolution – never oshash/phash/md5
+// – with tracks linking to the format=srt download. 404s for anything the
 // catalogue has no business showing: no such id, a withdrawn release, one
 // with no name metadata, or one with no visible track (store.
 // CatalogueRelease is the single gate for all four).
@@ -968,9 +968,9 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 		data.Notice = res.Notice
 	}
 
-	// Check for authResult in context first (WP-R7) — a handler that
+	// Check for authResult in context first (WP-R7) – a handler that
 	// authenticated may have stored it there to avoid a redundant session
-	// lookup here. Fall back to authenticateWeb if not present — the
+	// lookup here. Fall back to authenticateWeb if not present – the
 	// release page is a human page, so a Bearer header carries no weight
 	// here (WP-P1).
 	ares := authFromContext(r)
@@ -1003,7 +1003,7 @@ func (s *Server) renderReleasePage(w http.ResponseWriter, r *http.Request, id in
 			}
 		}
 		if err := s.applyViewerVoteState(ctx, &data.Release, ares.Account.ID); err != nil {
-			// The page still renders without "your vote" state — an
+			// The page still renders without "your vote" state – an
 			// aggregate query hiccup here shouldn't take down the whole
 			// release page, only degrade it to what a logged-out visitor
 			// already sees.
@@ -1029,7 +1029,7 @@ var releaseDone = map[string]string{
 
 // viewerProposal reads what accountID has already claimed about a release,
 // for the correction form to pre-fill. A viewer who has claimed nothing
-// gets nil — and so does a lookup that fails, since an empty form is a
+// gets nil – and so does a lookup that fails, since an empty form is a
 // correct thing to show and a half-rendered one is not.
 func (s *Server) viewerProposal(ctx context.Context, releaseID, accountID int64) *proposalForm {
 	p, err := s.Store.ProposalBy(ctx, releaseID, accountID)
@@ -1054,7 +1054,7 @@ func (s *Server) viewerProposal(ctx context.Context, releaseID, accountID int64)
 
 // applyViewerVoteState fills in rel's tracks' IsOwn/MyVote for a logged-in
 // release-page viewer (WP-C5): own uploads via store.OwnsTrackInRelease
-// (WP-P10 — scoped to this one release, not accountID's entire upload
+// (WP-P10 – scoped to this one release, not accountID's entire upload
 // history the way TracksByAccount would pull), and the viewer's own votes
 // via store.VotesByAccountForTracks, both one query regardless of how many
 // tracks the release has.
@@ -1092,7 +1092,7 @@ func (s *Server) applyViewerVoteState(ctx context.Context, rel *catalogueRelease
 // applyViewerVoteState: one query (store.FitReportsByAccountForTracks)
 // covers every pairing the page shows, main tracks and siblings alike,
 // because every one of them is a report against this exact release
-// (ValidFitPairing's own rule — a track's own release, or, for a sibling,
+// (ValidFitPairing's own rule – a track's own release, or, for a sibling,
 // the release being viewed).
 func (s *Server) applyViewerFitState(ctx context.Context, rel *catalogueRelease, siblings []siblingTrackView, accountID int64) error {
 	ids := make([]int64, 0, len(rel.Tracks)+len(siblings))
@@ -1124,7 +1124,7 @@ func (s *Server) applyViewerFitState(ctx context.Context, rel *catalogueRelease,
 // handleReleaseVote implements POST /release/{id}/vote (WP-C5): the
 // plain-forms front end onto castVote/retractVote, so a vote cast from the
 // release page runs exactly the same validation and rules as PUT/DELETE
-// /api/v1/subtitles/{id}/vote — never a second, divergent implementation.
+// /api/v1/subtitles/{id}/vote – never a second, divergent implementation.
 // The auth step itself is not shared with those: this is a browser form
 // post, not a script holding a bare token, so it authenticates via
 // authenticateWeb (session cookie only, WP-P1) with an unconditional
@@ -1184,11 +1184,11 @@ func (s *Server) handleReleaseVote(w http.ResponseWriter, r *http.Request) {
 
 // handleReleaseFit implements POST /release/{id}/fit (WP-fitweb): the
 // plain-forms front end onto castFit/retractFit (internal/api/fit.go), the
-// same relationship handleReleaseVote has to castVote/retractVote — same
+// same relationship handleReleaseVote has to castVote/retractVote – same
 // auth (authenticateWeb, session cookie only, unconditional Origin check),
 // same value encoding as the vote form (1/-1 casts, 0 retracts), since a
 // plain form has no PUT/DELETE method to send. Unlike the vote form there
-// is no reason field: a fit report has none (CLAUDE.md — "do not invent
+// is no reason field: a fit report has none (CLAUDE.md – "do not invent
 // one"). track_id names either one of this release's own tracks or a
 // sibling's; release_id is always this page's own release, matching every
 // pairing ValidFitPairing actually offers on this page.
@@ -1271,7 +1271,7 @@ type uploaderTrack struct {
 	// Generated/GeneratedSource: same OR-and-distinguish contract as
 	// catalogueTrack above. An uncredited track never reaches this page at
 	// all (store.VisibleTracksByAccount already filters it out), so there
-	// is no CreditedTo field here to leak — the page's own subject already
+	// is no CreditedTo field here to leak – the page's own subject already
 	// is the credited name.
 	Generated       bool
 	GeneratedSource string
@@ -1291,7 +1291,7 @@ type uploaderPageData struct {
 }
 
 // handleUploaderPage implements GET /u/{name}?after=<id> (WP-C2, paginated
-// per WP-P10): name, total upload count, and a visible-only tracks list —
+// per WP-P10): name, total upload count, and a visible-only tracks list –
 // credit is the only reward this node can give publishers, and a withdrawn
 // track must actually disappear from a page anyone can view. An unknown or
 // disabled account is a plain 404: a disabled account shouldn't keep
@@ -1304,11 +1304,11 @@ type uploaderPageData struct {
 // history in one response, a multi-MB reply to an anonymous hit.
 //
 // CRITICAL (migration 0026, WP-authorship): store.VisibleTracksByAccount
-// already excludes every track this account marked "uncredited" — this is
+// already excludes every track this account marked "uncredited" – this is
 // the ONE page an uncredited uploader's name and their track are both
 // present in the database at once, so surfacing that track here would leak
 // exactly the credit they declined to take. A "shared" track (the default,
-// no authorship claim either way) still appears — sharing a file someone
+// no authorship claim either way) still appears – sharing a file someone
 // else made is not the same act as declining credit for one you made.
 func (s *Server) handleUploaderPage(w http.ResponseWriter, r *http.Request) {
 	s.setCatalogueRobots(w)

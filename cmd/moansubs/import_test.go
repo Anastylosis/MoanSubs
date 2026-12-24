@@ -27,7 +27,7 @@ func runImportFile(t *testing.T, path string) string {
 }
 
 // TestDumpImportRoundTrip is WP-B2's named test: dump a seeded node, wipe
-// it (standing in for importing into a separate, empty node — the two
+// it (standing in for importing into a separate, empty node – the two
 // share a schema and a throwaway Postgres either way), import the dump back
 // in, and confirm the release/track counts and content match what the dump
 // excluded and included.
@@ -95,7 +95,7 @@ func TestDumpImportRoundTrip(t *testing.T) {
 		t.Fatalf("dump summary = %q, want 2 releases and 2 tracks (withdrawn ones excluded)", dumpSummary)
 	}
 
-	// Wipe the node — openTestStore truncates every table — standing in for
+	// Wipe the node – openTestStore truncates every table – standing in for
 	// "an empty node" on the importing side.
 	s = openTestStore(t)
 
@@ -138,7 +138,7 @@ func TestDumpImportRoundTrip(t *testing.T) {
 	}
 
 	// The imported track carries mirror provenance, not the original
-	// account — no account exists on this node for it to point at.
+	// account – no account exists on this node for it to point at.
 	importedTrackID := tracks1[got1.ID][0].ID
 	importedTrack, err := s.GetSubtitleTrack(ctx, importedTrackID)
 	if err != nil {
@@ -190,7 +190,7 @@ func assertNameMeta(t *testing.T, r *store.Release, title, studio, performer str
 }
 
 // TestImport_IdempotentRerun confirms importing the same file twice does
-// not double up releases or tracks — the same "safe to re-run" contract
+// not double up releases or tracks – the same "safe to re-run" contract
 // FindIdenticalTrack gives ordinary uploads.
 func TestImport_IdempotentRerun(t *testing.T) {
 	s := openTestStore(t)
@@ -385,11 +385,11 @@ func TestDumpImportRoundTrip_CarriesKind(t *testing.T) {
 }
 
 // dump -> import must carry declared_generated through intact (migration
-// 0026, WP-S2) — a mirror must not silently import a declared-AI track as
+// 0026, WP-S2) – a mirror must not silently import a declared-AI track as
 // human. Authorship itself does not survive an "uncredited" origin: the
 // dump folds "uncredited" into "shared" before it ever leaves the node (the
 // dump is public, and "uncredited" must never appear on any public
-// surface), so a mirror imports it as "shared" — which is fine, since it
+// surface), so a mirror imports it as "shared" – which is fine, since it
 // was never a claim the mirror is entitled to un-hide.
 func TestDumpImportRoundTrip_CarriesAuthorship(t *testing.T) {
 	s := openTestStore(t)
@@ -549,7 +549,7 @@ func TestDumpImportRoundTrip_PreservesChain(t *testing.T) {
 }
 
 // Re-importing the same chain-carrying dump twice must not duplicate the
-// chain — the existing-row branch has to resolve the real local root, not
+// chain – the existing-row branch has to resolve the real local root, not
 // just skip re-linking.
 func TestImport_ChainIdempotentRerun(t *testing.T) {
 	s := openTestStore(t)

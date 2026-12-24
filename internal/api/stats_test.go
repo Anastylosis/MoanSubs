@@ -38,7 +38,7 @@ func TestStats_ReportsCountsAndLookups(t *testing.T) {
 	_ = hitLookup.Body.Close()
 
 	// The lookups.* numbers come from the persisted stats table, not the
-	// live atomics (WP-A2: "lags by up to one flush interval") — a second
+	// live atomics (WP-A2: "lags by up to one flush interval") – a second
 	// Server sharing the same store, so flushing it doesn't depend on ts's
 	// own server ever ticking.
 	other := NewServer(st)

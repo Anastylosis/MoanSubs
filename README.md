@@ -8,13 +8,13 @@
 
 **A shared subtitle database for [Stash](https://github.com/stashapp/stash)
 and [Cove](https://yourcove.net) libraries.** Someone subtitles a scene once; everyone else who has that
-scene gets the subtitle — even though their file is a different encode with
+scene gets the subtitle – even though their file is a different encode with
 a different name.
 
 Three pieces: a self-hostable **Go + Postgres server** that stores
 subtitle tracks keyed by video fingerprints, a **Stash plugin** that
 searches, downloads, and uploads them from the scene page, and
-[**MoanDrop**](https://github.com/Anastylosis/MoanDrop) — a desktop app
+[**MoanDrop**](https://github.com/Anastylosis/MoanDrop) – a desktop app
 (drag-and-drop window + CLI) for people who don't run Stash at all. A
 public node runs at [moansubs.org](https://moansubs.org), and both
 clients point at it out of the box.
@@ -29,7 +29,7 @@ usually have two files that share neither name nor byte length.
 
 Stash already computes exactly what's needed to fix that. Every scene
 carries an `oshash` (a cheap file-identity hash) and, once you enable it,
-a `phash` — a *perceptual* hash of the video's frames. A phash survives
+a `phash` – a *perceptual* hash of the video's frames. A phash survives
 re-encoding: the same scene at a different bitrate, resolution, or
 container produces a hash a few bits away from the original, not a
 different one. moansubs keys subtitles on those fingerprints, so matching
@@ -42,15 +42,15 @@ but they have the same *scenes*. That's the overlap moansubs trades on.
 ## How matching works
 
 A lookup returns candidates with the evidence attached, strongest first.
-Downloading is always your click — what the level changes is how much the
+Downloading is always your click – what the level changes is how much the
 plugin vouches for a candidate before you make it.
 
 | Level | Evidence | Means | Shown as |
 |---|---|---|---|
-| **0** | stash-box id (StashDB, FansDB, …) | The same *scene*, identified across every encode — ahead of hash matching, because an id is an identity, not a fingerprint | Exact match |
+| **0** | stash-box id (StashDB, FansDB, …) | The same *scene*, identified across every encode – ahead of hash matching, because an id is an identity, not a fingerprint | Exact match |
 | **1–3** | `oshash` exact, or `phash` within Hamming 4 **and** duration within 1s | A byte-identical file, or the same content in a different encode | Exact match / Different encode |
 | **4** | `phash` Hamming ≤8 with duration within 5s, when not already an exact-level match | Probably the same content, but timing may drift | Possible match |
-| **5** | title/filename token score | This scene has no phash at all — the last-resort fallback | Name match |
+| **5** | title/filename token score | This scene has no phash at all – the last-resort fallback | Name match |
 
 Anything from a different encode is flagged **sync?**, since the timing was
 cut against someone else's file. Level 4 only appears in full-hash mode,
@@ -63,10 +63,10 @@ Scoring lives in the shared
 
 **Lookups are bucketed by default.** The client sends short hash prefixes
 and 13-bit hash blocks, gets back candidate buckets, and does the real
-matching locally — the server never needs your full fingerprints. This is
+matching locally – the server never needs your full fingerprints. This is
 the lookup *mechanism*, not a privacy guarantee: [API.md](API.md) states
 exactly what it does and does not leak. Separately, and regardless of that
-setting, the scene's own stash-box ids (level 0) go along on every lookup —
+setting, the scene's own stash-box ids (level 0) go along on every lookup –
 they identify the scene exactly, by design, since that's what makes them
 stronger evidence than any fingerprint.
 
@@ -88,8 +88,8 @@ stronger evidence than any fingerprint.
   resolved for a whole wall in one batched call.
 - **Push**: upload one scene's existing sidecars, or run a library-wide
   task that pushes everything you have.
-- **Send scene details**: tell the server what a scene *is* — title, date,
-  studio, performers, stash-box ids — without uploading a subtitle. This is
+- **Send scene details**: tell the server what a scene *is* – title, date,
+  studio, performers, stash-box ids – without uploading a subtitle. This is
   the answer to "my library is well curated but I have nothing to
   contribute here". Your filenames are deliberately never sent, and nothing
   is sent automatically.
@@ -109,7 +109,7 @@ push, vote, badges on the cards, and jobs for the whole library. It needs Cove
 without Stash: drop a video on a window (or run `moandrop match`), get
 the ranked candidates with the same evidence wording, and one click
 writes the `.<lang>.srt` sidecar that Plex, Jellyfin, Kodi and VLC pick
-up. It fingerprints locally — the video never leaves the machine — and
+up. It fingerprints locally – the video never leaves the machine – and
 `moandrop push` shares sidecars back. Binaries, debs/rpms, AUR and
 Homebrew installs are on its releases page.
 
@@ -130,7 +130,7 @@ Homebrew installs are on its releases page.
    directory that this source installs into).
 
    The exec half is a native binary and Stash's package source has no
-   notion of architecture, hence one index per arch — match the machine
+   notion of architecture, hence one index per arch – match the machine
    **Stash** runs on, not the one running the server. The binary is static,
    so it runs in any Stash container regardless of base image.
 
@@ -138,13 +138,13 @@ Homebrew installs are on its releases page.
    Reload plugins**. Only amd64 and arm64 are published; other platforms
    build from source (`plugin/README.md`). The server URL already
    defaults to `https://moansubs.org`; leave it alone unless you're
-   running your own. Downloading is anonymous — you need no account at
+   running your own. Downloading is anonymous – you need no account at
    all to start pulling subtitles.
 
 3. **Enable phash generation** (Settings → Tasks → Generate → "Perceptual
    hashes"). This is the step that matters. Across different people's
-   libraries `oshash` almost never matches — it needs byte-identical files
-   — so phash is what actually finds anything.
+   libraries `oshash` almost never matches – it needs byte-identical files
+   – so phash is what actually finds anything.
 
 To upload or vote, register at
 [moansubs.org/register](https://moansubs.org/register) and paste the token
@@ -186,13 +186,13 @@ docker compose exec moansubs moansubs account list
 `MOANSUBS_REGISTRATION` picks who else can get one: `open` (the default),
 `invite` (a code from an existing member or the operator), or `closed`
 (CLI only). [MANUAL.md](MANUAL.md) has every setting, every command, and
-the operational notes — backups, rate limits, reverse proxies, the invite
+the operational notes – backups, rate limits, reverse proxies, the invite
 economy.
 
 For a **public** node, [`deploy/`](deploy/) is a reference compose stack:
 Traefik with auto-TLS in front of the server, Postgres, and an opt-in
 nightly backup sidecar (`pg_dump | gzip | rclone rcat`, 30-day retention).
-It's generic — copy it, fill in the placeholders, and follow
+It's generic – copy it, fill in the placeholders, and follow
 [deploy/README.md](deploy/README.md) for first boot, upgrades, and a
 restore drill.
 
@@ -206,16 +206,16 @@ restore drill.
   and labels the track accordingly no matter what the uploader claimed.
 - **Timing is sanity-checked** against the release's duration; a subtitle
   whose cues contradict the video is rejected.
-- **Tracks carry a kind** — `default`, `cc`, `sdh`, `forced`, or `other`
-  with a short label — naming what a track *is*, not how good it is.
+- **Tracks carry a kind** – `default`, `cc`, `sdh`, `forced`, or `other`
+  with a short label – naming what a track *is*, not how good it is.
   Declared, not enforced: trusted from the uploader (or corrected by a
   moderator) the same way license is, never forced from detection the way
   the AI flag above is.
 - **Quality is settled by voting, not curation.** Any account can up- or
   down-vote a track it didn't upload; a down-vote must pick a reason (out
   of sync, wrong content, wrong language, low quality, spam). The resulting
-  score is the default ordering — human before machine-generated, then by
-  score, then downloads — so the best-regarded subtitle for a release
+  score is the default ordering – human before machine-generated, then by
+  score, then downloads – so the best-regarded subtitle for a release
   surfaces on its own. Enough net downvotes, or a single `spam` vote, flags
   a track for an operator.
 
@@ -228,23 +228,23 @@ See [MANUAL.md](MANUAL.md) for the upload pipeline and moderation tools.
   out of search engines by default (`MOANSUBS_INDEXABLE=true` opts in).
 - **Browser upload.** `/upload` takes a subtitle when the plugin isn't
   handy. Pointing it at the *video* file computes `oshash` and probes
-  duration in the browser — the video is never uploaded, and never even
+  duration in the browser – the video is never uploaded, and never even
   read in full, since oshash only needs its first and last 64 KiB. If the
   browser can decode the container it also approximates the phash the way
   Stash does; expect a few bits of drift from ffmpeg's value, which is
   well inside what matching tolerates. A kind dropdown lets you label the
-  subtitle — `default`, `cc`, `sdh`, `forced`, or `other` with a custom
-  label — and the server suggests `sdh` if it detects bracketed sound cues,
+  subtitle – `default`, `cc`, `sdh`, `forced`, or `other` with a custom
+  label – and the server suggests `sdh` if it detects bracketed sound cues,
   musical notes, or speaker labels, a choice you can override.
 - **Stash-box lookups.** "Find on stash-box" on `/upload` and a release
   page fills in title/date/studio/performers/id from a stash-box you have
-  a personal key for — set on `/me`, one endpoint at a time; the node
+  a personal key for – set on `/me`, one endpoint at a time; the node
   never holds a key of its own (SECURITY.md). Results are shown for
   review, never saved silently. An operator can catch a whole corpus up
   with `moansubs stashbox backfill`, using their own key for that one run.
 - **Works.** Releases that are the same video cut differently can be
   grouped, so each offers the others' subtitles with the timing shift
-  needed to fit — the case fingerprinting cannot see, because a trimmed
+  needed to fit – the case fingerprinting cannot see, because a trimmed
   intro moves every frame Stash samples.
 - **Mirroring.** `moansubs dump` writes every non-withdrawn release and
   track as gzip JSONL; `moansubs import` reads it into another node,
@@ -262,13 +262,13 @@ See [MANUAL.md](MANUAL.md) for the upload pipeline and moderation tools.
   names a legal entity, jurisdiction or log retention period; an operator
   who needs those adds them in a fork.
 - **Removal requests.** Every release page carries a per-track, anonymous
-  removal-request form — no account needed, since the rights-holder or the
+  removal-request form – no account needed, since the rights-holder or the
   person depicted is exactly the party least likely to have one
   ([TAKEDOWN.md](TAKEDOWN.md)).
 
 ## Age gate
 
-Every human page — not the API, not a download — sits behind a one-click
+Every human page – not the API, not a download – sits behind a one-click
 18+ interstitial, with an RTA label in the page head so parental-control
 filters can block the site directly. This is a click-through baseline,
 **not** age or identity verification: no ID, no face check, nothing
@@ -307,4 +307,4 @@ Code: [GPL-3.0-only](LICENSE). Uploaded subtitles: uploaders declare
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/); mirrored seed
 content may carry a different per-track license (recorded in the track's
 `license`/`source` fields). Node operators handle content complaints via
-notice-and-takedown — see [TAKEDOWN.md](TAKEDOWN.md).
+notice-and-takedown – see [TAKEDOWN.md](TAKEDOWN.md).

@@ -17,7 +17,7 @@ ALTER TABLE releases
     -- YYYY-MM-DD as text, matching the scorer's string comparison
     -- (subDate in the shared subtitlematch module produces the same shape).
     ADD COLUMN release_date text,
-    -- Creator evidence for the scorer's vocabulary split (vocab.go) — a
+    -- Creator evidence for the scorer's vocabulary split (vocab.go) – a
     -- weak, bounded signal, never identification on its own.
     ADD COLUMN studio text,
     ADD COLUMN performers text[],

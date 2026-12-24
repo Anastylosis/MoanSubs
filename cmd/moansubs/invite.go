@@ -24,7 +24,7 @@ var (
 
 // inviteCreateCmd mints an arbitrary invite code, attributed to --for.
 // "The operator's own unlimited code is just `invite create --unlimited`"
-// (WP-C7a spec) — there's no separate "operator invite" concept, an
+// (WP-C7a spec) – there's no separate "operator invite" concept, an
 // operator account uses the same command as anyone else's admin-minted
 // code.
 var inviteCreateCmd = &cobra.Command{
@@ -40,7 +40,7 @@ var inviteCreateCmd = &cobra.Command{
 		// once true, which would leak across a test binary's repeated
 		// Execute() calls the same way a stale package-level flag var
 		// would (see track_test.go's comment on resanitizeDryRun/
-		// resanitizeID for the same gotcha) — testing this command means
+		// resanitizeID for the same gotcha) – testing this command means
 		// always passing both --uses and --unlimited explicitly, which a
 		// Changed-based check can't distinguish from a genuine omission.
 		usesGiven := inviteCreateUses > 0

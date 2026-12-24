@@ -10,7 +10,7 @@ import (
 func day(t time.Time) time.Time { return t.UTC().Truncate(24 * time.Hour) }
 
 // trendingFixture builds a release carrying name metadata and one visible
-// track, which is the bar both trending queries apply — a bare hash has no
+// track, which is the bar both trending queries apply – a bare hash has no
 // page to send anyone to.
 func trendingFixture(t *testing.T, s *Store, oshash, title string) (releaseID, trackID int64) {
 	t.Helper()
@@ -50,7 +50,7 @@ func TestStore_MergeDownloadDays_Accumulates(t *testing.T) {
 		t.Fatalf("got %d releases, want 1", len(got))
 	}
 	// 3 then 4 must read as 7 downloads, which is what puts this release
-	// ahead of one with 5 — the ordering below depends on it.
+	// ahead of one with 5 – the ordering below depends on it.
 	other, otherTrack := trendingFixture(t, s, "2000000020000000", "Runner Up")
 	_ = other
 	if err := s.MergeDownloadDays(ctx, map[DownloadDay]int64{{TrackID: otherTrack, Day: today}: 5}); err != nil {
@@ -92,7 +92,7 @@ func TestStore_MergeDownloadDays_EmptyAndZeroAreNoOps(t *testing.T) {
 		t.Fatalf("TrendingReleases: %v", err)
 	}
 	if len(got) != 0 {
-		t.Errorf("got %d releases, want none — nothing was actually downloaded", len(got))
+		t.Errorf("got %d releases, want none – nothing was actually downloaded", len(got))
 	}
 }
 
@@ -145,7 +145,7 @@ func TestStore_TrendingReleases_RespectsTheWindow(t *testing.T) {
 		t.Fatalf("got %d releases, want only the one inside the window (%v)", len(got), titlesOf(got))
 	}
 	if *got[0].Title != "This Week" {
-		t.Errorf("got %q, want This Week — 500 downloads a month ago is not trending", *got[0].Title)
+		t.Errorf("got %q, want This Week – 500 downloads a month ago is not trending", *got[0].Title)
 	}
 }
 
@@ -204,7 +204,7 @@ func TestStore_TrendingReleases_RespectsLimit(t *testing.T) {
 	}
 }
 
-// Retention deletes past the cutoff and leaves the window intact — the
+// Retention deletes past the cutoff and leaves the window intact – the
 // lifetime counter on subtitle_tracks is unaffected either way.
 func TestStore_PruneDownloadDays(t *testing.T) {
 	s := openTestStore(t)
@@ -237,7 +237,7 @@ func TestStore_PruneDownloadDays(t *testing.T) {
 
 // TrendingReleasesWithCounts is what GET /api/v1/trending is built on: the
 // window sum it ranked by must come back with the release, not just the
-// order — that's the whole reason it exists alongside TrendingReleases.
+// order – that's the whole reason it exists alongside TrendingReleases.
 func TestStore_TrendingReleasesWithCounts_ReturnsTheWindowSum(t *testing.T) {
 	s := openTestStore(t)
 	ctx := context.Background()

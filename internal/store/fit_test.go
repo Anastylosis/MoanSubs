@@ -6,7 +6,7 @@ import (
 )
 
 // fitFixture creates a release, a track on it, and an account free to
-// report on it — the shared setup every fit-report test needs.
+// report on it – the shared setup every fit-report test needs.
 func fitFixture(t *testing.T, s *Store, oshash string) (trackID, releaseID, reporterID int64) {
 	t.Helper()
 	ctx := context.Background()
@@ -45,7 +45,7 @@ func TestStore_UpsertFitReport_SetsCounts(t *testing.T) {
 	}
 }
 
-// Re-reporting must flip the counts, not stack a second report — the
+// Re-reporting must flip the counts, not stack a second report – the
 // (track, release, account) primary key upsert is the whole point of
 // migration 0025's shape, mirroring track_votes.
 func TestStore_UpsertFitReport_RereportFlipsCounts(t *testing.T) {
@@ -82,7 +82,7 @@ func TestStore_RetractFitReport_RemovesAndRecomputes(t *testing.T) {
 	}
 }
 
-// Retracting a report that never existed must still succeed — idempotent,
+// Retracting a report that never existed must still succeed – idempotent,
 // mirroring RetractVote.
 func TestStore_RetractFitReport_NoExistingReport_Idempotent(t *testing.T) {
 	s := openTestStore(t)
@@ -127,7 +127,7 @@ func TestStore_FitReportsByAccountForTracks(t *testing.T) {
 	ctx := context.Background()
 	trackID, releaseID, reporterID := fitFixture(t, s, "f5f5f5f5f5f5f5f5")
 
-	// A second track on the same release, never reported on — must be
+	// A second track on the same release, never reported on – must be
 	// absent from the result, not merely false.
 	otherTrackID, err := s.CreateSubtitleTrack(ctx, SubtitleTrack{
 		ReleaseID: releaseID, Lang: "fr", Body: "1\n00:00:01,000 --> 00:00:02,000\nsalut\n\n",
@@ -153,7 +153,7 @@ func TestStore_FitReportsByAccountForTracks(t *testing.T) {
 }
 
 // An empty trackIDs slice must short-circuit rather than issue a query
-// with an empty ANY($) array — mirrors VotesByAccountForTracks's own
+// with an empty ANY($) array – mirrors VotesByAccountForTracks's own
 // early return.
 func TestStore_FitReportsByAccountForTracks_EmptyTrackIDs(t *testing.T) {
 	s := openTestStore(t)
@@ -230,8 +230,8 @@ func TestStore_ValidFitPairing_UnrelatedReleaseInvalid(t *testing.T) {
 	}
 }
 
-// A superseded (non-head) revision is never offered as a sibling —
-// SiblingTracks filters trackIsHead — so a report against it as a sibling
+// A superseded (non-head) revision is never offered as a sibling –
+// SiblingTracks filters trackIsHead – so a report against it as a sibling
 // pairing must be rejected too, even though the work grouping is otherwise
 // exactly right. The track's own release stays valid regardless (mirrors
 // trackForVote's own treatment of votes on an old revision).
@@ -267,7 +267,7 @@ func TestStore_ValidFitPairing_SupersededSiblingRevisionRejected(t *testing.T) {
 		t.Error("the chain's current head must still be a valid sibling pairing")
 	}
 
-	// The superseded revision's own release stays a valid pairing — no head
+	// The superseded revision's own release stays a valid pairing – no head
 	// requirement there, same as votes.
 	ok, err = s.ValidFitPairing(ctx, rev1, a.ID)
 	if err != nil {
@@ -281,7 +281,7 @@ func TestStore_ValidFitPairing_SupersededSiblingRevisionRejected(t *testing.T) {
 // The site-wide misfit queue: mod_release.html's own per-release column
 // only ever surfaces a pairing to someone already viewing that release;
 // ListMisfitPairings is what makes a report discoverable without knowing
-// which release to look at first — the fit-report analogue of
+// which release to look at first – the fit-report analogue of
 // ListFlaggedTracks.
 func TestStore_ListMisfitPairings_FindsAcrossReleases(t *testing.T) {
 	s := openTestStore(t)
@@ -325,7 +325,7 @@ func TestStore_ListMisfitPairings_FindsAcrossReleases(t *testing.T) {
 	}
 }
 
-// A withdrawn track's misfit report is already resolved by the takedown —
+// A withdrawn track's misfit report is already resolved by the takedown –
 // ListMisfitPairings must not surface it, mirroring
 // ListFlaggedTracks_ExcludesWithdrawn.
 func TestStore_ListMisfitPairings_ExcludesWithdrawnTrack(t *testing.T) {

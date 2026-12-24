@@ -3,7 +3,7 @@
 // downloads a chosen track as a sidecar file, and triggers a metadata scan so
 // Stash picks the caption up.
 //
-// interface: rpc rather than raw, deliberately — raw tasks are killed with no
+// interface: rpc rather than raw, deliberately – raw tasks are killed with no
 // signal, and rpc gets a Stop call for graceful cancellation (PLAN.md "The
 // Stash plugin"). Stash speaks net/rpc with the JSON-RPC codec over this
 // process's stdin/stdout (the natefinch/pie provider protocol), calling
@@ -97,7 +97,7 @@ func (r *runner) Stop(_ struct{}, output *bool) error {
 }
 
 // dispatch routes a task invocation by its "mode" arg. The mode is validated
-// before any connection is made — a typo'd task must fail with "unknown
+// before any connection is made – a typo'd task must fail with "unknown
 // mode", not with whatever the Stash dial happens to say. The UI half calls
 // these via runPluginOperation, so return values must be JSON-shaped data,
 // not human prose.
@@ -171,7 +171,7 @@ func argString(args map[string]any, key string) string {
 // This is load-bearing, not defensive dressing: Stash delivers a task's
 // defaultArgs as strings, so the manifest's `dry_run: true` arrives here as
 // the string "true", not a bool. A bare type assertion silently yields
-// false — which turned "Push subtitles (dry run)" into a real push that
+// false – which turned "Push subtitles (dry run)" into a real push that
 // uploaded the whole library. A wrong answer here is indistinguishable from
 // the user not having asked for a dry run at all, so it must not guess.
 func argBool(args map[string]any, key string) bool {
@@ -188,7 +188,7 @@ func argBool(args map[string]any, key string) bool {
 }
 
 // argInt64 reads a numeric arg, coercing the same way argString and
-// argBool do — Stash hands a task's defaultArgs over as strings, and a
+// argBool do – Stash hands a task's defaultArgs over as strings, and a
 // bare assertion would silently yield zero.
 func argInt64(args map[string]any, key string) int64 {
 	switch v := args[key].(type) {

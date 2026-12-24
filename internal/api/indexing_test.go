@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-// getAs fetches url with an explicit User-Agent — the header the age gate's
+// getAs fetches url with an explicit User-Agent – the header the age gate's
 // crawler exemption keys on.
 func getAs(t *testing.T, url, userAgent string) string {
 	t.Helper()
@@ -31,7 +31,7 @@ func getAs(t *testing.T, url, userAgent string) string {
 }
 
 // indexableServer wires a test server with MOANSUBS_INDEXABLE's effect on,
-// optionally keeping the age gate up — the combination that matters, since
+// optionally keeping the age gate up – the combination that matters, since
 // a gated crawler would otherwise index the interstitial and nothing else.
 func indexableServer(t *testing.T, ageGate bool) *httptest.Server {
 	t.Helper()
@@ -132,7 +132,7 @@ func TestAgeGate_CrawlerReachesTheCatalogueOnAnIndexableNode(t *testing.T) {
 		t.Error("Googlebot was shown the age gate on an indexable node")
 	}
 
-	// A person still gets the gate — the exemption is for crawlers only.
+	// A person still gets the gate – the exemption is for crawlers only.
 	body = getAs(t, ts.URL+"/browse", "Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0")
 	if !strings.Contains(body, `action="/age"`) {
 		t.Error("a browser skipped the age gate on an indexable node")
@@ -154,7 +154,7 @@ func TestIsCrawler(t *testing.T) {
 	for _, ua := range []string{
 		"Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
 		// Microsoft spells it lower-case in the real header, Google does
-		// not — matching has to survive both.
+		// not – matching has to survive both.
 		"Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)",
 		"Mozilla/5.0 (compatible; Baiduspider/2.0; +http://www.baidu.com/search/spider.html)",
 		"Mozilla/5.0 (compatible; YandexBot/3.0; +http://yandex.com/bots)",

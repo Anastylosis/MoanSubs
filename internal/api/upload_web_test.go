@@ -183,7 +183,7 @@ func TestUploadForm_ShowsAForm(t *testing.T) {
 
 // TestUploadForm_StashEndpointSelectMatchesAllowList covers WP-R6: the
 // default node (a specific allow-list, not the wildcard) offers exactly
-// its two configured endpoints and no "other" escape hatch — anything
+// its two configured endpoints and no "other" escape hatch – anything
 // else would just be rejected server-side by parseUploadStashIDs.
 func TestUploadForm_StashEndpointSelectMatchesAllowList(t *testing.T) {
 	ts, _, client, _ := sessionServer(t)
@@ -279,7 +279,7 @@ func TestUploadForm_MissingOshashReRendersFormWith400(t *testing.T) {
 }
 
 // The web form and the JSON API share ingest (subtitles.go), so a track
-// uploaded through one is a duplicate through the other — same release,
+// uploaded through one is a duplicate through the other – same release,
 // same language, byte-identical body.
 func TestUploadForm_SharesDedupWithTheJSONAPI(t *testing.T) {
 	ts, _, client, token := sessionServer(t)
@@ -329,7 +329,7 @@ func TestUploadForm_SharesDedupWithTheJSONAPI(t *testing.T) {
 
 // The web upload form shares ingest with the JSON API (WP-D1), so WP-S1's
 // uploader-only re-upload gating (internal/api/subtitles.go's
-// duplicateTrackResponse) covers it automatically — pinned directly here
+// duplicateTrackResponse) covers it automatically – pinned directly here
 // rather than only trusted by inference from the JSON API's own tests.
 func TestUploadForm_StrangerReuploadCannotCorrectKind(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)
@@ -379,7 +379,7 @@ func TestUploadForm_StrangerReuploadCannotCorrectKind(t *testing.T) {
 }
 
 // /upload is the only page that loads a script (WP-D2), and only for the
-// reason it needs one — this pins that the looser CSP doesn't leak onto
+// reason it needs one – this pins that the looser CSP doesn't leak onto
 // pages that don't need it, and that it's actually looser where it does.
 func TestUploadForm_CSPAllowsItsOwnScriptOnly(t *testing.T) {
 	ts, _, client, _ := sessionServer(t)
@@ -408,7 +408,7 @@ func TestUploadForm_CSPAllowsItsOwnScriptOnly(t *testing.T) {
 }
 
 // GET /static/upload.js is what /upload's CSP (script-src 'self', no
-// inline scripts) actually loads — a wrong Content-Type or a 404 here
+// inline scripts) actually loads – a wrong Content-Type or a 404 here
 // would silently strand the whole in-browser fingerprinter.
 func TestStaticUploadJS_Served(t *testing.T) {
 	ts, _ := webServer(t, true)
@@ -474,7 +474,7 @@ func TestUploadForm_ResultLinksToReleaseOnlyWithNameMetadata(t *testing.T) {
 
 // The website form's authorship radio group and "AI-generated" checkbox
 // (migration 0026, WP-authorship) round-trip through the exact same ingest
-// path the JSON API uses — posting "credited" + a checked "generated" box
+// path the JSON API uses – posting "credited" + a checked "generated" box
 // must land on the stored track exactly like the JSON API's own fields do.
 func TestUploadForm_AuthorshipAndGeneratedRoundTrip(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)
@@ -491,7 +491,7 @@ func TestUploadForm_AuthorshipAndGeneratedRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("reading body: %v", err)
 	}
-	if !strings.Contains(string(body), "Labelled AI-generated — you said so") {
+	if !strings.Contains(string(body), "Labelled AI-generated – you said so") {
 		t.Errorf("result page does not show the distinct declared-generated notice: %s", body)
 	}
 
@@ -517,7 +517,7 @@ func TestUploadForm_AuthorshipAndGeneratedRoundTrip(t *testing.T) {
 		t.Error("track.DeclaredGenerated = false, want true (checkbox was checked)")
 	}
 	if track.Generated {
-		t.Error("track.Generated (detection) = true, want false — a declaration must never write the detected column")
+		t.Error("track.Generated (detection) = true, want false – a declaration must never write the detected column")
 	}
 }
 

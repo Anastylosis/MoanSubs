@@ -7,7 +7,7 @@ import (
 
 // Closed authorship vocabulary (migration 0026, WP-authorship), frozen API
 // contract like Kind above. Declared, not enforced: nothing on ingest ever
-// infers it — it is trusted from the uploader (or corrected by a moderator)
+// infers it – it is trusted from the uploader (or corrected by a moderator)
 // and, for AuthorshipUncredited, deliberately never surfaced on any public
 // page (see internal/api/catalogue.go's uploaderPage doc comment for why
 // that matters more than it sounds).

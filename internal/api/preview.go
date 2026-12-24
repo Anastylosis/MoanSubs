@@ -174,7 +174,7 @@ func (s *Server) loadServedTrack(w http.ResponseWriter, r *http.Request) (served
 	}
 
 	// A withdrawn release hides all its tracks even when the track itself
-	// isn't individually marked (WP-A1) — GetReleaseByID is deliberately
+	// isn't individually marked (WP-A1) – GetReleaseByID is deliberately
 	// unfiltered so this check can see that.
 	release, err := s.Store.GetReleaseByID(ctx, track.ReleaseID)
 	if err != nil {
@@ -205,7 +205,7 @@ func (s *Server) loadServedTrack(w http.ResponseWriter, r *http.Request) (served
 }
 
 // timedFor returns the track's body timed against another release of the
-// same work — the sibling case, where one encode carries extra footage at
+// same work – the sibling case, where one encode carries extra footage at
 // the head and the subtitle would otherwise run early. The stored body is
 // never modified. An empty source means no shift was applied: none was
 // asked for, or no sync is recorded, which is served unshifted rather than

@@ -17,7 +17,7 @@ import (
 var migrationsFS embed.FS
 
 // migrationLockKey is the fixed pg_advisory_lock key Migrate serializes
-// on — the bytes of "moansubs" read as a big-endian bigint. Any process
+// on – the bytes of "moansubs" read as a big-endian bigint. Any process
 // restart or second replica calling Migrate against the same DB at the
 // same time otherwise races check-then-apply per file (each file+record is
 // its own tx, so it's not corruption, but the loser hits a duplicate-key
@@ -42,7 +42,7 @@ func Migrate(ctx context.Context, pool *pgxpool.Pool) error {
 	// Hijacked (and explicitly Closed, never Released) rather than a plain
 	// pool checkout: Open (WP-P9) applies statement_timeout to every
 	// pooled connection, and that cap also bounds pg_advisory_lock's
-	// blocking wait below — a second replica legitimately waiting out a
+	// blocking wait below – a second replica legitimately waiting out a
 	// slow first migration would otherwise have its lock wait itself
 	// cancelled with 57014 instead of blocking. Since the whole point here
 	// is an unbounded wait, statement_timeout is disabled on this one

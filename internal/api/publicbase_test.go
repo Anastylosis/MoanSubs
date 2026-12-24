@@ -55,7 +55,7 @@ func TestPublicBase_TLSRequestIsHTTPS(t *testing.T) {
 }
 
 // X-Forwarded-Proto from an untrusted peer is as forgeable as
-// X-Forwarded-For, so with no trusted CIDRs configured it must be ignored —
+// X-Forwarded-For, so with no trusted CIDRs configured it must be ignored –
 // otherwise any visitor could flip the node's advertised scheme.
 func TestPublicBase_IgnoresForwardedProtoFromUntrustedPeer(t *testing.T) {
 	s := &Server{}
@@ -64,7 +64,7 @@ func TestPublicBase_IgnoresForwardedProtoFromUntrustedPeer(t *testing.T) {
 	r.RemoteAddr = "203.0.113.9:5555"
 	r.Header.Set("X-Forwarded-Proto", "https")
 	if got := s.publicBase(r); got != "http://subs.example" {
-		t.Errorf("publicBase = %q, want http — the header came from an untrusted peer", got)
+		t.Errorf("publicBase = %q, want http – the header came from an untrusted peer", got)
 	}
 }
 

@@ -11,7 +11,7 @@ import (
 // net/rpc wants. Stash's plugin runner (pkg/plugin/rpc.go) connects a
 // JSON-RPC *client* codec to the child's pipes via natefinch/pie's
 // StartProviderCodec; the provider side is nothing more than a JSON-RPC
-// *server* codec over the same two streams — no handshake, no framing beyond
+// *server* codec over the same two streams – no handshake, no framing beyond
 // what the codec itself does.
 type stdio struct {
 	io.Reader
@@ -21,7 +21,7 @@ type stdio struct {
 func (stdio) Close() error { return nil }
 
 // servePlugin registers r under the service name Stash calls ("RPCRunner")
-// and serves until stdin closes — which is how Stash tells a provider the
+// and serves until stdin closes – which is how Stash tells a provider the
 // session is over.
 func servePlugin(r *runner) error {
 	s := rpc.NewServer()

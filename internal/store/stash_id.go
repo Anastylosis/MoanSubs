@@ -12,7 +12,7 @@ import (
 // EHash is that same normalized endpoint's lookup key
 // (hash.EndpointHash), stored alongside it because
 // GET /api/v1/lookup/stash/{ehash}/{stash_id} can only ever be asked for a
-// hash — the server has no way to invert one back into the endpoint it
+// hash – the server has no way to invert one back into the endpoint it
 // hashes from, so a lookup query needs its own column to search by.
 type ReleaseStashID struct {
 	ReleaseID int64
@@ -31,7 +31,7 @@ type ReleaseStashID struct {
 // CONFLICT DO NOTHING against the (release_id, endpoint, stash_id) primary
 // key, so re-sending an id already on the release (a repeated push, say) is
 // a silent no-op rather than an error. Like release name metadata, this is
-// additive-only — a later upload can add an id but nothing here ever
+// additive-only – a later upload can add an id but nothing here ever
 // removes one.
 func (s *Store) AddReleaseStashIDs(ctx context.Context, releaseID int64, ids []ReleaseStashID, addedBy *int64) error {
 	if len(ids) == 0 {
@@ -61,7 +61,7 @@ func (s *Store) AddReleaseStashIDs(ctx context.Context, releaseID int64, ids []R
 }
 
 // StashIDsByReleaseIDs returns every stash id attached to each of
-// releaseIDs, keyed by release id — the same batching shape
+// releaseIDs, keyed by release id – the same batching shape
 // TrackSummariesByReleaseIDs uses (internal/store/subtitle_track.go), so a
 // page or lookup response listing several releases fetches their stash ids
 // in one query rather than one per release. Always returns a non-nil map;
@@ -98,7 +98,7 @@ func (s *Store) StashIDsByReleaseIDs(ctx context.Context, releaseIDs []int64) (m
 }
 
 // ReleasesByStashID returns every non-withdrawn release carrying the given
-// (ehash, stash_id) pair — GET /api/v1/lookup/stash/{ehash}/{stash_id} and
+// (ehash, stash_id) pair – GET /api/v1/lookup/stash/{ehash}/{stash_id} and
 // the batch form's stash_ids entries (WP-C9a level 0, "identity" match).
 // Deliberately queries by ehash, not endpoint: the server only ever
 // receives the hash a client already computed and has no way to invert it
@@ -107,7 +107,7 @@ func (s *Store) ReleasesByStashID(ctx context.Context, ehash, stashID string) ([
 	// A WHERE ... IN subquery rather than a JOIN: releaseColumns is a bare,
 	// unqualified column list shared by every release query (built for the
 	// common single-table case), and release_stash_ids has its own
-	// created_at column — joined directly, that makes releaseColumns'
+	// created_at column – joined directly, that makes releaseColumns'
 	// unqualified `created_at` ambiguous to Postgres. The subquery keeps
 	// release_stash_ids out of the FROM clause entirely, so there's only
 	// ever one created_at in scope.
@@ -124,7 +124,7 @@ func (s *Store) ReleasesByStashID(ctx context.Context, ehash, stashID string) ([
 	return scanReleases(rows)
 }
 
-// RemoveReleaseStashID detaches one id from a release — the moderation
+// RemoveReleaseStashID detaches one id from a release – the moderation
 // remedy for a wrong or malicious attachment (the id is what makes the
 // plugin rank a release "exact", so a wrong one misdirects every user with
 // that scene). Removing an id that isn't there is not an error.

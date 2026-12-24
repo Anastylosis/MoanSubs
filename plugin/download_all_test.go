@@ -27,7 +27,7 @@ type bulkFakeScene struct {
 }
 
 // bulkStash serves findScenes(...) for one page's worth of scenes, and an
-// empty page thereafter — matching how a real Stash answers once every
+// empty page thereafter – matching how a real Stash answers once every
 // scene has been returned.
 func bulkStash(t *testing.T, scenes []bulkFakeScene) *httptest.Server {
 	t.Helper()
@@ -127,7 +127,7 @@ func bulkServer(t *testing.T, hits map[string]bulkRelease, bodies map[int64]map[
 
 // cancelAfterNthTrackFetch wraps an http.RoundTripper and calls cancel once
 // the response to the Nth GET /api/v1/subtitles/{id} has been fully read
-// off the wire — draining the body into memory first so cancellation can
+// off the wire – draining the body into memory first so cancellation can
 // never race the read itself. This is what lets the Stop test cancel
 // deterministically right after one scene finishes, instead of racing a
 // concurrent cancellation against the client's own response parsing.
@@ -224,7 +224,7 @@ func mustDownloadAll(t *testing.T, a *app, dryRun bool) any {
 	return v
 }
 
-// An existing caption is skipped without ever fetching the track body — the
+// An existing caption is skipped without ever fetching the track body – the
 // skip must be cheap, and the file on disk must be untouched.
 func TestDownloadAll_SkipsExistingCaption(t *testing.T) {
 	const oshash = "0123456789abcdef"
@@ -250,7 +250,7 @@ func TestDownloadAll_SkipsExistingCaption(t *testing.T) {
 		t.Errorf("Skipped = %d, want 1", res.Skipped)
 	}
 	if trackCalls.Load() != 0 {
-		t.Errorf("track fetches = %d, want 0 — a skip must not fetch the body", trackCalls.Load())
+		t.Errorf("track fetches = %d, want 0 – a skip must not fetch the body", trackCalls.Load())
 	}
 	got, err := os.ReadFile(existing)
 	if err != nil {
@@ -366,7 +366,7 @@ func TestDownloadAll_RequiresLanguageConfiguration(t *testing.T) {
 }
 
 // Many scenes must resolve in a bounded number of lookup calls, not one per
-// scene — the whole reason the bulk task exists.
+// scene – the whole reason the bulk task exists.
 func TestDownloadAll_BatchChunking(t *testing.T) {
 	setDownloadTuning(t, 2, retryBackoffBase)
 
@@ -437,7 +437,7 @@ func TestDownloadAll_StopMidRunLeavesConsistentState(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	// Cancel right after the FIRST scene's track has been fully read off
-	// the wire — simulating the user hitting Stop the moment scene 1
+	// the wire – simulating the user hitting Stop the moment scene 1
 	// finishes, without racing the client's own read of that response.
 	a.ms.HTTP = &http.Client{Transport: &cancelAfterNthTrackFetch{base: http.DefaultTransport, n: 1, cancel: cancel}}
 
@@ -451,7 +451,7 @@ func TestDownloadAll_StopMidRunLeavesConsistentState(t *testing.T) {
 		t.Errorf("ScenesScanned = %d, want 1 (stopped after the first scene)", res.ScenesScanned)
 	}
 	if lookupCalls.Load() != 1 {
-		t.Errorf("lookup batch calls = %d, want 1 — later scenes must never even be looked up", lookupCalls.Load())
+		t.Errorf("lookup batch calls = %d, want 1 – later scenes must never even be looked up", lookupCalls.Load())
 	}
 	if _, err := os.Stat(filepath.Join(filepath.Dir(scenes[0].path), "clip0.en.srt")); err != nil {
 		t.Errorf("scene 1's caption is missing: %v", err)
@@ -525,7 +525,7 @@ func TestDownloadAll_BacksOffOn429ThenSucceeds(t *testing.T) {
 		t.Errorf("Downloaded[en] = %d, want 1 once the retry succeeds", res.Downloaded["en"])
 	}
 	if res.Errors != 0 {
-		t.Errorf("Errors = %d, want 0 — a 429 that eventually succeeds is not an error", res.Errors)
+		t.Errorf("Errors = %d, want 0 – a 429 that eventually succeeds is not an error", res.Errors)
 	}
 }
 
@@ -580,7 +580,7 @@ func TestDownloadAll_GivesUpOnPersistent429(t *testing.T) {
 // The bulk task writes candidates[0] with nobody looking at the delta the
 // interactive panel shows, so an identity match whose duration disagrees
 // beyond the same gate hash matches use must be dropped rather than trusted
-// blind — and land as a logged no-match, not a silently wrong download.
+// blind – and land as a logged no-match, not a silently wrong download.
 func TestDownloadAll_IdentityCandidateGatedByDuration(t *testing.T) {
 	const stashID = "c72cba4a-1e2b-4f0e-8f3a-1234567890ab"
 	scenePath := sceneFile(t, "clip.mp4")
@@ -657,7 +657,7 @@ func TestDownloadAll_IdentityCandidateGatedByDuration(t *testing.T) {
 		t.Errorf("NoMatch = %d, want 1 (the only candidate was gated out)", res.NoMatch)
 	}
 	if trackCalls.Load() != 0 {
-		t.Errorf("track fetches = %d, want 0 — a gated candidate must never be downloaded", trackCalls.Load())
+		t.Errorf("track fetches = %d, want 0 – a gated candidate must never be downloaded", trackCalls.Load())
 	}
 	found := false
 	for _, n := range res.Notes {

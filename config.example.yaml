@@ -14,7 +14,7 @@
 # both in one table.
 #
 # If this file holds `database_url` or `token_key`, the server refuses to
-# start unless it is mode 0600 — a credential readable by other accounts on
+# start unless it is mode 0600 – a credential readable by other accounts on
 # the host is the one mistake worth failing loudly over.
 #
 # In a container, leave those two in the environment. The server runs as an
@@ -34,7 +34,7 @@ listen: ":8080"
 # sitemap protocol and link previews both require. (MOANSUBS_PUBLIC_URL)
 public_url: ""
 
-# Postgres connection string. Required — the server will not start without
+# Postgres connection string. Required – the server will not start without
 # one, here or in the environment. Holding it here makes this file a
 # credential: see the 0600 note above. (DATABASE_URL)
 database_url: ""
@@ -49,13 +49,13 @@ statement_timeout: "30s"
 # token again after a restart: the token is always stored as a one-way
 # hash for authentication, and this key encrypts a second copy that can be
 # read back. Unset means tokens are shown exactly once, when minted or
-# rotated, and /me offers "Rotate" instead — the safer default, since a
+# rotated, and /me offers "Rotate" instead – the safer default, since a
 # database dump then reveals no usable tokens. (MOANSUBS_TOKEN_KEY)
 token_key: ""
 
 # Networks whose X-Forwarded-For and X-Forwarded-Proto headers are
 # believed. Empty trusts nobody, so every request is attributed to its
-# direct peer — correct when nothing sits in front. Set this to the
+# direct peer – correct when nothing sits in front. Set this to the
 # network your reverse proxy is on and nowhere wider: anything listed here
 # can claim to be any client. (MOANSUBS_TRUSTED_PROXY_CIDRS)
 trusted_proxy_cidrs: []
@@ -69,7 +69,7 @@ age_gate: true
 # Open this node to search engines. Off means /robots.txt is a blanket
 # disallow, every catalogue page sends X-Robots-Tag: noindex, and
 # /sitemap.xml 404s. On, it also lets the major crawlers past the age gate,
-# which is a real trade — MANUAL.md's "Indexing and the age gate" explains
+# which is a real trade – MANUAL.md's "Indexing and the age gate" explains
 # it before you turn this on. Note that nothing is indexed until releases
 # are confirmed, whatever this says. (MOANSUBS_INDEXABLE)
 indexable: false
@@ -77,7 +77,7 @@ indexable: false
 # Offer the FRONT PAGE ONLY to search engines, while the catalogue stays
 # unlisted: robots.txt allows "/" and disallows everything else, and
 # crawlers are let past the age gate for "/" alone. The sensible launch
-# posture — a catalogue of filename-titled releases has nothing to gain
+# posture – a catalogue of filename-titled releases has nothing to gain
 # from being crawled, but the project still has to be findable by name.
 # Ignored when `indexable` is on, which already offers strictly more.
 # (MOANSUBS_INDEX_FRONT_PAGE)
@@ -90,7 +90,7 @@ index_front_page: false
 accent: "#f02460"
 
 # Link the front page at a published database dump. Empty hides the link
-# entirely — publishing a dump is an out-of-band operator choice, not
+# entirely – publishing a dump is an out-of-band operator choice, not
 # something this server does on its own. (MOANSUBS_DUMP_URL)
 dump_url: ""
 
@@ -99,12 +99,12 @@ dump_url: ""
 # A contact page is shown when `email` is set or `enabled` is true. It
 # publishes the address, takedown information, and the node's policy.
 #
-# `email` — the contact email address. When set, the page shows it.
+# `email` – the contact email address. When set, the page shows it.
 #   (MOANSUBS_CONTACT_EMAIL)
-# `enabled` — show the page even without an address, for nodes that handle
+# `enabled` – show the page even without an address, for nodes that handle
 #   mail elsewhere. The page shows the note and takedown text but no email.
 #   (MOANSUBS_CONTACT)
-# `note` — optional site policy or instructions, rendered below the takedown
+# `note` – optional site policy or instructions, rendered below the takedown
 #   info. (MOANSUBS_CONTACT_NOTE)
 contact:
   email: ""
@@ -116,11 +116,11 @@ contact:
 # Facts about this deployment that /privacy states only when set. They
 # change no behaviour; they make the page true for your setup.
 #
-# `hosting_country` — where the server runs, e.g. "Germany".
+# `hosting_country` – where the server runs, e.g. "Germany".
 #   (MOANSUBS_PRIVACY_HOSTING_COUNTRY)
-# `cdn` — a CDN/proxy in front of the site that sees visitor IP addresses
+# `cdn` – a CDN/proxy in front of the site that sees visitor IP addresses
 #   and requests. "" (none) or "cloudflare". (MOANSUBS_PRIVACY_CDN)
-# `analytics_self_hosted` — the analytics backend runs on the operator's
+# `analytics_self_hosted` – the analytics backend runs on the operator's
 #   own server, so no analytics data reaches a third party.
 #   (MOANSUBS_PRIVACY_ANALYTICS_SELF_HOSTED)
 privacy:
@@ -150,7 +150,7 @@ admin_name: "admin"
 
 # Invite codes, when registration is "invite". An account starts with
 # `initial` codes and earns one more per `per_uploads` visible uploads,
-# never holding more than `cap` unused at once — so a compromised account
+# never holding more than `cap` unused at once – so a compromised account
 # cannot mint an unbounded pool however much it has contributed.
 # (MOANSUBS_INVITES_INITIAL / _PER_UPLOADS / _CAP)
 invites:
@@ -160,7 +160,7 @@ invites:
 
 # ── Analytics ───────────────────────────────────────────────────────────
 
-# A visitor-analytics tag on public pages only — never /me, /admin or
+# A visitor-analytics tag on public pages only – never /me, /admin or
 # /mod. Built against Umami (self-hosted, cookieless), but any script that
 # reads data-website-id works. Both keys are required together; one alone
 # fails startup, because the tag would load and silently record nothing.
@@ -177,7 +177,7 @@ analytics:
 # ── Stash-box identity ──────────────────────────────────────────────────
 
 # Which stash-box GraphQL endpoints an upload's stash_ids may name. An id
-# from anywhere else is rejected — defence in depth against an uploader
+# from anywhere else is rejected – defence in depth against an uploader
 # attaching an arbitrary URL the site would then render as a link. The
 # single value "*" accepts any http(s) endpoint. These are the public
 # instances Stash itself documents; add your own private stash-box here if
@@ -241,33 +241,33 @@ revisions:
 
 # Per account, except search/register/login which are per IP.
 #
-# upload_per_hour   — the safe default assumes strangers on a public node.
+# upload_per_hour   – the safe default assumes strangers on a public node.
 #                     Seeding your own node from a large library needs this
 #                     raised: 1,000 files at 30/h takes a day and a half.
-# vote_per_hour     — generous for a person triaging their own downloads,
+# vote_per_hour     – generous for a person triaging their own downloads,
 #                     tight enough to stop a script grinding a score.
-# fit_per_hour      — its own budget, separate from vote_per_hour, for
-#                     PUT/DELETE .../fit (a fit report carries no offset —
+# fit_per_hour      – its own budget, separate from vote_per_hour, for
+#                     PUT/DELETE .../fit (a fit report carries no offset –
 #                     it can only ever mislabel a pairing, never move it).
-# metadata_per_hour — POST /api/v1/metadata, up to 25 scenes per request,
+# metadata_per_hour – POST /api/v1/metadata, up to 25 scenes per request,
 #                     so a large library fits comfortably. Bounded because
 #                     each entry costs a derivation, and a grouped release
 #                     derives its whole work.
-# search_per_minute — /search is the only catalogue page where a stranger
+# search_per_minute – /search is the only catalogue page where a stranger
 #                     makes the database do real work.
-# lookup_per_minute — per IP, the anonymous lookup endpoints; generous
+# lookup_per_minute – per IP, the anonymous lookup endpoints; generous
 #                     because browsing a scene wall fires them continuously,
 #                     and a batch entry costs one each.
-# download_per_minute — per IP, GET /api/v1/subtitles/{id}; its own budget
+# download_per_minute – per IP, GET /api/v1/subtitles/{id}; its own budget
 #                     so a download loop can't starve lookups.
-# register_per_hour — low on purpose: self-registration is the one endpoint
+# register_per_hour – low on purpose: self-registration is the one endpoint
 #                     that creates state for an anonymous caller.
-# login_per_hour    — slows password guessing without locking anyone out.
-# removal_per_hour  — per IP, like register/login: a genuine filer needs
+# login_per_hour    – slows password guessing without locking anyone out.
+# removal_per_hour  – per IP, like register/login: a genuine filer needs
 #                     this once per track, not repeatedly. The one other
 #                     endpoint besides register that creates state for an
 #                     anonymous caller (TAKEDOWN.md, "Requesting removal").
-# revision_per_hour — supersede attempts specifically, separate from
+# revision_per_hour – supersede attempts specifically, separate from
 #                     upload_per_hour: superseding twenty tracks in an
 #                     hour is the vandalism signature, uploading twenty is
 #                     ordinary seeding.

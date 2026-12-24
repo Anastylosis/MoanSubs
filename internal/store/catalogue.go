@@ -22,7 +22,7 @@ const (
 
 // hasVisibleTrack is the EXISTS clause every catalogue query shares: a
 // release only belongs on a public page when at least one of its tracks is
-// currently the live head of its chain (trackIsHead) — the release's own
+// currently the live head of its chain (trackIsHead) – the release's own
 // withdrawn_at is checked separately, since WithdrawRelease cascades onto
 // every track but a track can also be withdrawn on its own. $N is the
 // placeholder position for the optional lang filter; leave lang empty to
@@ -63,9 +63,9 @@ type BrowseFilter struct {
 }
 
 // BrowseReleases returns up to CatalogueBrowsePageSize releases that carry
-// name metadata (name_tokens IS NOT NULL — GetOrCreateRelease's own notion
+// name metadata (name_tokens IS NOT NULL – GetOrCreateRelease's own notion
 // of "has name metadata") and have at least one visible track. A release
-// with no name metadata at all is never returned — WP-C2: "nothing to show
+// with no name metadata at all is never returned – WP-C2: "nothing to show
 // but a hash". Lang and HumanOnly must hold for one and the same track.
 func (s *Store) BrowseReleases(ctx context.Context, f BrowseFilter) ([]Release, error) {
 	conds := []string{`r.name_tokens IS NOT NULL`, `r.withdrawn_at IS NULL`}
@@ -160,8 +160,8 @@ func (s *Store) nameCounts(ctx context.Context, col, join string) ([]NameCount, 
 }
 
 // SearchReleases retrieves up to CatalogueSearchCap releases whose
-// precomputed name_tokens or name_codes overlap tokens/codes — the same
-// retrieval shape as LookupByNameCandidates — restricted to releases with
+// precomputed name_tokens or name_codes overlap tokens/codes – the same
+// retrieval shape as LookupByNameCandidates – restricted to releases with
 // at least one visible track, ordered by overlap count (highest first) then
 // id. lang, if non-empty, is the same exact-tag filter BrowseReleases
 // applies.
@@ -210,7 +210,7 @@ func (s *Store) SearchReleases(ctx context.Context, tokens, codes []string, lang
 // CatalogueRelease returns release id, but only when it belongs on the
 // public catalogue: it carries name metadata and has at least one visible
 // track. A withdrawn release, one with no name metadata, or one whose only
-// tracks are all withdrawn is ErrNotFound here — the release page has
+// tracks are all withdrawn is ErrNotFound here – the release page has
 // nothing to show for any of those (WP-C2).
 func (s *Store) CatalogueRelease(ctx context.Context, id int64) (*Release, error) {
 	row := s.pool.QueryRow(ctx, `
@@ -239,15 +239,15 @@ type AccountTrackSummary struct {
 	Downloads int64
 	CreatedAt time.Time
 	// DeclaredGenerated: migration 0026 (WP-authorship), OR'd into Generated
-	// by the caller for display — see SubtitleTrackSummary's own comment.
+	// by the caller for display – see SubtitleTrackSummary's own comment.
 	DeclaredGenerated bool
 	ReleaseTitle      *string
 	ReleaseStem       *string
 }
 
 // VisibleTracksByAccount returns up to CatalogueBrowsePageSize tracks
-// accountID uploaded that are still visible — neither the track nor its
-// release withdrawn — newest first. Deliberately visible-only: this is the
+// accountID uploaded that are still visible – neither the track nor its
+// release withdrawn – newest first. Deliberately visible-only: this is the
 // public uploader page, not the account's own "my uploads" view (that one,
 // WP-C1's TracksByAccount, includes withdrawn rows so a person can see what
 // happened to their own work).
@@ -255,12 +255,12 @@ type AccountTrackSummary struct {
 // Keyset-paginated exactly like BrowseReleases: afterID <= 0 starts from
 // the top; afterID > 0 continues the same newest-first walk with "ids
 // lower than afterID". Before this (WP-P10), a heavy uploader's page was
-// every track they had ever made in one response — a multi-MB page per
+// every track they had ever made in one response – a multi-MB page per
 // anonymous hit for a seed account with tens of thousands of uploads.
 func (s *Store) VisibleTracksByAccount(ctx context.Context, accountID, afterID int64) ([]AccountTrackSummary, error) {
 	// authorship <> 'uncredited' (migration 0026, WP-authorship): this is
 	// the public /u/{name} page. An uncredited track must not appear here
-	// — that's exactly the credit its uploader declined — while a shared
+	// – that's exactly the credit its uploader declined – while a shared
 	// one still does, since sharing a file is not an authorship claim.
 	conds := []string{`t.uploader_id = $1`, trackIsHead("t"), `r.withdrawn_at IS NULL`, `t.authorship <> 'uncredited'`}
 	args := []any{accountID}
@@ -300,7 +300,7 @@ func (s *Store) VisibleTracksByAccount(ctx context.Context, accountID, afterID i
 }
 
 // VisibleTrackCountByAccount is the total visible-track count behind the
-// paginated /u/{name} page's "N subtitles contributed" header — a plain
+// paginated /u/{name} page's "N subtitles contributed" header – a plain
 // indexed COUNT(*) (subtitle_tracks_uploader_id_idx, migration 0013) is
 // cheap regardless of how many pages that total spans, unlike fetching
 // every row just to count them.
@@ -333,7 +333,7 @@ type SitemapEntry struct {
 // The predicate is deliberately the strict one and must stay in step with
 // the API layer's releaseIsIndexable: a curated title (never a filename)
 // AND a moderator's pin. A sitemap is an invitation, so anything listed
-// here is a page this node is actively asking a crawler to cache — the one
+// here is a page this node is actively asking a crawler to cache – the one
 // place where being more generous than the page's own X-Robots-Tag would
 // silently undo the whole rule.
 //

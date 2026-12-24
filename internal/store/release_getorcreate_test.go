@@ -35,7 +35,7 @@ func TestStore_GetOrCreateRelease_ReturnsExistingOnRepeat(t *testing.T) {
 		t.Fatalf("GetOrCreateRelease (first): %v", err)
 	}
 	// A second call with different metadata must still resolve to the same
-	// row — oshash decides identity, not the rest of the payload.
+	// row – oshash decides identity, not the rest of the payload.
 	second, err := s.GetOrCreateRelease(ctx, Release{OSHash: oh, DurationMs: 999999})
 	if err != nil {
 		t.Fatalf("GetOrCreateRelease (second): %v", err)

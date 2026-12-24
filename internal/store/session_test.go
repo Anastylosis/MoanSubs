@@ -46,7 +46,7 @@ func TestStore_GetSessionAccount_UnknownID(t *testing.T) {
 }
 
 // A session past its expires_at must behave exactly like one that never
-// existed — the negative TTL here is the cheapest way to get an
+// existed – the negative TTL here is the cheapest way to get an
 // already-expired row without sleeping in a test.
 func TestStore_GetSessionAccount_ExpiredIsNotFound(t *testing.T) {
 	s := openTestStore(t)
@@ -67,7 +67,7 @@ func TestStore_GetSessionAccount_ExpiredIsNotFound(t *testing.T) {
 }
 
 // CreateSession sweeps expired rows first (WP-C1 spec: "Expired rows swept
-// on login") — a login is also the janitor, since nothing else runs on a
+// on login") – a login is also the janitor, since nothing else runs on a
 // schedule that would otherwise do it.
 func TestStore_CreateSession_SweepsExpiredRows(t *testing.T) {
 	s := openTestStore(t)
@@ -115,7 +115,7 @@ func TestStore_DeleteSession(t *testing.T) {
 		t.Errorf("GetSessionAccount after DeleteSession: got %v, want ErrNotFound", err)
 	}
 
-	// Deleting an id that no longer exists (or never did) is not an error —
+	// Deleting an id that no longer exists (or never did) is not an error –
 	// logout's job is "this session is gone", which is already true.
 	if err := s.DeleteSession(ctx, id); err != nil {
 		t.Errorf("DeleteSession on an already-deleted id: %v, want nil", err)
@@ -164,7 +164,7 @@ func TestStore_DeleteSessionsForAccount(t *testing.T) {
 }
 
 // DeleteOtherSessions is POST /me/password's "kill every other session but
-// this one" (WP-C8) — the id passed as keepSessionID must survive while
+// this one" (WP-C8) – the id passed as keepSessionID must survive while
 // every other session on the same account dies, and a different account's
 // session is untouched either way.
 func TestStore_DeleteOtherSessions(t *testing.T) {

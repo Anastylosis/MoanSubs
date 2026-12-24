@@ -240,8 +240,8 @@ func TestDivergence_RetimePlusEditsDoesNotSetFlag(t *testing.T) {
 }
 
 func TestDivergence_RetimeWithDriftDoesNotSetFlag(t *testing.T) {
-	// A framerate mismatch shifts every cue by a different amount — the
-	// opposite of "one constant offset applied to everything" — so it must
+	// A framerate mismatch shifts every cue by a different amount – the
+	// opposite of "one constant offset applied to everything" – so it must
 	// not be mistaken for a retime even though the words are untouched.
 	old := mustParse(t, srtFrom(baseDialogue))
 

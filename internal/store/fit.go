@@ -8,7 +8,7 @@ import (
 )
 
 // SyncVerifiedMinFits is the number of distinct accounts' "fits" reports
-// required — with zero misfits — before a pairing earns the sync_verified
+// required – with zero misfits – before a pairing earns the sync_verified
 // label. One account's word shouldn't relabel sync for everyone; two
 // independent accounts is the same bar votes-style accountability already
 // rests on.
@@ -22,8 +22,8 @@ type FitCounts struct {
 }
 
 // SyncVerified reports whether c clears the bar to label a pairing
-// verified. Any single misfit report withholds the label outright — a
-// wrong offset is worse than none (CLAUDE.md) — so one report from someone
+// verified. Any single misfit report withholds the label outright – a
+// wrong offset is worse than none (CLAUDE.md) – so one report from someone
 // for whom it genuinely didn't line up is enough to keep the label off,
 // regardless of how many fits came in before it.
 func (c FitCounts) SyncVerified() bool {
@@ -31,7 +31,7 @@ func (c FitCounts) SyncVerified() bool {
 }
 
 // fitCountsJoin embeds a (track_id, release_id) pairing's fit/misfit
-// tallies into any query already aliasing its track rows as "t" — shared by
+// tallies into any query already aliasing its track rows as "t" – shared by
 // SiblingTracks (offset.go, releaseIDExpr "self.id") and
 // TrackSummariesByReleaseIDs (subtitle_track.go, releaseIDExpr
 // "t.release_id") so the aggregation lives in exactly one place rather than
@@ -47,11 +47,11 @@ func (c FitCounts) SyncVerified() bool {
 // (recomputeVoteCounts writing onto subtitle_tracks): a fit report is
 // evidence about a (track, release) pairing, not a single track row, so
 // there's no one column to hold a running tally without a wider migration
-// — and fit volume per release stays small, so a scoped aggregate is cheap
+// – and fit volume per release stays small, so a scoped aggregate is cheap
 // enough without one. SiblingTracks passes "" here: its outer query already
 // pins self.id to exactly one bound value ($1), which the planner already
 // substitutes into this join without needing a scope of its own (confirmed
-// by EXPLAIN — see the WP-fit review fix commit).
+// by EXPLAIN – see the WP-fit review fix commit).
 func fitCountsJoin(releaseIDExpr, scope string) string {
 	where := ""
 	if scope != "" {
@@ -68,7 +68,7 @@ func fitCountsJoin(releaseIDExpr, scope string) string {
 }
 
 // recomputeFitCounts counts trackID/releaseID's current fit reports inside
-// tx — mirrors recomputeVoteCounts (vote.go): counting fresh on every write
+// tx – mirrors recomputeVoteCounts (vote.go): counting fresh on every write
 // rather than incrementing a running tally means a lost or duplicated
 // update can never leave the returned counts disagreeing with the rows
 // that justify them.
@@ -123,7 +123,7 @@ func (s *Store) UpsertFitReport(ctx context.Context, trackID, releaseID, account
 }
 
 // RetractFitReport deletes accountID's fit report on the (trackID,
-// releaseID) pairing, if any — idempotent, mirroring RetractVote: no
+// releaseID) pairing, if any – idempotent, mirroring RetractVote: no
 // existing report is not an error, and the counts come back recomputed
 // regardless.
 func (s *Store) RetractFitReport(ctx context.Context, trackID, releaseID, accountID int64) (FitCounts, error) {
@@ -156,7 +156,7 @@ func (s *Store) RetractFitReport(ctx context.Context, trackID, releaseID, accoun
 
 // FitReportsByAccountForTracks returns accountID's own fit report (true =
 // fits, false = doesn't fit) for each of trackIDs against releaseID, keyed
-// by track id — the release page's per-track "your report" state,
+// by track id – the release page's per-track "your report" state,
 // mirroring VotesByAccountForTracks (vote.go). A single releaseID serves
 // every pairing the page shows in one query: whether trackID is the
 // release's own track or a sibling's, a fit report against it is always
@@ -191,7 +191,7 @@ func (s *Store) FitReportsByAccountForTracks(ctx context.Context, accountID, rel
 }
 
 // MisfitPairing is one (track, release) pairing that carries at least one
-// standing "didn't fit" report — /mod/flagged's misfit queue (mirroring
+// standing "didn't fit" report – /mod/flagged's misfit queue (mirroring
 // FlaggedTrack/ListFlaggedTracks): counts only, never which accounts filed
 // them, the same restraint the flagged-tracks queue already applies to
 // votes.
@@ -203,12 +203,12 @@ type MisfitPairing struct {
 }
 
 // ListMisfitPairings returns every active (track, release) pairing with at
-// least one misfit report, worst first — the fit-report analogue of
+// least one misfit report, worst first – the fit-report analogue of
 // ListFlaggedTracks. mod_release.html's own per-release column only ever
 // surfaces a pairing to a moderator already looking at that one release;
 // this is what makes a misfit report discoverable site-wide, mirroring how
 // /mod/flagged does for votes. A withdrawn track or release is excluded:
-// same reasoning as ListFlaggedTracks — a takedown is already the
+// same reasoning as ListFlaggedTracks – a takedown is already the
 // operator's resolution, so there is nothing left to triage.
 func (s *Store) ListMisfitPairings(ctx context.Context) ([]MisfitPairing, error) {
 	rows, err := s.pool.Query(ctx, `
@@ -241,7 +241,7 @@ func (s *Store) ListMisfitPairings(ctx context.Context) ([]MisfitPairing, error)
 }
 
 // CountMisfitPairings returns how many pairings ListMisfitPairings would
-// list, without fetching the rows themselves — /admin index's misfit count,
+// list, without fetching the rows themselves – /admin index's misfit count,
 // mirroring CountFlaggedTracks, and sharing ListMisfitPairings's exact
 // predicate so the two numbers can never drift apart.
 func (s *Store) CountMisfitPairings(ctx context.Context) (int, error) {
@@ -264,7 +264,7 @@ func (s *Store) CountMisfitPairings(ctx context.Context) (int, error) {
 // actually offer trackID against: either trackID's own release (no head
 // requirement, matching trackForVote's own treatment of votes on an old
 // revision), or a sibling release grouped into the same work AND trackID is
-// the live head of its chain — SiblingTracks never offers a superseded
+// the live head of its chain – SiblingTracks never offers a superseded
 // revision as a sibling (it filters trackIsHead), so a report against one
 // would be evidence for a pairing nobody is ever shown. Visibility (a
 // withdrawn track or release) is the caller's job, same as trackForVote

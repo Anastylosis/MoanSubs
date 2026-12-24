@@ -12,7 +12,7 @@ import (
 	"github.com/Anastylosis/MoanSubs/internal/store"
 )
 
-// sessionCookieName is the browser session cookie WP-C1 introduces —
+// sessionCookieName is the browser session cookie WP-C1 introduces –
 // HttpOnly and scoped to the whole node (Path=/), so no JavaScript on any
 // page can read it and every route sees it.
 const sessionCookieName = "moansubs_session"
@@ -22,14 +22,14 @@ const sessionCookieName = "moansubs_session"
 // that a cookie nobody's using eventually stops being a live credential.
 const DefaultSessionTTL = 720 * time.Hour
 
-// LoginRateLimitPerHour is POST /login's per-IP budget — "the register
+// LoginRateLimitPerHour is POST /login's per-IP budget – "the register
 // limiter's shape" (WP-C1 spec): a stranger guessing tokens against this
 // endpoint is exactly the abuse case a hard per-IP ceiling stops.
 const LoginRateLimitPerHour = 20
 
 // loginData is /login's data (both the form and its failure states). Name
 // is echoed back into the form after a failed submission (WP-C8: the field
-// used to be a bare token, nothing to echo) — html/template escapes it.
+// used to be a bare token, nothing to echo) – html/template escapes it.
 type loginData struct {
 	Title string
 	Name  string
@@ -49,14 +49,14 @@ type meData struct {
 	Requests       []requestRow
 	// RotatedToken is set only right after POST /me/rotate-token or a
 	// fresh registration's own display, for the one-time-display contract
-	// those two share — nil the rest of the time, including a plain
+	// those two share – nil the rest of the time, including a plain
 	// GET /me right after.
 	RotatedToken string
 	// DisplayToken is the account's own token decrypted from token_enc
 	// (WP-C8: "the token in a copy box when token_enc decrypts"), used
-	// whenever RotatedToken isn't set. Empty when it can't be recovered —
+	// whenever RotatedToken isn't set. Empty when it can't be recovered –
 	// no MOANSUBS_TOKEN_KEY configured, or the key changed since the token
-	// was last minted/rotated — in which case the template shows a
+	// was last minted/rotated – in which case the template shows a
 	// rotate-for-a-new-one notice instead.
 	DisplayToken string
 	// PasswordChanged flags a just-succeeded POST /me/password, so the
@@ -66,13 +66,13 @@ type meData struct {
 	// POST /me/password's) to show above the change-password form.
 	Error string
 	// Invites is this account's own codes (both self-minted via the /me
-	// button and, for an admin, any minted by hand), newest first —
+	// button and, for an admin, any minted by hand), newest first –
 	// WP-C7a's /me invite table.
 	Invites []store.Invite
-	// InvitedMembers is who joined through one of Invites — WP-C7a's
+	// InvitedMembers is who joined through one of Invites – WP-C7a's
 	// "members you invited" list.
 	InvitedMembers []store.InvitedMember
-	// InviteBudget is WP-C7c's earn/cap accounting — the "Uploads: N,
+	// InviteBudget is WP-C7c's earn/cap accounting – the "Uploads: N,
 	// earned M, N minted, K available" line and whether the "Create invite
 	// code" button is enabled.
 	InviteBudget inviteBudgetData
@@ -81,7 +81,7 @@ type meData struct {
 	InviteError string
 	// StashBoxKeys is one row per endpoint this node accepts (WP-C9b),
 	// each saying whether this account has a personal key stored for it.
-	// The node never holds its own key — MANUAL.md explains why.
+	// The node never holds its own key – MANUAL.md explains why.
 	StashBoxKeys []stashBoxKeyRow
 	// StashBoxNotice confirms a just-succeeded set/clear, the same
 	// one-render-only shape as PasswordChanged.
@@ -89,7 +89,7 @@ type meData struct {
 }
 
 // inviteBudgetData is meData's rendering of store.InviteBudget's five
-// return values — a named struct rather than five bare fields so the
+// return values – a named struct rather than five bare fields so the
 // template can address them as .InviteBudget.Available etc. alongside the
 // rest of the page.
 type inviteBudgetData struct {
@@ -105,11 +105,11 @@ func (s *Server) handleLoginForm(w http.ResponseWriter, r *http.Request) {
 	s.renderPage(w, r, http.StatusOK, "login.html", loginData{Title: "Log in"}, true)
 }
 
-// handleLogin implements POST /login: name + password only (WP-C8 — there
+// handleLogin implements POST /login: name + password only (WP-C8 – there
 // is no token login on the web any more; the Bearer token remains the only
 // API credential). Verification is store.VerifyAccountPassword, which
 // costs the same one PBKDF2 pass whether the name is unknown, the account
-// has no password set, or the password is simply wrong — so this handler
+// has no password set, or the password is simply wrong – so this handler
 // can't be used to enumerate which names are registered.
 func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	// Login CSRF: a cross-site form could log a visitor into an account
@@ -183,7 +183,7 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 }
 
 // handleLogout implements POST /logout: deletes the session row (if any)
-// and clears the cookie regardless — logging out a caller with no valid
+// and clears the cookie regardless – logging out a caller with no valid
 // session must still succeed, since the visible end state ("not logged in
 // here") is identical either way. Session-only (there is no Bearer
 // equivalent of "log out"), so the Origin check is unconditional.
@@ -256,7 +256,7 @@ func (s *Server) handleRotateToken(w http.ResponseWriter, r *http.Request) {
 // meDataFor builds /me's page data, shared by handleMe and
 // handleRotateToken so the two can't drift on how upload count and total
 // downloads are computed. It also computes the account's invite budget
-// (store.InviteBudget, WP-C7c) fresh on every visit — unlike the old
+// (store.InviteBudget, WP-C7c) fresh on every visit – unlike the old
 // EnsureInvites, there is nothing to mint here; minting only happens from
 // handleCreateInvite.
 func (s *Server) meDataFor(ctx context.Context, account *store.Account, rotatedToken string) (meData, error) {
@@ -295,7 +295,7 @@ func (s *Server) meDataFor(ctx context.Context, account *store.Account, rotatedT
 		return meData{}, err
 	}
 
-	// A freshly rotated/registered token is already known plaintext — no
+	// A freshly rotated/registered token is already known plaintext – no
 	// need to decrypt token_enc for it. Otherwise, try to recover the
 	// stored one (WP-C8): DecryptToken reports ok=false uniformly whenever
 	// it can't (no key configured, or the key changed since mint/rotate),
@@ -333,7 +333,7 @@ func (s *Server) meDataFor(ctx context.Context, account *store.Account, rotatedT
 
 // handleChangePassword implements POST /me/password: current + password +
 // password2 (WP-C8). The current password is re-verified through
-// VerifyAccountPassword — the same check /login itself uses — so a stolen
+// VerifyAccountPassword – the same check /login itself uses – so a stolen
 // session cookie alone can't change the password without also knowing it.
 // On success, every *other* session for this account is killed
 // (DeleteOtherSessions) while the one that just made the change stays
@@ -397,7 +397,7 @@ func (s *Server) handleChangePassword(w http.ResponseWriter, r *http.Request) {
 }
 
 // renderMeError re-renders /me with msg shown above the change-password
-// form — a same-page validation failure (wrong current password,
+// form – a same-page validation failure (wrong current password,
 // mismatched new ones, or a length violation) rather than a redirect, so
 // the visitor doesn't lose their place.
 func (s *Server) renderMeError(w http.ResponseWriter, r *http.Request, ares *authResult, msg string) {
@@ -412,7 +412,7 @@ func (s *Server) renderMeError(w http.ResponseWriter, r *http.Request, ares *aut
 }
 
 // renderMeInviteError re-renders /me with msg shown above the invite
-// section — POST /me/invites' cap/earn refusal, the invite-section
+// section – POST /me/invites' cap/earn refusal, the invite-section
 // counterpart of renderMeError above.
 func (s *Server) renderMeInviteError(w http.ResponseWriter, r *http.Request, ares *authResult, msg string) {
 	data, err := s.meDataFor(r.Context(), ares.Account, "")
@@ -428,8 +428,8 @@ func (s *Server) renderMeInviteError(w http.ResponseWriter, r *http.Request, are
 // handleCreateInvite implements POST /me/invites (WP-C7c): mints one
 // single-use, non-expiring code for the logged-in account when its invite
 // budget (store.CreateInviteWithinBudget) allows it. The check and the
-// mint happen inside one transaction (WP-S4) — locked against every other
-// concurrent request for this account — so N simultaneous submissions can
+// mint happen inside one transaction (WP-S4) – locked against every other
+// concurrent request for this account – so N simultaneous submissions can
 // never mint more than the budget allows between them. Session-only like
 // /me/rotate-token, so the Origin check is unconditional.
 func (s *Server) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
@@ -467,7 +467,7 @@ func (s *Server) handleCreateInvite(w http.ResponseWriter, r *http.Request) {
 
 // handleDisableInvite implements POST /me/invites/{code}/disable: turns
 // off one invite code so it can no longer be redeemed. Only the code's
-// own creator or an admin (requireRole, WP-C7a) may do this — a stranger
+// own creator or an admin (requireRole, WP-C7a) may do this – a stranger
 // who merely guesses another member's code should not be able to grief
 // them by disabling it, but an admin needs to be able to shut an abused
 // one down regardless of who minted it. Session-only like /logout and
@@ -508,7 +508,7 @@ func (s *Server) handleDisableInvite(w http.ResponseWriter, r *http.Request) {
 
 // sameOrigin reports whether r's Origin header (or Referer, as a fallback
 // for the rare client that omits Origin on a same-site POST) names this
-// same request's host — WP-C1's CSRF defense for session-cookie-
+// same request's host – WP-C1's CSRF defense for session-cookie-
 // authenticated state changes. Missing both headers is treated as a
 // mismatch: a same-origin form post or fetch always sends at least one of
 // them, so an absence looks like a cross-origin tool, not a browser.
@@ -538,7 +538,7 @@ func sameOrigin(r *http.Request) bool {
 
 // checkOrigin is WP-C1's CSRF guard for a state-changing route that
 // accepts only the session cookie, never Bearer (POST /logout,
-// POST /me/rotate-token) — unlike POST /api/v1/subtitles, which applies
+// POST /me/rotate-token) – unlike POST /api/v1/subtitles, which applies
 // the same check conditionally, these have no Bearer path to be exempt
 // from it. Writes 403 and returns false on mismatch; true means the
 // caller may proceed.
@@ -552,7 +552,7 @@ func checkOrigin(w http.ResponseWriter, r *http.Request) bool {
 
 // secureCookie reports whether the session cookie should carry the Secure
 // attribute: true for a direct TLS connection, or for a plaintext one
-// whose X-Forwarded-Proto claims https — but only when the request's
+// whose X-Forwarded-Proto claims https – but only when the request's
 // direct peer is a trusted proxy (the same CIDR trust boundary clientIP
 // uses for X-Forwarded-For, MOANSUBS_TRUSTED_PROXY_CIDRS). An untrusted
 // peer's X-Forwarded-Proto is exactly as forgeable as its

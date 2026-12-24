@@ -45,7 +45,7 @@ func doVote(t *testing.T, ts *httptest.Server, method string, trackID int64, tok
 
 // uploadTrackAs uploads a fresh track under a brand new account named
 // uploaderName, so tests get an uploader distinct from whichever token they
-// use to vote with — TestVote_Put_OwnUploadRefused needs the opposite, and
+// use to vote with – TestVote_Put_OwnUploadRefused needs the opposite, and
 // uses doUpload with the voter's own token directly instead.
 func uploadTrackAs(t *testing.T, ts *httptest.Server, st *store.Store, uploaderName, oshash string) (trackID int64, uploaderToken string) {
 	t.Helper()
@@ -103,7 +103,7 @@ func TestVote_Put_DownvoteRejectsUnknownReason(t *testing.T) {
 	}
 }
 
-// A reason sent on an upvote is dropped silently, not an error — WP-C3
+// A reason sent on an upvote is dropped silently, not an error – WP-C3
 // spec.
 func TestVote_Put_UpvoteDropsReasonSilently(t *testing.T) {
 	ts, st, voterToken := newTestServer(t)
@@ -136,7 +136,7 @@ func TestVote_Put_OwnUploadRefused(t *testing.T) {
 }
 
 // A mirror-imported track has no uploader (uploader_id NULL) and so is
-// votable by anyone — nothing to refuse.
+// votable by anyone – nothing to refuse.
 func TestVote_Put_MirrorImportedTrack_Votable(t *testing.T) {
 	ts, st, voterToken := newTestServer(t)
 	ctx := context.Background()

@@ -10,7 +10,7 @@
 # set before `docker compose up -d`. See README.md for first boot, upgrades,
 # TLS without Let's Encrypt, and the restore drill.
 
-# json-file is the daemon default, which keeps no cap of its own — a long-
+# json-file is the daemon default, which keeps no cap of its own – a long-
 # running node's logs (this compose file's own request-log line included,
 # WP-P5/MANUAL.md "Operating") grow without bound. One anchor, applied to
 # every service below, caps each container at 100MiB (5 x 20m) of on-disk
@@ -96,7 +96,7 @@ services:
       # Issued certificates and the ACME account key. Losing this volume
       # means re-issuing from scratch, which Let's Encrypt rate-limits.
       - traefik_acme:/acme
-    # Without this, `docker compose ps` can only say the process is up —
+    # Without this, `docker compose ps` can only say the process is up –
     # not whether it is actually serving. It also makes every container in
     # this stack report health, rather than some reporting and some not.
     healthcheck:
@@ -141,10 +141,10 @@ services:
       DATABASE_URL: postgres://moansubs:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/moansubs?sslmode=disable
       MOANSUBS_LISTEN: ":8080"
       # Traefik is the only thing that reaches `server` directly on this
-      # stack, always from this compose network — see the "Trust proxy
+      # stack, always from this compose network – see the "Trust proxy
       # note" in README.md before changing or removing this. A CDN in front
       # of Traefik (UPSTREAM_PROXY_CIDRS, unset by default) appends its own
-      # ranges here too — see "Behind Cloudflare (or another CDN)".
+      # ranges here too – see "Behind Cloudflare (or another CDN)".
       MOANSUBS_TRUSTED_PROXY_CIDRS: "${MOANSUBS_SUBNET:-172.28.0.0/24}${UPSTREAM_PROXY_CIDRS:+,${UPSTREAM_PROXY_CIDRS}}"
       # Lets /me show an account's API token again after this container
       # restarts, instead of only right after it was minted/rotated.
@@ -176,7 +176,7 @@ services:
       # moderator pins releases ("Getting listed", MANUAL.md).
       # MOANSUBS_INDEXABLE: "true"
       # Visitor analytics, off by default. The path form below pairs with
-      # the /s/* router in this file, which keeps the tag same-origin — see
+      # the /s/* router in this file, which keeps the tag same-origin – see
       # "Analytics" in README.md. An absolute https:// URL also works.
       # MOANSUBS_ANALYTICS_SCRIPT: "/s/script.js"
       # MOANSUBS_ANALYTICS_WEBSITE_ID: ${MOANSUBS_ANALYTICS_WEBSITE_ID:-}
@@ -256,7 +256,7 @@ services:
       BACKUP_RETENTION_DAYS: "30"
     volumes:
       # Not tracked here (CLAUDE.md: no private infra details in tracked
-      # files) — create it yourself; see README.md.
+      # files) – create it yourself; see README.md.
       - ./backup/rclone.conf:/root/.config/rclone/rclone.conf:ro
       # backup.sh touches last-success here only after a dump has actually
       # landed on the remote; the healthcheck below reads its mtime. Named

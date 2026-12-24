@@ -15,7 +15,7 @@ import (
 
 // statsCacheTTL is how long GET /api/v1/stats's response is cached
 // in-process before recomputing (WP-A2 spec: "cached in-process for 5
-// min") — PublicCounts scans subtitle_tracks/releases in full, too heavy to
+// min") – PublicCounts scans subtitle_tracks/releases in full, too heavy to
 // run on every anonymous, otherwise-unthrottled hit.
 const statsCacheTTL = 5 * time.Minute
 
@@ -30,7 +30,7 @@ const StatsFlushInterval = 30 * time.Second
 // "lookups.<level>"/"hits.<level>" stats keys.
 var lookupLevels = []string{"oshash", "phash", "batch", "exact", "match", "stash"}
 
-// pageViewNames is the fixed set of page-view counters — the "views.<name>"
+// pageViewNames is the fixed set of page-view counters – the "views.<name>"
 // keys in the stats table, and the vocabulary /admin reports. Fixed at
 // compile time for the same reason the lookup counters are: the page set is
 // known from the templates, so building the map once in NewStats beats
@@ -67,7 +67,7 @@ func pageViewName(body string) string {
 // map[string]*atomic.Int64 would need to know every key in advance.
 //
 // Losing up to one flush interval's worth of increments on a crash is an
-// accepted trade-off (WP-A2 spec): this is telemetry, not the ledger — the
+// accepted trade-off (WP-A2 spec): this is telemetry, not the ledger – the
 // per-track downloads column (store.IncrementDownloads) is what's durable
 // per-request.
 type Stats struct {
@@ -84,7 +84,7 @@ type Stats struct {
 	LookupsMatch  atomic.Int64
 	HitsMatch     atomic.Int64
 	// LookupsStash/HitsStash count GET /api/v1/lookup/stash/{ehash}/{stash_id}
-	// (migration 0011, WP-C9a) — the batch endpoint's stash_ids entries fold
+	// (migration 0011, WP-C9a) – the batch endpoint's stash_ids entries fold
 	// into LookupsBatch/HitsBatch instead, same as its oshash/phash entries
 	// do.
 	LookupsStash atomic.Int64
@@ -92,7 +92,7 @@ type Stats struct {
 
 	// views holds one counter per pageViewNames entry. A map rather than
 	// more named fields because, unlike the lookup counters, nothing reads
-	// an individual page's count by name — every consumer iterates the
+	// an individual page's count by name – every consumer iterates the
 	// whole set. Built in NewStats and never written to afterwards, so
 	// concurrent reads of the map itself need no lock; the values are
 	// atomics for the same reason the fields above are.
@@ -131,10 +131,10 @@ func NewStats(s *store.Store) *Stats {
 }
 
 // counters maps each persisted stats.key to the atomic field that
-// accumulates it in-process — the single place the in-memory/stored key
+// accumulates it in-process – the single place the in-memory/stored key
 // mapping is defined, used by both Flush (write) and the level lookup in
 // snapshot (read, via store.Counters instead, since a flush may have
-// already happened on another process — see Counters' doc comment).
+// already happened on another process – see Counters' doc comment).
 func (st *Stats) counters() map[string]*atomic.Int64 {
 	m := map[string]*atomic.Int64{
 		"lookups.oshash": &st.LookupsOshash,
@@ -156,7 +156,7 @@ func (st *Stats) counters() map[string]*atomic.Int64 {
 	return m
 }
 
-// recordView bumps the page-view counter for a rendered body template —
+// recordView bumps the page-view counter for a rendered body template –
 // web.go's renderPage calls it exactly once per page, so it sees the
 // re-render after a failed form post as the page view it is. A body with no
 // counter is dropped rather than growing the key set at runtime: adding a
@@ -179,7 +179,7 @@ type PageViewCount struct {
 // ViewCounts reports every page-view counter, busiest first, merging what
 // is persisted with what this process has accumulated since its last flush.
 // Flush swaps its counters to zero, so the two never overlap and the sum is
-// exact rather than up to StatsFlushInterval behind — worth the one extra
+// exact rather than up to StatsFlushInterval behind – worth the one extra
 // query here, on an operator page nobody loads in a loop, where a number
 // that lags half a minute reads as a bug.
 //
@@ -207,7 +207,7 @@ func (st *Stats) ViewCounts(ctx context.Context) ([]PageViewCount, error) {
 	return rows, nil
 }
 
-// record bumps lookups by one, and hits with it when hit is true — the
+// record bumps lookups by one, and hits with it when hit is true – the
 // per-request accounting call every lookup-family handler makes exactly
 // once, right before writing its response, on its own pair of counters
 // (e.g. &st.LookupsOshash, &st.HitsOshash).
@@ -218,7 +218,7 @@ func (st *Stats) record(lookups, hits *atomic.Int64, hit bool) {
 	}
 }
 
-// Flush drains every counter — Swap(0), not Load — and merges the deltas
+// Flush drains every counter – Swap(0), not Load – and merges the deltas
 // into the stats table. Swap so a request landing mid-flush still counts
 // exactly once, into whichever side of the swap it happens to hit, instead
 // of being read here and then double-counted (or dropped) by the next
@@ -236,7 +236,7 @@ func (st *Stats) Flush(ctx context.Context) error {
 	}
 	if err := st.store.MergeCounters(ctx, deltas); err != nil {
 		// Put the interval back so a transient DB error costs a retry, not
-		// the counts — the next flush merges them along with what's new.
+		// the counts – the next flush merges them along with what's new.
 		counters := st.counters()
 		for key, v := range deltas {
 			counters[key].Add(v)
@@ -309,7 +309,7 @@ func (st *Stats) pruneDownloads(ctx context.Context, now time.Time) {
 // shutdown). Blocks until the final flush completes; callers that need the
 // process to wait for it should run Run in a goroutine and join it (e.g.
 // via a WaitGroup) before closing the store. Flush errors are logged, not
-// returned — a telemetry flush failing must never take the server down.
+// returned – a telemetry flush failing must never take the server down.
 func (st *Stats) Run(ctx context.Context, interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
@@ -401,7 +401,7 @@ func (st *Stats) snapshot(ctx context.Context) (statsResponse, error) {
 }
 
 // handleStats implements GET /api/v1/stats: public, unauthenticated, and
-// not IP rate-limited like the lookup endpoints — the 5-minute in-process
+// not IP rate-limited like the lookup endpoints – the 5-minute in-process
 // cache above already bounds how often the underlying aggregate queries
 // actually run, the same reasoning GET /api/v1/version uses for going
 // unthrottled. Withdrawn tracks/releases are excluded from every total

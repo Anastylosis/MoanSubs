@@ -69,7 +69,7 @@ func TestStore_RestoreTrack_NotFound(t *testing.T) {
 }
 
 // A withdrawn track disappears from the release's track summary but its
-// release still shows up (release itself isn't withdrawn) — the finer-
+// release still shows up (release itself isn't withdrawn) – the finer-
 // grained companion to TestStore_WithdrawnRelease_HidesTracksFromEveryLookup.
 func TestStore_WithdrawTrack_HidesFromTrackSummaries(t *testing.T) {
 	s := openTestStore(t)

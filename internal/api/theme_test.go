@@ -52,7 +52,7 @@ var accentInputs = []string{
 	"#ffffff", // white: must be darkened for the light theme
 	"#000000", // black: must be lightened for the dark theme
 	"#808080", // achromatic, saturation 0
-	"#19171a", // close to the dark background itself — the worst case
+	"#19171a", // close to the dark background itself – the worst case
 	"#faf7f8", // close to the light background itself
 }
 
@@ -170,7 +170,7 @@ func TestParseAccent_KeepsTheHue(t *testing.T) {
 }
 
 // The values are interpolated into a <style> block as template.CSS, which
-// bypasses contextual escaping — so the only thing standing between an
+// bypasses contextual escaping – so the only thing standing between an
 // operator and CSS injection is the pattern check.
 func TestParseAccent_OutputIsAlwaysAPlainHexLiteral(t *testing.T) {
 	th, err := ParseAccent("#f02460")
@@ -211,7 +211,7 @@ func TestPickInk_PrefersPaletteInkWhenReadable(t *testing.T) {
 }
 
 // When the palette's own ink cannot reach contrastTarget, readability wins
-// over palette consistency and pickInk falls back to plain black or white —
+// over palette consistency and pickInk falls back to plain black or white –
 // whichever actually contrasts more with that accent.
 func TestPickInk_FallsBackToBlackOnLightAccent(t *testing.T) {
 	// White on white fails; black is the higher-contrast fallback.

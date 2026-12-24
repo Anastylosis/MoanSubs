@@ -197,7 +197,7 @@ func TestContributeMetadata_WithdrawnReleaseRefused(t *testing.T) {
 }
 
 // The same withdrawn release, named by oshash instead of release_id, must
-// give the identical "release withdrawn" refusal — not "known: false",
+// give the identical "release withdrawn" refusal – not "known: false",
 // which GetReleaseByOshash's withdrawn_at filter would otherwise produce,
 // silently indistinguishable from a release this node never held at all.
 func TestContributeMetadata_WithdrawnReleaseRefused_ByOshash(t *testing.T) {

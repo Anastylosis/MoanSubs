@@ -17,7 +17,7 @@ type Release struct {
 	ID     int64
 	WorkID *int64
 	OSHash hash.OSHash
-	// PHash is nil when Stash has no phash for this release — phash
+	// PHash is nil when Stash has no phash for this release – phash
 	// generation is opt-in in Stash (PLAN.md "Matching").
 	PHash      *hash.PHash
 	MD5        *string
@@ -28,7 +28,7 @@ type Release struct {
 	// Name metadata for the v2 token-scorer fallback (migration 0003), all
 	// optional: the uploader's scene title, primary-file stem, release date
 	// (YYYY-MM-DD), studio and performers. Nil/empty when the uploader sent
-	// none — such a release is simply invisible to name-based matching.
+	// none – such a release is simply invisible to name-based matching.
 	Title       *string
 	Stem        *string
 	ReleaseDate *string
@@ -36,7 +36,7 @@ type Release struct {
 	Performers  []string
 	CreatedAt   time.Time
 	// WithdrawnAt/WithdrawnReason are migration 0005's soft-delete columns
-	// (PLAN.md WP-A1). Nil means active. Set together, cleared together —
+	// (PLAN.md WP-A1). Nil means active. Set together, cleared together –
 	// never one without the other.
 	WithdrawnAt     *time.Time
 	WithdrawnReason *string
@@ -52,7 +52,7 @@ const releaseColumns = `id, work_id, oshash, phash, md5, duration_ms, width, hei
 	autoconfirm_blocked`
 
 // phashColumns computes the raw signed-bigint phash plus its 5 MIH block
-// values from r.PHash, all nil when r.PHash is nil — hash is the
+// values from r.PHash, all nil when r.PHash is nil – hash is the
 // single source of truth for that computation, not SQL. Shared by
 // CreateRelease and GetOrCreateRelease so both insert paths stay consistent.
 func phashColumns(r Release) (phashBig *int64, b0, b1, b2, b3, b4 *int16) {
@@ -71,7 +71,7 @@ func phashColumns(r Release) (phashBig *int64, b0, b1, b2, b3, b4 *int16) {
 }
 
 // nameColumns computes the precomputed retrieval keys (migration 0003)
-// from r's name metadata via subs.Keys — the shared
+// from r's name metadata via subs.Keys – the shared
 // subtitlematch module is the single source of truth for tokenization, same
 // pattern as phashColumns.
 // Both return nil when r carries no name metadata at all, so metadata-less
@@ -119,7 +119,7 @@ func (s *Store) CreateRelease(ctx context.Context, r Release) (int64, error) {
 // GetOrCreateRelease returns the existing release matching r.OSHash, or
 // creates one from r if none exists yet. Race-safe under concurrent uploads
 // of the same file via INSERT ... ON CONFLICT (oshash), rather than a
-// check-then-insert — two uploaders racing to register a byte-identical
+// check-then-insert – two uploaders racing to register a byte-identical
 // file both end up pointing at the same release row instead of one failing
 // on a unique-constraint error (PLAN.md "Data model": "duplicate oshash =
 // byte-identical file = same release"). Requires the migration 0002 unique
@@ -129,7 +129,7 @@ func (s *Store) CreateRelease(ctx context.Context, r Release) (int64, error) {
 // title/release_date/studio/performers columns are DeriveMetadata's cache
 // and have a single writer; an upload contributes what it observed by
 // recording a MetadataProposal, and derivation decides what the release
-// says. Passing those fields in r is silently ignored — record a proposal
+// says. Passing those fields in r is silently ignored – record a proposal
 // instead, or the value lasts only until the first re-derivation.
 //
 // The stem is the exception, because it describes the file rather than the
@@ -142,8 +142,8 @@ func (s *Store) GetOrCreateRelease(ctx context.Context, r Release) (*Release, er
 	// Only what describes the FILE. title/release_date/studio/performers
 	// are DeriveMetadata's cache as of migration 0016 and have exactly one
 	// writer; writing them here too would mean the row briefly disagrees
-	// with the evidence, and the first re-derivation — a link, another
-	// upload — would silently wipe whatever was put here directly.
+	// with the evidence, and the first re-derivation – a link, another
+	// upload – would silently wipe whatever was put here directly.
 	// Callers contribute metadata by recording a proposal.
 	//
 	// name_tokens still lands, computed from the stem alone: the stem is a
@@ -258,7 +258,7 @@ func (s *Store) GetReleaseByOshashAny(ctx context.Context, h hash.OSHash) (*Rele
 // GetReleaseByID returns the release with the given id, or ErrNotFound.
 // Deliberately unfiltered on withdrawn_at, unlike GetReleaseByOshash: a
 // caller that needs to distinguish "no such release" (404) from "withdrawn"
-// (410) — GET /api/v1/subtitles/{id}'s release check — has to find the row
+// (410) – GET /api/v1/subtitles/{id}'s release check – has to find the row
 // first to inspect WithdrawnAt.
 func (s *Store) GetReleaseByID(ctx context.Context, id int64) (*Release, error) {
 	row := s.pool.QueryRow(ctx, `SELECT `+releaseColumns+` FROM releases WHERE id = $1`, id)
@@ -273,11 +273,11 @@ func (s *Store) GetReleaseByID(ctx context.Context, id int64) (*Release, error) 
 }
 
 // WithdrawRelease marks release id withdrawn with reason, and cascades the
-// same withdrawal onto every one of its currently-active tracks — so a
+// same withdrawal onto every one of its currently-active tracks – so a
 // track-level check (GetSubtitleTrack, `track show`) reflects the takedown
 // directly, on top of the release-level filter every bucketed lookup below
 // already applies (PLAN.md WP-A1: "a withdrawn release hides all its
-// tracks even if the tracks themselves aren't marked" — this cascade marks
+// tracks even if the tracks themselves aren't marked" – this cascade marks
 // them too, belt-and-suspenders). Returns ErrNotFound when no such release
 // exists.
 func (s *Store) WithdrawRelease(ctx context.Context, id int64, reason string) error {
@@ -316,7 +316,7 @@ func (s *Store) WithdrawRelease(ctx context.Context, id int64, reason string) er
 // withdrawn_at/reason and restores exactly the tracks its cascade withdrew.
 // The cascade stamps release and tracks with the same transaction-time
 // now(), so "the tracks this withdrawal took down" is precisely those whose
-// withdrawn_at equals the release's — a track withdrawn on its own, earlier,
+// withdrawn_at equals the release's – a track withdrawn on its own, earlier,
 // for its own reason (spam, wrong content) keeps its withdrawal instead of
 // riding back in on a release-level restore. Returns ErrNotFound when no
 // such release exists; restoring a release that isn't withdrawn is a no-op.
@@ -356,7 +356,7 @@ func (s *Store) RestoreRelease(ctx context.Context, id int64) error {
 }
 
 // LookupByOshashPrefix returns every release whose oshash starts with
-// prefix — the bucketed oshash lookup (PLAN.md "Lookup: bucketed by
+// prefix – the bucketed oshash lookup (PLAN.md "Lookup: bucketed by
 // default"). Callers are expected to have derived prefix via
 // hash.OSHash.BucketPrefix; it is not re-validated here.
 func (s *Store) LookupByOshashPrefix(ctx context.Context, prefix string) ([]Release, error) {
@@ -391,7 +391,7 @@ func blockColumn(blockIndex int) (string, error) {
 }
 
 // LookupByBlock returns every release whose MIH block at blockIndex (0-4)
-// equals value — the bucketed phash lookup mechanism (PLAN.md "Lookup:
+// equals value – the bucketed phash lookup mechanism (PLAN.md "Lookup:
 // bucketed by default"). By the MIH pigeonhole property, any release
 // within Hamming distance 4 of a query hash is guaranteed to appear in at
 // least one of the 5 per-block lookups.
@@ -412,8 +412,8 @@ func (s *Store) LookupByBlock(ctx context.Context, blockIndex int, value uint16)
 }
 
 // LookupByPHashFuzzy returns every release with a phash within maxDistance
-// Hamming bits of target — full-hash mode, opt-in and capped at 8 per
-// PLAN.md ("Never exceed 8 — stash-box warns explicitly and false
+// Hamming bits of target – full-hash mode, opt-in and capped at 8 per
+// PLAN.md ("Never exceed 8 – stash-box warns explicitly and false
 // positives climb sharply"). Distance filtering happens entirely in
 // Postgres via bit_count on a bit(64) XOR rather than fetching candidates
 // and computing Hamming distance in Go.
@@ -422,13 +422,13 @@ func (s *Store) LookupByBlock(ctx context.Context, blockIndex int, value uint16)
 // applied directly to two int8 values) is deliberate and load-bearing:
 // casting an int8 straight to bit(64) reinterprets its two's complement
 // bit pattern exactly, including for negative bigints (a phash with its
-// high bit set) — which is exactly the "unsigned uint64 pattern" Hamming
+// high bit set) – which is exactly the "unsigned uint64 pattern" Hamming
 // distance needs to operate on.
 //
 // $1 goes through an explicit ::int8 cast before ::bit(64): without it,
 // Postgres's parameter-type inference sees only "$1::bit(64)" and reports
 // the parameter itself as type bit, which pgx has no encode plan for (a Go
-// int64 has no defined binary "bit" representation) — the query fails at
+// int64 has no defined binary "bit" representation) – the query fails at
 // Query time with "cannot find encode plan" rather than at compile time.
 // Routing through int8 first gives pgx a parameter type (int8) it already
 // knows how to encode, and the bit(64) cast still happens, just one step
@@ -460,10 +460,10 @@ type rowScanner interface {
 
 // scanRelease scans one releaseColumns row, plus any trailing columns a
 // caller's own query appended after releaseColumns (e.g.
-// TrendingReleasesWithCounts' window sum) — extra receives those in
+// TrendingReleasesWithCounts' window sum) – extra receives those in
 // order, so one release scanner serves every query built on
 // releaseColumns without a second copy of this field list. Scans into
-// plain Go types rather than the hash package's named types directly —
+// plain Go types rather than the hash package's named types directly –
 // pgx's scan negotiation is more predictable against builtin kinds, and
 // the conversion here is a single explicit step rather than implicit
 // magic.

@@ -1,4 +1,4 @@
--- Votes (PLAN.md WP-C3): one account's rating of one track, upserted —
+-- Votes (PLAN.md WP-C3): one account's rating of one track, upserted –
 -- re-voting flips the existing row rather than stacking a second one, so
 -- the primary key is the (track, account) pair itself, not a surrogate id.
 -- reason is required by the API only for a downvote (CHECK here just

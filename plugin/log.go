@@ -9,7 +9,7 @@ import (
 // Stash reads plugin logs from stderr, with a control-character envelope
 // selecting the level (pkg/plugin/common/log upstream): \x01 (SOH), the
 // level byte, then \x02 (STX), then the message. The trailing STX is
-// load-bearing — without it Stash does not recognize the level, logs the
+// load-bearing – without it Stash does not recognize the level, logs the
 // whole line at the manifest's errLog level, and the level byte leaks into
 // the message text ("iwrote ..."). Progress is a float in [0,1] on the "p"
 // level. Stdout is the RPC channel and must never be written to directly.
@@ -31,7 +31,7 @@ func logLine(prefix, format string, args ...any) {
 
 // Level matters more than it looks: Stash drops anything below its
 // configured log level before it is ever stored, and an instance left at
-// Warning — a common setting — shows nothing this plugin logs at Info. So
+// Warning – a common setting – shows nothing this plugin logs at Info. So
 // anything a user needs in order to understand why a task did not do what
 // they expected belongs at Warning or above, and Info is reserved for the
 // running commentary of a task that is working.

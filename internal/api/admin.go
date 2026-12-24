@@ -1,5 +1,5 @@
 // The admin surface (WP-C7b): accounts and invites, all through the same
-// store primitives the CLI's `account`/`invite` commands already use — see
+// store primitives the CLI's `account`/`invite` commands already use – see
 // mod.go's package doc for the shared session/Origin/404-gating shape this
 // file follows too.
 package api
@@ -17,13 +17,13 @@ import (
 )
 
 // adminAccountsLimit caps /admin/accounts?q= (WP-C7b doesn't ask for
-// pagination here, only search) — generous for the small/self-hosted nodes
+// pagination here, only search) – generous for the small/self-hosted nodes
 // this feature targets, and cheap since the query is an indexed-enough
 // ILIKE plus a per-row uploads subquery, not a full scan.
 const adminAccountsLimit = 200
 
 // validAdminRoles mirrors cmd/moansubs/account.go's validAccountRoles
-// (package main isn't importable here) — checked so a bad value from the
+// (package main isn't importable here) – checked so a bad value from the
 // role <select> gets a clean 400 instead of a raw constraint-violation
 // message from the role column's CHECK constraint.
 var validAdminRoles = map[string]bool{"user": true, "mod": true, "admin": true}
@@ -41,12 +41,12 @@ type adminIndexData struct {
 	MisfitCount    int
 	PendingInvites int
 	// Views is the per-page render count (stats.go). Read outside
-	// Stats.snapshot's 5-minute cache deliberately — see ViewCounts.
+	// Stats.snapshot's 5-minute cache deliberately – see ViewCounts.
 	Views []PageViewCount
 }
 
 // handleAdminIndex implements GET /admin (WP-C7b): every count here is
-// best-effort — a failing aggregate omits its own number rather than
+// best-effort – a failing aggregate omits its own number rather than
 // failing the whole page, the same reasoning handleIndex's Stats.snapshot
 // call uses for the public front page (web.go).
 func (s *Server) handleAdminIndex(w http.ResponseWriter, r *http.Request) {
@@ -96,7 +96,7 @@ func (s *Server) handleAdminIndex(w http.ResponseWriter, r *http.Request) {
 // -- GET /admin/accounts ----------------------------------------------------
 
 // adminAccountRowView is AdminAccountRow with its optional field resolved
-// to a plain string — same reasoning as mod.go's modFlaggedRow.
+// to a plain string – same reasoning as mod.go's modFlaggedRow.
 type adminAccountRowView struct {
 	Name           string
 	Role           string
@@ -147,7 +147,7 @@ func (s *Server) handleAdminAccounts(w http.ResponseWriter, r *http.Request) {
 	}
 
 	s.renderPage(w, withAuth(r, ares), http.StatusOK, "admin_accounts.html", adminAccountsData{
-		Title: "Admin — accounts", Q: q, Rows: rows, Roles: []string{"user", "mod", "admin"},
+		Title: "Admin – accounts", Q: q, Rows: rows, Roles: []string{"user", "mod", "admin"},
 	}, true)
 }
 
@@ -163,10 +163,10 @@ func (s *Server) handleAdminAccountEnable(w http.ResponseWriter, r *http.Request
 	s.adminSetDisabled(w, r, false)
 }
 
-// adminSetDisabled is the two handlers' shared core — the web front end
+// adminSetDisabled is the two handlers' shared core – the web front end
 // onto store.SetAccountDisabled (+DeleteSessionsForAccount on disable,
 // exactly the pair cmd/moansubs/account.go's setDisabled runs). An admin
-// may not disable their own account (WP-C7b spec: "400") — the account is
+// may not disable their own account (WP-C7b spec: "400") – the account is
 // looked up by id, not name, so the self-check can't be fooled by a
 // differently-cased path segment.
 func (s *Server) adminSetDisabled(w http.ResponseWriter, r *http.Request, disabled bool) {
@@ -203,7 +203,7 @@ func (s *Server) adminSetDisabled(w http.ResponseWriter, r *http.Request, disabl
 		if err := r.ParseForm(); err == nil {
 			reason = strings.TrimSpace(r.FormValue("reason"))
 			// Byte slicing here can split a multibyte rune, producing invalid
-			// UTF-8 that Postgres then rejects with a 500 — cut on a rune
+			// UTF-8 that Postgres then rejects with a 500 – cut on a rune
 			// boundary instead.
 			if utf8.RuneCountInString(reason) > 300 {
 				reason = string([]rune(reason)[:300])
@@ -227,11 +227,11 @@ func (s *Server) adminSetDisabled(w http.ResponseWriter, r *http.Request, disabl
 
 // handleAdminAccountPurge implements WP-C7b's Purge action: the web front
 // end onto store.PurgeAccount (WP-P10), exactly `moansubs account purge`'s
-// own one-tx sequence (cmd/moansubs/account.go) — withdraw every track,
+// own one-tx sequence (cmd/moansubs/account.go) – withdraw every track,
 // delete every release_stash_ids row the account added, disable, kill
-// sessions — so a failure partway through never leaves a disabled account
+// sessions – so a failure partway through never leaves a disabled account
 // whose content or attached stash ids are still live. The confirm field
-// must equal the account's own (canonically-cased) name — WP-C7b spec —
+// must equal the account's own (canonically-cased) name – WP-C7b spec –
 // and an admin may not purge themself, same restriction and same by-id
 // check as disable.
 func (s *Server) handleAdminAccountPurge(w http.ResponseWriter, r *http.Request) {
@@ -281,7 +281,7 @@ func (s *Server) handleAdminAccountPurge(w http.ResponseWriter, r *http.Request)
 
 // handleAdminAccountRole implements WP-C7b's role <select>: the web front
 // end onto store.SetAccountRole. An admin may not change their own role
-// (WP-C7b spec: "400") — self-demotion (or self-promotion, moot as it
+// (WP-C7b spec: "400") – self-demotion (or self-promotion, moot as it
 // already is) is refused the same way self-disable is, by account id.
 func (s *Server) handleAdminAccountRole(w http.ResponseWriter, r *http.Request) {
 	ares, ok := s.requireWebRole(w, r, "admin")
@@ -329,7 +329,7 @@ func (s *Server) handleAdminAccountRole(w http.ResponseWriter, r *http.Request) 
 // -- GET /admin/invites, POST /admin/invites, POST .../disable -------------
 
 // adminInvitesData is /admin/invites's data. Rows is store.InviteWithCreator
-// directly, not a resolved view — the same pattern me.html already uses for
+// directly, not a resolved view – the same pattern me.html already uses for
 // its own Invites table (its MaxUses/ExpiresAt/DisabledAt pointer fields
 // print and branch correctly under html/template's automatic pointer
 // indirection), so there is no reason for this page to do it differently.
@@ -354,11 +354,11 @@ func (s *Server) handleAdminInvites(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	s.renderPage(w, withAuth(r, ares), http.StatusOK, "admin_invites.html", adminInvitesData{Title: "Admin — invites", Rows: invites}, true)
+	s.renderPage(w, withAuth(r, ares), http.StatusOK, "admin_invites.html", adminInvitesData{Title: "Admin – invites", Rows: invites}, true)
 }
 
 // renderAdminInvitesError re-renders /admin/invites with msg shown above
-// the create form — a same-page validation failure rather than a bare error
+// the create form – a same-page validation failure rather than a bare error
 // response, the same shape renderMeError uses for /me (session.go).
 func (s *Server) renderAdminInvitesError(w http.ResponseWriter, r *http.Request, ares *authResult, msg string) {
 	invites, err := s.Store.ListInvitesWithCreators(r.Context())
@@ -367,12 +367,12 @@ func (s *Server) renderAdminInvitesError(w http.ResponseWriter, r *http.Request,
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
-	s.renderPage(w, withAuth(r, ares), http.StatusBadRequest, "admin_invites.html", adminInvitesData{Title: "Admin — invites", Rows: invites, Error: msg}, true)
+	s.renderPage(w, withAuth(r, ares), http.StatusBadRequest, "admin_invites.html", adminInvitesData{Title: "Admin – invites", Rows: invites, Error: msg}, true)
 }
 
 // handleAdminInviteCreate implements POST /admin/invites (WP-C7b): mints a
 // code for any account on the node (self included), attributed via
-// store.CreateInvite — exactly `moansubs invite create`'s own primitive.
+// store.CreateInvite – exactly `moansubs invite create`'s own primitive.
 // Exactly one of "unlimited" (checkbox) or a positive "uses" is required,
 // the same either/or CreateInvite's own maxUses parameter encodes.
 func (s *Server) handleAdminInviteCreate(w http.ResponseWriter, r *http.Request) {

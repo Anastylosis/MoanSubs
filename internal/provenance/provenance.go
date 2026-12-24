@@ -1,7 +1,7 @@
 // Package provenance detects stash-subs machine-generated subtitles and
 // extracts their structured provenance, per PLAN.md "AI-generated
 // disclosure". Ported from
-// ../stash-subs/stash_subs/subtitles.py — MARKER, looks_generated() and the
+// ../stash-subs/stash_subs/subtitles.py – MARKER, looks_generated() and the
 // Provenance dataclass/JSON shape (Provenance.as_dict/as_json), adapted to
 // operate on an in-memory upload ([]byte) rather than a file path.
 //
@@ -22,10 +22,10 @@ import (
 const Marker = "[stash-subs]"
 
 // MarkerScriptorium is the sentinel emitted after the tool's rename to
-// Scriptorium (2026-08-04). Detection accepts both markers — this is a
+// Scriptorium (2026-08-04). Detection accepts both markers – this is a
 // wire contract: a moansubs node must recognize the new marker BEFORE any
 // Scriptorium release starts emitting it, or new generated uploads would
-// silently lose their generated flag — exactly the class of failure this
+// silently lose their generated flag – exactly the class of failure this
 // package exists to prevent.
 const MarkerScriptorium = "[scriptorium]"
 
@@ -39,7 +39,7 @@ const sniffBytes = 4096
 
 // Provenance mirrors the JSON object stash_subs.subtitles.Provenance.as_json
 // emits into a VTT NOTE block (Provenance.as_dict): tool, version,
-// asr_model, mt_model, src, dst, and — notably — the generation date under
+// asr_model, mt_model, src, dst, and – notably – the generation date under
 // the JSON key "generated" rather than "date", matching the Python source's
 // own field naming exactly. Cues and Media are the optional extra fields
 // worker.py passes to as_json/as_dict for the NOTE block and sidecar file
@@ -57,7 +57,7 @@ type Provenance struct {
 }
 
 // Translated reports whether this track is a machine translation of a
-// machine transcription rather than a plain transcript of what was spoken —
+// machine transcription rather than a plain transcript of what was spoken –
 // PLAN.md "AI-generated disclosure": "a machine translation of a machine
 // transcription is materially worse than either, and Provenance already
 // distinguishes them via src/dst/mt_model." mt_model is only ever set by
@@ -69,20 +69,20 @@ func (p *Provenance) Translated() bool {
 
 // noteRe extracts a VTT NOTE block's body: "NOTE\n<body>\n\n", the exact
 // shape subtitles.py:render_vtt emits (a blank line always ends the block,
-// and the body itself is scrubbed to never contain one — see
+// and the body itself is scrubbed to never contain one – see
 // internal/subtitle's sanitizeNote/dropBlankLines).
 var noteRe = regexp.MustCompile(`(?s)NOTE\r?\n(.*?)\r?\n\r?\n`)
 
-// Detect sniffs data — the raw uploaded subtitle bytes, before
-// internal/subtitle's parse/sanitize pass discards headers and NOTE blocks —
+// Detect sniffs data – the raw uploaded subtitle bytes, before
+// internal/subtitle's parse/sanitize pass discards headers and NOTE blocks –
 // for the stash-subs marker and, when present, extracts structured
 // provenance from a VTT NOTE block if one exists.
 //
 // generated is true whenever the marker is found, independent of whether a
 // NOTE block exists or its JSON parses: an uploader's own claim is never
-// trusted (PLAN.md "AI-generated disclosure" — "the server can determine
+// trusted (PLAN.md "AI-generated disclosure" – "the server can determine
 // this itself on ingest"). p is nil when generated is false, when there is
-// no NOTE block (plain SRT carries the marker but not the JSON — it has no
+// no NOTE block (plain SRT carries the marker but not the JSON – it has no
 // comment syntax), or when the NOTE block's JSON is corrupt.
 func Detect(data []byte) (generated bool, p *Provenance) {
 	if !looksGenerated(data) {
@@ -108,14 +108,14 @@ func Detect(data []byte) (generated bool, p *Provenance) {
 }
 
 // maxProvenanceFieldRunes bounds every string field Detect extracts from an
-// uploader-controlled NOTE block — tool/version/asr_model/mt_model/src/dst
+// uploader-controlled NOTE block – tool/version/asr_model/mt_model/src/dst
 // render on the public release page (provenanceLine) and in
 // GET /api/v1/subtitles/{id}, and json.Unmarshal alone imposes no length
 // limit on any of them.
 const maxProvenanceFieldRunes = 200
 
 // sanitizeField strips control characters (runes below 0x20, plus U+007F)
-// and caps the result at maxProvenanceFieldRunes — truncated, never
+// and caps the result at maxProvenanceFieldRunes – truncated, never
 // rejected: the marker itself is still evidence of generation even when a
 // NOTE field is hostile.
 func sanitizeField(s string) string {
@@ -137,7 +137,7 @@ func sanitizeField(s string) string {
 // file and works whether the marker was placed at the start or end (mode
 // "start" vs "end" annotation placement). The markers are plain ASCII, so
 // a direct byte search is equivalent to Python's decode-with-replace-then-
-// search — invalid UTF-8 elsewhere in the window cannot hide or fake them.
+// search – invalid UTF-8 elsewhere in the window cannot hide or fake them.
 func looksGenerated(data []byte) bool {
 	n := len(data)
 	head := data

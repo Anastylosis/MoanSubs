@@ -15,7 +15,7 @@ import (
 	"github.com/Anastylosis/MoanSubs/internal/store"
 )
 
-// stashBoxKeyRow is one endpoint's key status — /me's own key list, and
+// stashBoxKeyRow is one endpoint's key status – /me's own key list, and
 // what gates the "Find on …" button on /upload and the release page alike.
 type stashBoxKeyRow struct {
 	Endpoint string
@@ -23,7 +23,7 @@ type stashBoxKeyRow struct {
 }
 
 // stashBoxKeyRows returns one row per endpoint this node offers a key for
-// (Server.stashEndpointFormOptions, WP-R6 — the same list /upload's own
+// (Server.stashEndpointFormOptions, WP-R6 – the same list /upload's own
 func (s *Server) stashBoxKeyRows(ctx context.Context, accountID int64) ([]stashBoxKeyRow, error) {
 	opts, _ := s.stashEndpointFormOptions()
 	have, err := s.Store.StashBoxKeyEndpoints(ctx, accountID)
@@ -38,7 +38,7 @@ func (s *Server) stashBoxKeyRows(ctx context.Context, accountID int64) ([]stashB
 }
 
 // stashBoxHasKeyMap is stashBoxKeyRows flattened into the shape
-// uploadPageData needs to stamp onto each <option> (WP-C9b) — nil, not an
+// uploadPageData needs to stamp onto each <option> (WP-C9b) – nil, not an
 // error, on a lookup failure: the button just renders disabled everywhere,
 // which is the safe direction to fail in.
 func (s *Server) stashBoxHasKeyMap(ctx context.Context, accountID int64) map[string]bool {
@@ -55,11 +55,11 @@ func (s *Server) stashBoxHasKeyMap(ctx context.Context, accountID int64) map[str
 }
 
 // resolveStashBoxEndpoint normalizes raw and checks it against this node's
-// allow-list (Server.StashEndpoints, WP-R6) — the same check an upload's
+// allow-list (Server.StashEndpoints, WP-R6) – the same check an upload's
 // own stash_endpoint field gets, reused rather than duplicated so the two
 // can't disagree on what's accepted. The second return says whether
 // endpoint is named verbatim in the allow-list, as opposed to merely
-// admitted by the wildcard "*" — see stashBoxClientFor.
+// admitted by the wildcard "*" – see stashBoxClientFor.
 func (s *Server) resolveStashBoxEndpoint(raw string) (string, bool, *apiError) {
 	norm, err := hash.NormalizeStashEndpoint(raw)
 	if err != nil {
@@ -84,7 +84,7 @@ func stashEndpointExplicit(allowed []string, endpoint string) bool {
 }
 
 // stashBoxClientFor builds a client authenticated as accountID's own
-// stored key for endpoint — never the node's, which does not have one
+// stored key for endpoint – never the node's, which does not have one
 // (MANUAL.md: a shared key is a ToS problem and a ban risk for everyone
 // behind it). allowPrivate is stashEndpointExplicit's answer.
 func (s *Server) stashBoxClientFor(ctx context.Context, accountID int64, endpoint string, allowPrivate bool) (*stashbox.Client, *apiError) {
@@ -94,7 +94,7 @@ func (s *Server) stashBoxClientFor(ctx context.Context, accountID int64, endpoin
 		return nil, &apiError{http.StatusInternalServerError, "internal error", 0}
 	}
 	if !ok {
-		return nil, &apiError{http.StatusBadRequest, "no personal key set for " + endpoint + " — set one on /me", 0}
+		return nil, &apiError{http.StatusBadRequest, "no personal key set for " + endpoint + " – set one on /me", 0}
 	}
 	client := stashbox.New(endpoint, key)
 	client.AllowPrivate = allowPrivate
@@ -102,7 +102,7 @@ func (s *Server) stashBoxClientFor(ctx context.Context, accountID int64, endpoin
 }
 
 // stashBoxAPIError turns a stashbox.Client error into the status/message
-// pair a caller sees — 401 and 429 verbatim-ish, per WP-C9b spec, and
+// pair a caller sees – 401 and 429 verbatim-ish, per WP-C9b spec, and
 // never retried anywhere in this call chain. Anything else is generic on
 // the wire: under the wildcard allow-list the endpoint is caller-chosen,
 // and a verbatim transport error would be a network probe. The log keeps
@@ -110,7 +110,7 @@ func (s *Server) stashBoxClientFor(ctx context.Context, accountID int64, endpoin
 func stashBoxAPIError(endpoint string, err error) *apiError {
 	switch {
 	case errors.Is(err, stashbox.ErrUnauthorized):
-		return &apiError{http.StatusBadGateway, endpoint + " rejected the stash-box key (401) — set a fresh one on /me", 0}
+		return &apiError{http.StatusBadGateway, endpoint + " rejected the stash-box key (401) – set a fresh one on /me", 0}
 	case errors.Is(err, stashbox.ErrRateLimited):
 		return &apiError{http.StatusTooManyRequests, endpoint + " is asking you to slow down (429)", 0}
 	default:
@@ -362,7 +362,7 @@ func (s *Server) handleReleaseStashBoxFind(w http.ResponseWriter, r *http.Reques
 		return
 	}
 	// GetReleaseByID doesn't filter withdrawn_at (WP-A1) the way
-	// CatalogueRelease does — checked here so a withdrawn release's
+	// CatalogueRelease does – checked here so a withdrawn release's
 	// fingerprint is never sent to a third party on its way to the 404
 	// renderReleasePage would give it anyway.
 	if release.WithdrawnAt != nil {
@@ -394,7 +394,7 @@ func (s *Server) handleReleaseStashBoxFind(w http.ResponseWriter, r *http.Reques
 	}
 	req := withFindResult(withAuth(r, ares), releaseFindResult{
 		Found:  found,
-		Notice: "Found on " + endpoint + " — review below and press Send to save it.",
+		Notice: "Found on " + endpoint + " – review below and press Send to save it.",
 	})
 	s.renderReleasePage(w, req, id, http.StatusOK, "")
 }

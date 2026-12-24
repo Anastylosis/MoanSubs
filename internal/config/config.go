@@ -7,8 +7,8 @@
 // exactly as before.
 //
 // That indirection is the point. Two independent paths into the same
-// settings would drift — one gaining a knob, the other a different
-// validation message — and a container that sets an env var would be
+// settings would drift – one gaining a knob, the other a different
+// validation message – and a container that sets an env var would be
 // arguing with a file it cannot see. One parser, one set of error
 // messages, and a precedence rule that is a single sentence:
 //
@@ -213,7 +213,7 @@ var secretKeys = map[string]bool{
 
 // Load reads path and applies it to the environment, leaving any variable
 // that is already set alone. A missing file at the default path is not an
-// error — the server has always run without one — but a path the operator
+// error – the server has always run without one – but a path the operator
 // named explicitly must exist, or their intent has silently not happened.
 func Load(path string, explicit bool) error {
 	raw, err := os.ReadFile(path)

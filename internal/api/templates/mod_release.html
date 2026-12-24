@@ -18,7 +18,7 @@
       <div class="hint">blocks
         <span class="tags">{{range $i, $b := .Release.PHashBlocks}}<code class="mono">b{{$i}}={{$b}}</code> {{end}}</span>
       </div>
-      {{else}}<span class="note">none — Stash never generated one for this file, so only a byte-identical copy can match it</span>{{end}}
+      {{else}}<span class="note">none – Stash never generated one for this file, so only a byte-identical copy can match it</span>{{end}}
     </td>
   </tr>
   <tr><th scope="row">md5</th><td>{{if .Release.MD5}}<code class="mono">{{.Release.MD5}}</code>{{else}}<span class="note">not sent</span>{{end}}</td></tr>
@@ -28,7 +28,7 @@
 phashes within Hamming distance 4 must agree on at least one of them. When
 two encodes of the same scene fail to find each other, the blocks are
 usually where you can see why.</p>
-{{if or .Release.Title .Release.Stem}}<p>{{if .Release.Title}}{{.Release.Title}}{{else}}{{.Release.Stem}}{{end}}{{if .Release.Studio}} — {{.Release.Studio}}{{end}}</p>{{end}}
+{{if or .Release.Title .Release.Stem}}<p>{{if .Release.Title}}{{.Release.Title}}{{else}}{{.Release.Stem}}{{end}}{{if .Release.Studio}} – {{.Release.Studio}}{{end}}</p>{{end}}
 
 {{if .Release.Withdrawn}}
 <div class="notice">Withdrawn{{if .Release.WithdrawnReason}}: {{.Release.WithdrawnReason}}{{end}}</div>
@@ -49,7 +49,7 @@ usually where you can see why.</p>
   proposal filed after confirmation will not rewrite an indexed page.
   {{else}}
   Not confirmed. The page stays out of search-engine indexes until it has a
-  title someone has vouched for — a filename is never enough, because a
+  title someone has vouched for – a filename is never enough, because a
   crawled name outlives any correction made here.
   {{end}}
 </p>
@@ -66,7 +66,7 @@ usually where you can see why.</p>
 </form>
 {{if .SiblingProposals}}
 <form method="post" action="/mod/release/{{.Release.ID}}/metadata/purge-work" class="stack">
-  <p class="hint">Delete every metadata proposal for EVERY release in this work? This destroys evidence on releases you may not have reviewed. A work is inferred, not authoritative — check the table below first.</p>
+  <p class="hint">Delete every metadata proposal for EVERY release in this work? This destroys evidence on releases you may not have reviewed. A work is inferred, not authoritative – check the table below first.</p>
   <label for="purge-work-confirm">Type the word "work" to confirm</label>
   <div class="inline">
     <input type="text" id="purge-work-confirm" name="confirm" placeholder="work" required>
@@ -77,7 +77,7 @@ usually where you can see why.</p>
   This release is grouped with others, and {{.SiblingProposals}} of the
   proposals below {{if eq .SiblingProposals 1}}was{{else}}were{{end}} filed
   against a sibling. Evidence pools are per work, so purging this release
-  alone will not remove a name those proposals also carry — the re-derive
+  alone will not remove a name those proposals also carry – the re-derive
   puts it straight back. Purging across the work does remove it, at the
   cost of evidence on releases you may not have reviewed; the table says
   which release each claim came from.
@@ -92,10 +92,10 @@ usually where you can see why.</p>
   {{range $p := .Proposals}}
   <tr>
     <td>{{$p.ReleaseID}}</td>
-    <td>{{if $p.Title}}{{$p.Title}}{{else}}&mdash;{{end}}</td>
-    <td>{{if $p.Studio}}{{$p.Studio}}{{else}}&mdash;{{end}}</td>
+    <td>{{if $p.Title}}{{$p.Title}}{{else}}&ndash;{{end}}</td>
+    <td>{{if $p.Studio}}{{$p.Studio}}{{else}}&ndash;{{end}}</td>
     <td>{{range $i, $n := $p.Performers}}{{if $i}}, {{end}}{{$n}}{{end}}</td>
-    <td>{{if $p.ReleaseDate}}{{$p.ReleaseDate}}{{else}}&mdash;{{end}}</td>
+    <td>{{if $p.ReleaseDate}}{{$p.ReleaseDate}}{{else}}&ndash;{{end}}</td>
     <td>{{if $p.StashID}}yes{{else}}no{{end}}</td>
   </tr>
   {{end}}
@@ -125,18 +125,18 @@ usually where you can see why.</p>
   {{end}}
   </tbody>
 </table>
-<p class="hint">A stash-box id makes the plugin treat this release as the same scene for everyone who has that id — remove one that points at the wrong scene.</p>
+<p class="hint">A stash-box id makes the plugin treat this release as the same scene for everyone who has that id – remove one that points at the wrong scene.</p>
 {{end}}
 <p class="hint"><a href="/release/{{.Release.ID}}">View the public release page</a></p>
 
 <h2>Same video, other encodes</h2>
 {{if .WorkID}}
-<p class="hint">Work {{.WorkID}} — releases {{range $i, $r := .WorkReleaseIDs}}{{if $i}}, {{end}}<a href="/mod/release/{{$r}}">{{$r}}</a>{{end}}. Grouping is advisory: it never changes a lookup, and ungrouping restores the previous state exactly.</p>
+<p class="hint">Work {{.WorkID}} – releases {{range $i, $r := .WorkReleaseIDs}}{{if $i}}, {{end}}<a href="/mod/release/{{$r}}">{{$r}}</a>{{end}}. Grouping is advisory: it never changes a lookup, and ungrouping restores the previous state exactly.</p>
 <form method="post" action="/mod/release/{{.Release.ID}}/work/unlink" class="inline">
   <button type="submit" class="quiet sm">Remove this release from the group</button>
 </form>
 {{else}}
-<p class="hint">Not grouped. Link this release to another encode of the same video — a different rip, or one with a trimmed intro — so each can offer the other's subtitles.</p>
+<p class="hint">Not grouped. Link this release to another encode of the same video – a different rip, or one with a trimmed intro – so each can offer the other's subtitles.</p>
 {{end}}
 
 <form method="post" action="/mod/release/{{.Release.ID}}/work/link" class="inline gap">
@@ -146,7 +146,7 @@ usually where you can see why.</p>
 
 {{if .Siblings}}
 <h3>Sync of the other encodes' subtitles against this release</h3>
-<p class="hint">A positive offset delays the subtitle, which is the case when <em>this</em> encode carries extra footage at the head. Leave the box empty and save to go back to "sync unknown". Nothing derives this automatically — two subtitle files usually agree with each other while both disagree with the video.</p>
+<p class="hint">A positive offset delays the subtitle, which is the case when <em>this</em> encode carries extra footage at the head. Leave the box empty and save to go back to "sync unknown". Nothing derives this automatically – two subtitle files usually agree with each other while both disagree with the video.</p>
 <table>
   <thead><tr><th>Track</th><th>Language</th><th>From</th><th>Current</th><th>Reported</th><th>Set (ms)</th></tr></thead>
   <tbody>

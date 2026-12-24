@@ -17,7 +17,7 @@ var releaseCmd = &cobra.Command{
 var releaseWithdrawReason string
 
 // releaseWithdrawCmd withdraws a release AND every one of its tracks
-// (store.WithdrawRelease's cascade) — a whole encode's worth of subtitles
+// (store.WithdrawRelease's cascade) – a whole encode's worth of subtitles
 // taken down in one step, e.g. for a video that shouldn't have been
 // fingerprinted at all.
 var releaseWithdrawCmd = &cobra.Command{
@@ -48,7 +48,7 @@ var releaseWithdrawCmd = &cobra.Command{
 }
 
 // releaseRestoreCmd undoes releaseWithdrawCmd, restoring the release and
-// every track under it (store.RestoreRelease — see its doc comment for the
+// every track under it (store.RestoreRelease – see its doc comment for the
 // tradeoff on tracks withdrawn individually before the release was).
 var releaseRestoreCmd = &cobra.Command{
 	Use:   "restore <id>",

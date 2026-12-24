@@ -57,7 +57,7 @@ func doFitDelete(t *testing.T, ts *httptest.Server, trackID, releaseID int64, to
 }
 
 // fitSiblingFixture builds two work-grouped releases, each with its own
-// track, and returns A's track id plus both release ids — the shared shape
+// track, and returns A's track id plus both release ids – the shared shape
 // every sibling-pairing fit test needs.
 func fitSiblingFixture(t *testing.T, st *store.Store, oshashA, oshashB string) (trackAID, releaseAID, releaseBID int64) {
 	t.Helper()
@@ -135,7 +135,7 @@ func fitFixture(t *testing.T, st *store.Store, oshash string) (trackID, releaseI
 }
 
 // Re-reporting must replace the caller's previous report, not stack a
-// second one — WP-fit spec, mirroring votes.
+// second one – WP-fit spec, mirroring votes.
 func TestFit_Put_RereportReplaces(t *testing.T) {
 	ts, st, token := newTestServer(t)
 	trackAID, _, releaseBID := fitSiblingFixture(t, st, "e3e3e3e3e3e3e3e3", "e4e4e4e4e4e4e4e4")
@@ -269,7 +269,7 @@ func TestFit_Put_RequiresAuth(t *testing.T) {
 }
 
 // The mod page that already shows offsets must list a pairing's misfit
-// count once it carries one — moderator visibility only, WP-fit spec.
+// count once it carries one – moderator visibility only, WP-fit spec.
 func TestModRelease_ListsMisfitCount(t *testing.T) {
 	ts, st, client, _ := sessionServer(t)
 	ctx := context.Background()
@@ -328,7 +328,7 @@ func TestModRelease_ListsMisfitCount(t *testing.T) {
 }
 
 // /mod/flagged must list a misfit pairing site-wide, without a moderator
-// having to already be viewing the one release the pairing belongs to —
+// having to already be viewing the one release the pairing belongs to –
 // the finding this fixes: mod_release.html's own column is only ever
 // visible per-release, mirroring how /mod/flagged already surfaces flagged
 // votes without a per-release detour.
@@ -371,7 +371,7 @@ func TestModFlagged_ListsMisfitPairingsSiteWide(t *testing.T) {
 		t.Fatalf("SetAccountRole: %v", err)
 	}
 
-	// /mod/flagged, not /mod/release/{b} — the whole point is discovery
+	// /mod/flagged, not /mod/release/{b} – the whole point is discovery
 	// without already knowing which release to look at.
 	resp, err := client.Get(ts.URL + "/mod/flagged")
 	if err != nil {

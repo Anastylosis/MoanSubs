@@ -18,7 +18,7 @@ import (
 
 // runDumpToFile executes `moansubs dump -o path` against rootCmd's real
 // command tree and returns everything written to stderr (the only stream
-// dump writes to in file mode — see dump.go's comment on why stdout stays
+// dump writes to in file mode – see dump.go's comment on why stdout stays
 // untouched). --output is always passed explicitly, even to clear it, so a
 // previous test's flag value can't leak in (same reasoning as track_test.go's
 // runTrack comment).
@@ -178,7 +178,7 @@ func TestDump_ExcludesWithdrawn(t *testing.T) {
 }
 
 // decodeDumpIDs fully decodes raw (a gunzipped dump) into the set of
-// release and track ids it names — the precise check TestDump_ExcludesWithdrawn
+// release and track ids it names – the precise check TestDump_ExcludesWithdrawn
 // needs, beyond just counting how many lines of each kind exist.
 func decodeDumpIDs(t *testing.T, raw []byte) (releaseIDs, trackIDs map[int64]bool) {
 	t.Helper()
@@ -219,7 +219,7 @@ func mapsEqualKeys(a, b map[int64]bool) bool {
 
 // TestDump_NeverLeaksTokenHash is WP-B2's explicit test requirement: no
 // substring "token_hash", nor any actual token hash value, may ever appear
-// in dump output — dump only ever selects an uploader's display name, never
+// in dump output – dump only ever selects an uploader's display name, never
 // the accounts row itself.
 func TestDump_NeverLeaksTokenHash(t *testing.T) {
 	s := openTestStore(t)
@@ -256,7 +256,7 @@ func TestDump_NeverLeaksTokenHash(t *testing.T) {
 	if bytes.Contains(raw, []byte(token)) {
 		t.Error("dump output contains the plaintext token")
 	}
-	// The uploader's display name is expected to appear — that's the one
+	// The uploader's display name is expected to appear – that's the one
 	// thing dump is allowed to carry from accounts.
 	if !bytes.Contains(raw, []byte("leak-check")) {
 		t.Error("dump output is missing the uploader's display name")
@@ -264,7 +264,7 @@ func TestDump_NeverLeaksTokenHash(t *testing.T) {
 }
 
 // decodeDumpTrackLines decodes every "track" line in raw (a gunzipped dump)
-// keyed by id — decodeDumpIDs only counts/diffs ids, this is for tests that
+// keyed by id – decodeDumpIDs only counts/diffs ids, this is for tests that
 // need to inspect a specific track line's own fields.
 func decodeDumpTrackLines(t *testing.T, raw []byte) map[int64]dumpTrackLine {
 	t.Helper()
@@ -286,11 +286,11 @@ func decodeDumpTrackLines(t *testing.T, raw []byte) map[int64]dumpTrackLine {
 }
 
 // TestDump_UploaderVisibilityByAuthorship pins API.md's rule for the public
-// dump: uploader is the account name only when authorship is "credited" —
+// dump: uploader is the account name only when authorship is "credited" –
 // both "shared" and "uncredited" must come out null, same as /u/{name}
 // (a dump line is not exempt from that rule). It also pins the stricter
 // rule that applies to the dump alone: "uncredited" itself must never
-// appear on the wire, since the dump is public — a stored "uncredited"
+// appear on the wire, since the dump is public – a stored "uncredited"
 // track dumps as "shared".
 func TestDump_UploaderVisibilityByAuthorship(t *testing.T) {
 	s := openTestStore(t)
@@ -348,7 +348,7 @@ func TestDump_UploaderVisibilityByAuthorship(t *testing.T) {
 
 // TestDump_NeverEmitsUncreditedAuthorship is TestDump_UploaderVisibilityByAuthorship's
 // direct counterpart at the CLI/JSON level: no dumped track line's
-// "authorship" field may ever be the string "uncredited", full stop — the
+// "authorship" field may ever be the string "uncredited", full stop – the
 // dump is a public, redistributable export and CLAUDE.md's rule against
 // surfacing that label on any public response applies to it.
 func TestDump_NeverEmitsUncreditedAuthorship(t *testing.T) {
@@ -375,7 +375,7 @@ func TestDump_NeverEmitsUncreditedAuthorship(t *testing.T) {
 
 // TestWriteDump_ErrorLeavesNoOutput pins the dump-failure contract: when
 // writeDump errors, dumpCmd's RunE returns immediately, calling neither
-// bw.Flush() nor gz.Close() — closing the gzip writer is what appends its
+// bw.Flush() nor gz.Close() – closing the gzip writer is what appends its
 // trailer, and doing that after a mid-stream failure would make a
 // truncated, incomplete dump look like a valid, complete one to `gunzip` or
 // `rclone rcat`'s receiving end. Not flushing the buffered writer either
@@ -396,7 +396,7 @@ func TestWriteDump_ErrorLeavesNoOutput(t *testing.T) {
 		t.Fatal("writeDump with an already-canceled context = nil error, want one")
 	}
 	// dumpCmd's RunE only reaches bw.Flush()/gz.Close() after a successful
-	// writeDump — mirrored here by simply not calling them.
+	// writeDump – mirrored here by simply not calling them.
 	if buf.Len() != 0 {
 		t.Errorf("underlying writer received %d bytes before any flush/close, want 0", buf.Len())
 	}

@@ -12,7 +12,7 @@ import (
 )
 
 // Session is a browser login (migration 0007, PLAN.md WP-C1): the id
-// itself is the credential, not merely a lookup key into a hashed secret —
+// itself is the credential, not merely a lookup key into a hashed secret –
 // see the migration's comment on why there's no separate hash column.
 type Session struct {
 	ID        string
@@ -27,7 +27,7 @@ const sessionIDBytes = 32
 
 // CreateSession issues a new session for accountID, valid for ttl, and
 // returns its id and expiry. Sweeps expired rows first (WP-C1 spec:
-// "Expired rows swept on login") so a login doubles as the janitor —
+// "Expired rows swept on login") so a login doubles as the janitor –
 // nothing else in this codebase runs on a schedule that would otherwise do
 // it.
 func (s *Store) CreateSession(ctx context.Context, accountID int64, ttl time.Duration) (id string, expiresAt time.Time, err error) {
@@ -52,7 +52,7 @@ func (s *Store) CreateSession(ctx context.Context, accountID int64, ttl time.Dur
 }
 
 // GetSessionAccount returns the Account a live (unexpired) session belongs
-// to, or ErrNotFound for a missing, expired, or garbage id — the caller
+// to, or ErrNotFound for a missing, expired, or garbage id – the caller
 // (authenticate) treats all three identically, the same way an
 // unrecognized Bearer token does.
 func (s *Store) GetSessionAccount(ctx context.Context, sessionID string) (*Account, error) {
@@ -72,7 +72,7 @@ func (s *Store) GetSessionAccount(ctx context.Context, sessionID string) (*Accou
 	return &a, nil
 }
 
-// DeleteSession removes one session by id — POST /logout's primitive.
+// DeleteSession removes one session by id – POST /logout's primitive.
 // Deleting an id that doesn't exist (already expired, or a forged cookie)
 // is not an error: logout's job is "this session is gone", which is
 // already true either way.
@@ -87,7 +87,7 @@ func (s *Store) DeleteSession(ctx context.Context, id string) error {
 // `account disable`/`purge` call this so a revoked account's live browser
 // sessions die immediately rather than lingering until they'd have expired
 // naturally (WP-C1 spec); `account enable` deliberately does not call the
-// inverse — there is nothing to recreate.
+// inverse – there is nothing to recreate.
 func (s *Store) DeleteSessionsForAccount(ctx context.Context, accountID int64) error {
 	if _, err := s.pool.Exec(ctx, `DELETE FROM sessions WHERE account_id = $1`, accountID); err != nil {
 		return fmt.Errorf("store: DeleteSessionsForAccount: %w", err)
@@ -96,7 +96,7 @@ func (s *Store) DeleteSessionsForAccount(ctx context.Context, accountID int64) e
 }
 
 // DeleteOtherSessions removes every session belonging to accountID except
-// keepSessionID — POST /me/password's "kill every other session" (WP-C8
+// keepSessionID – POST /me/password's "kill every other session" (WP-C8
 // spec), so changing a password revokes any other still-open login (a
 // stale session elsewhere, or a thief's) immediately, without logging out
 // the browser tab that just made the change.

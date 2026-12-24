@@ -11,7 +11,7 @@ import (
 // Stash parses \x01<level>\x02 and nothing else. A missing trailing STX
 // makes it log the whole line at the manifest's errLog level with the level
 // byte leaking into the message text, which is exactly the bug the comment
-// in log.go warns about — so pin the shape rather than trusting it.
+// in log.go warns about – so pin the shape rather than trusting it.
 func TestLogPrefixes_AreWellFormed(t *testing.T) {
 	for name, p := range map[string]string{
 		"info":     logPrefixInfo,
@@ -27,7 +27,7 @@ func TestLogPrefixes_AreWellFormed(t *testing.T) {
 			t.Errorf("%s prefix does not start with SOH", name)
 		}
 		if p[2] != 0x02 {
-			t.Errorf("%s prefix does not end with STX — Stash will not recognise the level", name)
+			t.Errorf("%s prefix does not end with STX – Stash will not recognise the level", name)
 		}
 	}
 }
@@ -47,8 +47,8 @@ func TestLogPrefixes_UseStashLevelBytes(t *testing.T) {
 }
 
 // captureStderr runs fn with os.Stderr redirected to a pipe and returns
-// what it wrote. The log helpers write to os.Stderr directly — that is the
-// channel Stash reads — so asserting on their real output is the only way
+// what it wrote. The log helpers write to os.Stderr directly – that is the
+// channel Stash reads – so asserting on their real output is the only way
 // to test them; reimplementing the formatting in the test would pin nothing.
 func captureStderr(t *testing.T, fn func()) string {
 	t.Helper()
@@ -146,7 +146,7 @@ func TestLogProgress_ClampsToUnitRange(t *testing.T) {
 	}
 }
 
-// Progress goes out on its own level, not as an info line — Stash routes it
+// Progress goes out on its own level, not as an info line – Stash routes it
 // to the job bar rather than the log.
 func TestLogProgress_UsesProgressLevel(t *testing.T) {
 	got := captureStderr(t, func() { logProgress(0.25) })

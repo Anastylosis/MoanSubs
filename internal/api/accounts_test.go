@@ -82,7 +82,7 @@ func TestRegisterAccount_ReturnsAWorkingUploadToken(t *testing.T) {
 		t.Fatalf("status = %d, want 201", resp.StatusCode)
 	}
 	if cc := resp.Header.Get("Cache-Control"); cc != "no-store" {
-		t.Errorf("Cache-Control = %q, want no-store — the body carries a secret", cc)
+		t.Errorf("Cache-Control = %q, want no-store – the body carries a secret", cc)
 	}
 
 	var got registerResponse
@@ -118,7 +118,7 @@ func TestRegisterAccount_NameTakenIsAConflict(t *testing.T) {
 	if resp := doRegister(t, ts, "duplicate"); resp.StatusCode != http.StatusConflict {
 		t.Errorf("second registration = %d, want 409", resp.StatusCode)
 	}
-	// Case-insensitively taken too (migration 0004) — otherwise "Duplicate"
+	// Case-insensitively taken too (migration 0004) – otherwise "Duplicate"
 	// impersonates "duplicate".
 	if resp := doRegister(t, ts, "DUPLICATE"); resp.StatusCode != http.StatusConflict {
 		t.Errorf("case-variant registration = %d, want 409", resp.StatusCode)
@@ -229,7 +229,7 @@ func TestRegisterAccount_WithPassword_CanWebLogin(t *testing.T) {
 	}
 
 	// A plain http.Client follows the 303 automatically, which would hide a
-	// login failure behind /me's own 200 — disable redirects so the login
+	// login failure behind /me's own 200 – disable redirects so the login
 	// response itself is what gets asserted on.
 	noRedirect := &http.Client{CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
 	req, err := http.NewRequest(http.MethodPost, ts.URL+"/login",

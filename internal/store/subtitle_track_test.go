@@ -170,7 +170,7 @@ func TestStore_TrackSummariesByReleaseIDs_GroupsByRelease(t *testing.T) {
 // The wire's "generated" meaning is detection OR declaration (migration
 // 0026): a track only declared generated, never detected, must sort after
 // human tracks exactly like a detected one would, even with a much higher
-// score — ordering by the raw t.generated column alone would put it first.
+// score – ordering by the raw t.generated column alone would put it first.
 func TestStore_TrackSummariesByReleaseIDs_DeclaredGeneratedSortsAfterHuman(t *testing.T) {
 	s := openTestStore(t)
 	ctx := context.Background()
@@ -565,7 +565,7 @@ func TestStore_UpdateSubtitleTrackKind_NotFound(t *testing.T) {
 	}
 }
 
-// WP-S1: the WHERE clause's uploader check, not just presence of a row —
+// WP-S1: the WHERE clause's uploader check, not just presence of a row –
 // the track exists, but uploaderID names a different account, so nothing
 // is written.
 func TestStore_UpdateSubtitleTrackKind_WrongUploaderNotFound(t *testing.T) {
@@ -605,7 +605,7 @@ func TestStore_UpdateSubtitleTrackKind_WrongUploaderNotFound(t *testing.T) {
 }
 
 // TrackSummariesByReleaseIDs and GetTrackDetail must both carry Kind/
-// KindLabel through — the lookup endpoints and /mod/track/{id} both read
+// KindLabel through – the lookup endpoints and /mod/track/{id} both read
 // through them.
 func TestStore_TrackSummariesByReleaseIDs_CarriesKind(t *testing.T) {
 	s := openTestStore(t)
@@ -718,7 +718,7 @@ func TestStore_CreateSubtitleTrack_AuthorshipAndDeclaredGeneratedStored(t *testi
 		t.Error("got.DeclaredGenerated = false, want true")
 	}
 	// Generated (detection) is a separate column and must stay untouched by
-	// a declaration — the whole point of keeping the two apart.
+	// a declaration – the whole point of keeping the two apart.
 	if got.Generated {
 		t.Error("got.Generated = true, want false (declaration must not touch the detected column)")
 	}
@@ -841,7 +841,7 @@ func TestStore_UpdateSubtitleTrackAuthorship_WrongUploaderNotFound(t *testing.T)
 }
 
 // The atomic OR: once declared_generated is true, calling the update again
-// with declare=false must never clear it back to false — this is the
+// with declare=false must never clear it back to false – this is the
 // "never clear" invariant enforced IN THE SQL STATEMENT ITSELF
 // (declared_generated OR $2), not by a Go-side read-then-write, which is
 // exactly what closes the race two concurrent re-uploads could otherwise
@@ -869,7 +869,7 @@ func TestStore_UpdateSubtitleTrackAuthorship_DeclaredGeneratedNeverClears(t *tes
 		t.Fatalf("first UpdateSubtitleTrackAuthorship (declare=true): declared=%v, err=%v, want true/nil", declared, err)
 	}
 
-	// declare=false on the SAME row must leave the flag set — this is the
+	// declare=false on the SAME row must leave the flag set – this is the
 	// call shape a plain (non-declaring) re-upload makes.
 	_, declared, err := s.UpdateSubtitleTrackAuthorship(ctx, id, nil, false, uploaderID)
 	if err != nil {
@@ -929,7 +929,7 @@ func TestStore_UpdateSubtitleTrackAuthorship_NilAuthorshipLeavesValueAlone(t *te
 }
 
 // TrackSummariesByReleaseIDs and GetTrackDetail must both carry Authorship/
-// DeclaredGenerated through — the lookup endpoints and /mod/track/{id} both
+// DeclaredGenerated through – the lookup endpoints and /mod/track/{id} both
 // read through them.
 func TestStore_TrackSummariesByReleaseIDs_CarriesAuthorship(t *testing.T) {
 	s := openTestStore(t)
@@ -1046,7 +1046,7 @@ func TestStore_SupersedeTrack_BuildsChainAndResolvesHead(t *testing.T) {
 }
 
 // A superseded row must vanish from the listing endpoints but still resolve
-// by id forever — anything already linking to it keeps working.
+// by id forever – anything already linking to it keeps working.
 func TestStore_SupersedeTrack_SupersededRowHiddenButStillFetchable(t *testing.T) {
 	s := openTestStore(t)
 	ctx := context.Background()
@@ -1079,7 +1079,7 @@ func TestStore_SupersedeTrack_SupersededRowHiddenButStillFetchable(t *testing.T)
 }
 
 // Downloads/Up/Down on the head's summary must be the sum across every row
-// in the chain, not just the head's own counts — a revision inherits its
+// in the chain, not just the head's own counts – a revision inherits its
 // predecessor's standing instead of restarting at zero. Vote rows stay on
 // their own track, so the same account voting on both rev1 and rev2 is
 // legitimate (they're voting on different bodies).
@@ -1118,7 +1118,7 @@ func TestStore_SupersedeTrack_CountersSumAcrossChain(t *testing.T) {
 		t.Fatalf("CreateAccount(voter2): %v", err)
 	}
 	// The same account voting on rev2 too, having already voted on rev1, is
-	// legitimate — different subtitle bodies.
+	// legitimate – different subtitle bodies.
 	if _, _, err := s.UpsertVote(ctx, rev2, acct1, -1, nil, nil); err != nil {
 		t.Fatalf("UpsertVote(rev2, acct1): %v", err)
 	}
@@ -1240,7 +1240,7 @@ func TestStore_SupersedeTrack_NotFound(t *testing.T) {
 	}
 }
 
-// Withdrawing the current head must expose the previous revision again —
+// Withdrawing the current head must expose the previous revision again –
 // a row superseded only by a since-withdrawn successor is head once more,
 // both in listings and as a valid SupersedeTrack target.
 func TestStore_WithdrawTrack_ExposesPreviousRevision(t *testing.T) {
@@ -1279,7 +1279,7 @@ func TestStore_WithdrawTrack_ExposesPreviousRevision(t *testing.T) {
 }
 
 // TrackChain returns the whole chain, oldest first, regardless of
-// withdrawal — the one place a superseded and even a withdrawn row still
+// withdrawal – the one place a superseded and even a withdrawn row still
 // have to show up.
 func TestStore_TrackChain(t *testing.T) {
 	s := openTestStore(t)

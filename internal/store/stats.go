@@ -8,7 +8,7 @@ import (
 // IncrementDownloads bumps subtitle_tracks.downloads for id by one
 // (migration 0006, WP-A2). Callers are expected to have already confirmed
 // the track and its release are not withdrawn (GET /api/v1/subtitles/{id}'s
-// existing two-step 410 checks) — the withdrawn_at guard here is
+// existing two-step 410 checks) – the withdrawn_at guard here is
 // belt-and-suspenders against a track withdrawn in the race window between
 // that check and this UPDATE, not the primary enforcement. Deliberately a
 // separate statement from the fetch rather than a single
@@ -26,7 +26,7 @@ func (s *Store) IncrementDownloads(ctx context.Context, id int64) error {
 }
 
 // MergeCounters upserts deltas into the stats table, adding to any
-// existing value rather than overwriting it — the flush primitive behind
+// existing value rather than overwriting it – the flush primitive behind
 // api.Stats.Flush. The in-process atomic counters only ever hold the
 // increments accumulated since the last flush, so two flushes of the same
 // key must sum on the stored side, not clobber each other. A no-op for an
@@ -70,7 +70,7 @@ func (s *Store) MergeCounters(ctx context.Context, deltas map[string]int64) erro
 // Counters returns every persisted key/value pair from the stats table.
 // GET /api/v1/stats's lookups.<level>.{total,hits} numbers read straight
 // off this, so they lag the in-memory atomic counters by up to one flush
-// interval — not flushing before every read is a deliberate simplification
+// interval – not flushing before every read is a deliberate simplification
 // (WP-A2 orchestrator note), consistent with this being telemetry.
 func (s *Store) Counters(ctx context.Context) (map[string]int64, error) {
 	rows, err := s.pool.Query(ctx, `SELECT key, value FROM stats`)
@@ -108,7 +108,7 @@ type PublicCounts struct {
 // PublicCounts computes the aggregate numbers GET /api/v1/stats reports
 // about visible content. Withdrawn releases and tracks are excluded, and a
 // track under a withdrawn release is excluded even when the track itself
-// carries no individual withdrawal — the same visibility rule
+// carries no individual withdrawal – the same visibility rule
 // TrackSummariesByReleaseIDs already applies to lookup responses.
 func (s *Store) PublicCounts(ctx context.Context) (PublicCounts, error) {
 	var out PublicCounts

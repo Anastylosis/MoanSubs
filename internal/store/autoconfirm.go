@@ -13,7 +13,7 @@ import (
 // evidence of nothing.
 //
 // Generous on purpose: different encodes of one scene legitimately differ
-// by seconds (a trimmed intro, a re-encode at another frame rate — the
+// by seconds (a trimmed intro, a re-encode at another frame rate – the
 // whole reason works exist). What this rejects is the id pointing at a
 // different video entirely, which is what a mistagged scene in someone's
 // library looks like from here.
@@ -37,7 +37,7 @@ type AutoConfirmCandidate struct {
 // domain that nobody stands behind, and doing nothing is always the safe
 // answer. The checks, in order:
 //
-//  1. The release is not already pinned — re-pinning would silently
+//  1. The release is not already pinned – re-pinning would silently
 //     rewrite what a moderator vouched for.
 //  2. No moderator has unpinned it (autoconfirm_blocked). A human
 //     removing a pin has to outrank a rule.
@@ -115,7 +115,7 @@ func (s *Store) AutoConfirmIfEligible(ctx context.Context, releaseID int64, pinE
 
 // stashIDDurationConsistent reports whether every other release carrying
 // this stash-box id has a runtime within tolerance of durationMs. A first
-// sighting is trivially consistent — there is nothing yet to disagree with.
+// sighting is trivially consistent – there is nothing yet to disagree with.
 func (s *Store) stashIDDurationConsistent(ctx context.Context, releaseID int64, endpoint, stashID string, durationMs int64) (bool, error) {
 	if durationMs <= 0 {
 		return false, nil

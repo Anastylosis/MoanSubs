@@ -227,7 +227,7 @@ func TestBadge_OverCapRejectedBeforeAnyRequest(t *testing.T) {
 		t.Errorf("error = %v, want it to name the cap", err)
 	}
 	if calls != 0 {
-		t.Errorf("moansubs batch calls = %d, want 0 — the cap must reject before any lookup", calls)
+		t.Errorf("moansubs batch calls = %d, want 0 – the cap must reject before any lookup", calls)
 	}
 }
 

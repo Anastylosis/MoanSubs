@@ -85,7 +85,7 @@ var (
 )
 
 // DetectKind suggests "sdh" off bracketed/parenthesised non-speech cues,
-// musical-note glyphs, and all-caps speaker labels (WP-K1 spec) — never
+// musical-note glyphs, and all-caps speaker labels (WP-K1 spec) – never
 // written without separate assent.
 func DetectKind(cues []Cue) (string, bool) {
 	hits := 0

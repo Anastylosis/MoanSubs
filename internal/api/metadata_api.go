@@ -23,7 +23,7 @@ const maxMetadataEntries = 25
 //
 // The gap this fills: a well-curated library whose owner has no subtitle
 // to give for a scene, or is pulling rather than pushing, currently cannot
-// tell the node what a release is — even though their Stash knows. Riding
+// tell the node what a release is – even though their Stash knows. Riding
 // this on the pull itself was the other option and is deliberately not
 // what happened: a download is anonymous by documented promise (API.md),
 // and receiving a file and publishing your library's contents are two
@@ -57,7 +57,7 @@ type metadataResponse struct {
 
 type metadataResult struct {
 	ReleaseID int64 `json:"release_id,omitempty"`
-	// Known is false when no release matches — the ordinary answer for a
+	// Known is false when no release matches – the ordinary answer for a
 	// scene this node holds no subtitles for, not an error.
 	Known bool `json:"known"`
 	// Recorded is true when the proposal was stored. False with Known true

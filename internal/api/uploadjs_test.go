@@ -15,7 +15,7 @@ import (
 
 // nodeUploadJSDriver runs static/upload.js's oshashOf over a list of files
 // and prints one hash per line ("null" for a file too small to fingerprint)
-// — the Node side of TestUploadJS_OSHashMatchesGo's cross-check. Blob is
+// – the Node side of TestUploadJS_OSHashMatchesGo's cross-check. Blob is
 // the closest thing Node has to the browser's File: both expose `.size`
 // and `.slice(start, end).arrayBuffer()`, the entire surface oshashOf uses.
 const nodeUploadJSDriver = `
@@ -38,12 +38,12 @@ const { oshashOf } = require(process.argv[2]);
 `
 
 // TestUploadJS_OSHashMatchesGo cross-checks static/upload.js's oshashOf
-// against mediahash's oshash.Compute — the same algorithm, ported
-// independently — over the same size boundaries that package's
+// against mediahash's oshash.Compute – the same algorithm, ported
+// independently – over the same size boundaries that package's
 // TestCompute_AgainstReference already exercises (just under/at/over one
 // chunk, just under/at/over two chunks), plus both of its hand-computable
 // fixtures and a too-small file. Skips when `node` is not on PATH: CI may
-// not have it, and this is a cross-check, not the authoritative test —
+// not have it, and this is a cross-check, not the authoritative test –
 // oshash.Compute's own tests are.
 func TestUploadJS_OSHashMatchesGo(t *testing.T) {
 	nodePath, err := exec.LookPath("node")
@@ -65,7 +65,7 @@ func TestUploadJS_OSHashMatchesGo(t *testing.T) {
 
 		got, err := oshash.Compute(bytes.NewReader(data), int64(len(data)))
 		if err != nil {
-			// Too small to hash — oshash.Compute's error is oshashOf's
+			// Too small to hash – oshash.Compute's error is oshashOf's
 			// null, not a hex string.
 			want = append(want, "null")
 			return

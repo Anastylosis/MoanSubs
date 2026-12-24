@@ -54,7 +54,7 @@ func TestSearch_RateLimitedCarriesRetryAfter(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Retry-After", "12")
 		w.WriteHeader(http.StatusTooManyRequests)
-		_, _ = w.Write([]byte(`{"error":"too many searches — try again in a minute"}`))
+		_, _ = w.Write([]byte(`{"error":"too many searches – try again in a minute"}`))
 	}))
 	defer ts.Close()
 
@@ -65,7 +65,7 @@ func TestSearch_RateLimitedCarriesRetryAfter(t *testing.T) {
 	if d, ok := RetryAfter(err); !ok || d != 12*time.Second {
 		t.Errorf("RetryAfter = %v, %v", d, ok)
 	}
-	if err.Error() != "too many searches — try again in a minute" {
+	if err.Error() != "too many searches – try again in a minute" {
 		t.Errorf("err = %q, want the server's message", err)
 	}
 }

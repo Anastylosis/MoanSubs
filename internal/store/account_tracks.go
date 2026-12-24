@@ -9,7 +9,7 @@ import (
 // AccountTrack is one row of a caller's own /me track listing (PLAN.md
 // WP-C1): a subtitle track joined with its release's name metadata,
 // trimmed to what the page shows. Deliberately a separate type from
-// subtitle_track.go's TrackDetail/SubtitleTrackSummary — this lives in its
+// subtitle_track.go's TrackDetail/SubtitleTrackSummary – this lives in its
 // own file, not subtitle_track.go, per WP-C1's orchestration note (WP-C2
 // works near there in parallel).
 type AccountTrack struct {
@@ -30,7 +30,7 @@ type AccountTrack struct {
 
 // TracksByAccount returns every track accountID has ever uploaded, newest
 // first. Deliberately unfiltered on withdrawn_at (see AccountTrack's doc
-// comment) — the Withdrawn field is what the page uses to flag it.
+// comment) – the Withdrawn field is what the page uses to flag it.
 func (s *Store) TracksByAccount(ctx context.Context, accountID int64) ([]AccountTrack, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT t.id, t.release_id, t.lang, r.title, r.stem, t.downloads, t.created_at, t.withdrawn_at IS NOT NULL,
@@ -62,7 +62,7 @@ func (s *Store) TracksByAccount(ctx context.Context, accountID int64) ([]Account
 }
 
 // OwnsTrackInRelease returns, out of releaseID's own tracks, the set
-// accountID uploaded — the release page's IsOwn state (WP-P10), one query
+// accountID uploaded – the release page's IsOwn state (WP-P10), one query
 // scoped to (release_id, uploader_id) rather than pulling accountID's
 // entire upload history via TracksByAccount just to test membership
 // against the handful of tracks on one release: a heavy uploader's every

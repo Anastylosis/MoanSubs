@@ -10,13 +10,13 @@
 
 <h2>API token</h2>
 {{if .RotatedToken}}
-<div class="notice"><strong>New upload token — copy it now.</strong> The old token stopped working the moment this page loaded; this login session continues. It stays visible here for as long as this node has a token key configured.</div>
+<div class="notice"><strong>New upload token – copy it now.</strong> The old token stopped working the moment this page loaded; this login session continues. It stays visible here for as long as this node has a token key configured.</div>
 <code class="token">{{.RotatedToken}}</code>
 {{else if .DisplayToken}}
 <p class="hint">Paste this into Stash under <em>Settings → Plugins → moansubs → Upload token</em>.</p>
 <code class="token">{{.DisplayToken}}</code>
 {{else}}
-<p class="hint">This node can't show your token right now — rotate to get a new one.</p>
+<p class="hint">This node can't show your token right now – rotate to get a new one.</p>
 {{end}}
 
 <div class="actions">
@@ -129,7 +129,7 @@
 {{end}}
 
 <h2>Invite others</h2>
-<p class="hint">Invites are earned, not handed out flat: {{.InviteBudget.Earned}} earned so far ({{.InviteBudget.Uploads}} upload{{if ne .InviteBudget.Uploads 1}}s{{end}} counted), {{.InviteBudget.Minted}} minted, {{.InviteBudget.UnusedActive}} sitting unused, {{.InviteBudget.Available}} available to mint right now. Give someone the share link and they register on it; disable a code you no longer want out there — disabling doesn't refund it.{{if roleAtLeast "admin"}} As an admin you can mint multi-use or unlimited codes on <a href="/admin/invites">the invites page</a>.{{end}}</p>
+<p class="hint">Invites are earned, not handed out flat: {{.InviteBudget.Earned}} earned so far ({{.InviteBudget.Uploads}} upload{{if ne .InviteBudget.Uploads 1}}s{{end}} counted), {{.InviteBudget.Minted}} minted, {{.InviteBudget.UnusedActive}} sitting unused, {{.InviteBudget.Available}} available to mint right now. Give someone the share link and they register on it; disable a code you no longer want out there – disabling doesn't refund it.{{if roleAtLeast "admin"}} As an admin you can mint multi-use or unlimited codes on <a href="/admin/invites">the invites page</a>.{{end}}</p>
 {{if .InviteError}}<div class="error">{{.InviteError}}</div>{{end}}
 <form method="post" action="/me/invites" class="actions">
   <button type="submit" class="quiet"{{if le .InviteBudget.Available 0}} disabled title="No invites available: earn more by uploading, or wait for an unused one to clear the cap"{{end}}>Create invite code</button>

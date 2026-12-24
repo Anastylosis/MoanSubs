@@ -19,8 +19,8 @@ import (
 // of `moansubs dump`, into an empty or already-populated node. Releases are
 // keyed by oshash (GetOrCreateRelease, same as a normal upload) and tracks
 // go through the same idempotent duplicate check uploads use
-// (FindIdenticalTrack), so re-running import against the same file — or a
-// newer dump from the same upstream — never doubles anything up.
+// (FindIdenticalTrack), so re-running import against the same file – or a
+// newer dump from the same upstream – never doubles anything up.
 var importCmd = &cobra.Command{
 	Use:   "import FILE",
 	Short: "Import releases and tracks from a moansubs dump",
@@ -66,15 +66,15 @@ type importStats struct {
 	tracksWithdrawn int
 }
 
-// importLineKind reads just enough of a dump line to dispatch on — every
+// importLineKind reads just enough of a dump line to dispatch on – every
 // line moansubs dump writes carries a "kind" discriminator (dump.go).
 type importLineKind struct {
 	Kind string `json:"kind"`
 }
 
 // runImport reads r (an already-decompressed dump stream) line by line and
-// applies it. Releases must appear before any track that references them —
-// moansubs dump writes them in that order — since a track's release_id in
+// applies it. Releases must appear before any track that references them –
+// moansubs dump writes them in that order – since a track's release_id in
 // the dump names a release by *its origin node's* id, which this node's
 // GetOrCreateRelease will very often assign a different id to; releaseIDs
 // maps the dumped id to the id actually assigned here.
@@ -195,9 +195,9 @@ func runImport(ctx context.Context, s *store.Store, r io.Reader, out io.Writer) 
 }
 
 // importRelease finds-or-creates the local release for rl, the same
-// GetOrCreateRelease path a normal upload uses — including its
+// GetOrCreateRelease path a normal upload uses – including its
 // backfill-only handling of name metadata, so a dump never overwrites what
-// this node already knows about a release — then attaches rl's stash ids
+// this node already knows about a release – then attaches rl's stash ids
 // (additive, same as AddReleaseStashIDs is everywhere else, WP-C9a).
 func importRelease(ctx context.Context, s *store.Store, out io.Writer, rl dumpReleaseLine) (*store.Release, error) {
 	oh, err := hash.ParseOSHash(rl.OSHash)
@@ -289,7 +289,7 @@ const (
 
 // importTrack re-renders tl's body through the same parse+render pair
 // handleUploadSubtitle uses on ingest (internal/api/subtitles.go) rather
-// than trusting the dump's bytes directly — the file may have come from a
+// than trusting the dump's bytes directly – the file may have come from a
 // different or older node than this binary. A track that fails to parse is
 // printed and skipped, the same "bug in stored data, not fatal" handling
 // `track resanitize` uses, since a dump's bodies are expected to already be

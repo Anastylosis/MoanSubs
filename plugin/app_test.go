@@ -19,7 +19,7 @@ import (
 )
 
 // versionHandler serves GET /api/v1/version with the given features,
-// counting how many times it was hit — the caching assertion below needs
+// counting how many times it was hit – the caching assertion below needs
 // to know the server was only ever asked once per invocation.
 func versionHandler(hits *atomic.Int64, features []string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -34,7 +34,7 @@ func versionHandler(hits *atomic.Int64, features []string) http.HandlerFunc {
 
 // TestNameMatchFallback_SkipsWhenServerHasNoMatchFeature covers the
 // WP-A4 degrade path: a node whose GET /api/v1/version omits "match" must
-// never even be asked POST /api/v1/match — the fallback skips proactively
+// never even be asked POST /api/v1/match – the fallback skips proactively
 // with one log line instead of surfacing a 404.
 func TestNameMatchFallback_SkipsWhenServerHasNoMatchFeature(t *testing.T) {
 	var versionHits atomic.Int64
@@ -203,7 +203,7 @@ func TestParsePreferredKind(t *testing.T) {
 
 // TestSortTracksByPreference covers the preference-ordering rule the panel
 // relies on: language first, kind as the tiebreak, ties otherwise kept in
-// their original order, and — critically — nothing ever dropped.
+// their original order, and – critically – nothing ever dropped.
 func TestSortTracksByPreference(t *testing.T) {
 	t.Run("language preference reorders", func(t *testing.T) {
 		tracks := []client.TrackSummary{{ID: 1, Lang: "es"}, {ID: 2, Lang: "en"}, {ID: 3, Lang: "pl"}}
@@ -248,7 +248,7 @@ func TestSortTracksByPreference(t *testing.T) {
 		tracks := []client.TrackSummary{{ID: 1, Lang: "en"}, {ID: 2, Lang: "pl"}}
 		sortTracksByPreference(tracks, []string{"pl"}, "sdh")
 		if len(tracks) != 2 {
-			t.Fatalf("len(tracks) = %d, want 2 — a preference must never hide a track", len(tracks))
+			t.Fatalf("len(tracks) = %d, want 2 – a preference must never hide a track", len(tracks))
 		}
 	})
 }
@@ -350,8 +350,8 @@ func TestNewApp_BulkSettingsHonorExplicitTrue(t *testing.T) {
 }
 
 // TestVote_RequiresTokenConfigured covers the WP-C4 spec: without an
-// upload token, mode "vote" must fail with this exact message — never
-// reach the server at all — since that's what the UI shows next to a
+// upload token, mode "vote" must fail with this exact message – never
+// reach the server at all – since that's what the UI shows next to a
 // disabled vote button.
 func TestVote_RequiresTokenConfigured(t *testing.T) {
 	a := &app{ms: client.New("http://127.0.0.1:1", "")}
@@ -362,7 +362,7 @@ func TestVote_RequiresTokenConfigured(t *testing.T) {
 }
 
 // TestVote_BadArgs covers argument validation that must happen before any
-// request is sent — a typo'd track_id or an out-of-range value gets a
+// request is sent – a typo'd track_id or an out-of-range value gets a
 // local error, not whatever the server happens to say about it.
 func TestVote_BadArgs(t *testing.T) {
 	a := &app{ms: client.New("http://127.0.0.1:1", "tok")}
@@ -474,8 +474,8 @@ func TestSceneKeys_WithAndWithoutStashIDs(t *testing.T) {
 
 // TestSearch_StashIdentityRanksFirst is the WP-C9a named test: when the
 // scene carries a stash-box id that resolves to a release, that candidate
-// must lead the ranked list — at Confidence "exact" with a "same StashDB
-// scene" reason — ahead of a *different* release found by ordinary oshash
+// must lead the ranked list – at Confidence "exact" with a "same StashDB
+// scene" reason – ahead of a *different* release found by ordinary oshash
 // lookup, via an httptest fake standing in for the moansubs server.
 func TestSearch_StashIdentityRanksFirst(t *testing.T) {
 	const sceneOshash = "0123456789abcdef"
@@ -525,7 +525,7 @@ func TestSearch_StashIdentityRanksFirst(t *testing.T) {
 
 	// Exercised at the same level search() itself operates at, once the
 	// scene is already resolved (FindScene needs a real Stash to fake
-	// otherwise) — stashIdentityCandidates + rankCandidates are exactly
+	// otherwise) – stashIdentityCandidates + rankCandidates are exactly
 	// search()'s own two candidate sources, combined the same way.
 	oh, ph, durationMs, _, stashIDs, err := sceneKeys(scene)
 	if err != nil {
@@ -619,8 +619,8 @@ func TestServerURL_TrailingSlashStripped(t *testing.T) {
 }
 
 // noStashEndpointsVersionServer serves GET /api/v1/version with no
-// stash_endpoints field at all — the same shape a server that predates
-// WP-R6 answers with — so clientStashIDs's allow-list check degrades to
+// stash_endpoints field at all – the same shape a server that predates
+// WP-R6 answers with – so clientStashIDs's allow-list check degrades to
 // "send everything", the behavior these pre-WP-R6 tests were written
 // against.
 func noStashEndpointsVersionServer(t *testing.T) *client.Client {
@@ -689,7 +689,7 @@ func TestMsclientStashIDs_FiltersAndCaps(t *testing.T) {
 }
 
 // TestMsclientStashIDs_EmptyInput returns nil for empty input, without
-// even fetching the server version — a nil app.ms would panic if it tried.
+// even fetching the server version – a nil app.ms would panic if it tried.
 func TestMsclientStashIDs_EmptyInput(t *testing.T) {
 	a := &app{}
 	got := a.clientStashIDs(context.Background(), []stash.StashID{}, "scene-id")
@@ -701,7 +701,7 @@ func TestMsclientStashIDs_EmptyInput(t *testing.T) {
 // TestMsclientStashIDs_DropsEndpointNotAdvertised covers WP-R6: a stash id
 // whose endpoint isn't in the server's stash_endpoints allow-list is
 // dropped before the push, the same defense-in-depth the server itself
-// applies (parseUploadStashIDs) — the plugin doing it first means the
+// applies (parseUploadStashIDs) – the plugin doing it first means the
 // server's 400 is never even reached for that id.
 func TestMsclientStashIDs_DropsEndpointNotAdvertised(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {

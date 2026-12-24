@@ -1,7 +1,7 @@
 // moansubs Stash plugin, UI half.
 //
 // All network egress to the moansubs server happens in the exec half via
-// runPluginOperation — this file only ever talks to Stash's own /graphql
+// runPluginOperation – this file only ever talks to Stash's own /graphql
 // (same origin, no CSP entry needed), which is why the manifest carries no
 // csp block and the server address lives in plugin settings rather than a
 // baked-in connect-src (PLAN.md "The Stash plugin").
@@ -129,7 +129,7 @@
       badge.title =
         status.best === "exact"
           ? "Subtitles available (exact match)"
-          : "Subtitles available (different encode — may need sync check)";
+          : "Subtitles available (different encode – may need sync check)";
       if (host === card || getComputedStyle(host).position === "static") {
         card.style.position = "relative";
         card.appendChild(badge);
@@ -145,7 +145,7 @@
     if (c === "exact") return '<span class="badge badge-success">Exact match</span>';
     if (c === "high") return '<span class="badge badge-primary">Different encode</span>';
     // "name" is the v2 no-phash fallback (server-side title/filename
-    // scorer) — offer-only regardless of the server's verdict, same as
+    // scorer) – offer-only regardless of the server's verdict, same as
     // "offer" below, but visibly distinct since there's no fingerprint
     // evidence behind it at all.
     if (c === "name") return '<span class="badge badge-warning">Name match</span>';
@@ -206,7 +206,7 @@
   }
 
   // buildDownvoteForm creates the inline reason-picker: a <select> of the
-  // five reasons, an optional note, and confirm/cancel buttons — built
+  // five reasons, an optional note, and confirm/cancel buttons – built
   // with createElement throughout, since the note field carries a value
   // the user typed, not just server data run through esc().
   function buildDownvoteForm(row) {
@@ -250,7 +250,7 @@
   }
 
   // decorateTrackRows fills in each track row's counts and, when the
-  // server advertises "votes", its two vote buttons — hidden entirely
+  // server advertises "votes", its two vote buttons – hidden entirely
   // when the feature isn't there, disabled with a tooltip when it is but
   // no upload token is configured (WP-C4 spec).
   function decorateTrackRows(panel, votesEnabled, hasToken) {
@@ -320,25 +320,25 @@
         // footage happens to sit at the head.
         const estimated = c.sibling_offset_source === "duration-delta";
         sync = estimated
-          ? ' <span class="badge badge-warning" title="Authored for another cut of this video. The shift below is ESTIMATED from the runtime difference — nobody with both files has checked it, and it is only right if the extra footage is at the start. Applied on download.">sync ~' +
+          ? ' <span class="badge badge-warning" title="Authored for another cut of this video. The shift below is ESTIMATED from the runtime difference – nobody with both files has checked it, and it is only right if the extra footage is at the start. Applied on download.">sync ~' +
             signed + "</span>"
           : ' <span class="badge badge-info" title="Authored for another cut of this video, and somebody with both files measured the shift. Applied on download, so the file you get is already corrected.">sync ' +
             signed + "</span>";
       } else if (c.sibling_of) {
         sync =
-          ' <span class="badge badge-warning" title="Authored for another cut of this video, and nobody has recorded how far out it is. Offered as-is — it may not line up.">sync unknown</span>';
+          ' <span class="badge badge-warning" title="Authored for another cut of this video, and nobody has recorded how far out it is. Offered as-is – it may not line up.">sync unknown</span>';
       } else if (c.cross_release) {
         sync =
-          ' <span class="badge badge-warning" title="Timed against a different release of this scene — sync may be off by a few seconds.">sync?</span>';
+          ' <span class="badge badge-warning" title="Timed against a different release of this scene – sync may be off by a few seconds.">sync?</span>';
       }
-      // Date is only present on name-match candidates — the release's own
+      // Date is only present on name-match candidates – the release's own
       // stored date, so a mismatch with the scene's date is visible
       // alongside the score-based reasons below.
       const dated =
         c.confidence === "name" && c.date
           ? ' <span class="text-muted small">dated ' + esc(c.date) + "</span>"
           : "";
-      // Reasons are only present on name-match candidates — the server
+      // Reasons are only present on name-match candidates – the server
       // scorer's justification, shown so a user can judge the offer
       // instead of trusting a bare label. A "date mismatch" reason gets a
       // visible ⚠ marker since it's the one reason that argues against the
@@ -351,13 +351,13 @@
           ? '<div class="text-muted small">' + esc(reasonsText) + "</div>"
           : "";
       // Stash-box links (WP-C9a): every stash id the release carries, not
-      // just the one that matched — a candidate can carry several (e.g.
+      // just the one that matched – a candidate can carry several (e.g.
       // both StashDB and FansDB). endpoint minus its trailing "/graphql"
       // plus "/scenes/<id>" is the scene page on that stash-box.
       const stashLinks = (c.release.stash_ids || [])
         .map((s) => {
           // The endpoint is server-controlled data, not a trusted config
-          // value — a hostile or compromised server could hand back
+          // value – a hostile or compromised server could hand back
           // "javascript:..." instead of a URL. esc() only HTML-escapes; it
           // does nothing to stop an anchor whose href scheme itself runs
           // script in Stash's origin on click. Parse first and only ever
@@ -390,7 +390,7 @@
       const tracks = (c.release.tracks || [])
         .map((t) => {
           const ai = t.generated
-            ? ' <span class="badge badge-secondary" title="Machine-generated — quality varies more than human-written subtitles.">AI</span>'
+            ? ' <span class="badge badge-secondary" title="Machine-generated – quality varies more than human-written subtitles.">AI</span>'
             : "";
           // kind (WP-K1/K3) is additive: absent on an older server, and
           // "default" is the unremarkable common case, so both render as
@@ -402,7 +402,7 @@
               ? ' <span class="badge badge-info" title="Subtitle kind">' + esc(kindLabel) + "</span>"
               : "";
           // Counts and vote buttons are filled in by decorateTrackRows
-          // once this markup is in the DOM — via createElement, not
+          // once this markup is in the DOM – via createElement, not
           // string concatenation, since the note field takes free-text
           // user input that must never round-trip through innerHTML.
           return (
@@ -454,7 +454,7 @@
       let text = "Saved " + res.path + ".";
       if (res.lang_normalized) {
         text += " Language written as ." + res.lang +
-          " — caption filenames cannot carry a region.";
+          " – caption filenames cannot carry a region.";
       }
       text += res.scan_job_id
         ? " Scan triggered; reload the page once it finishes."
@@ -502,7 +502,7 @@
       try {
         status = await runOp({ mode: "push_status", scene_id: sceneId });
       } catch (err) {
-        // A scene we cannot inspect simply gets no offer — the panel must
+        // A scene we cannot inspect simply gets no offer – the panel must
         // not open with an error nobody asked for.
         console.debug("[moansubs] push status failed:", err.message);
         return;
@@ -609,7 +609,7 @@
   }
 
   // Contributing scene details is offered whenever the server can accept
-  // them and a token exists — no disk check, because unlike a push it
+  // them and a token exists – no disk check, because unlike a push it
   // sends nothing but what Stash already knows about the scene.
   function offerContribute(panel, sceneId, status) {
     if (!status.has_token || !status.metadata_feature) return;
@@ -618,7 +618,7 @@
     btn.className = "btn btn-sm btn-secondary moansubs-contribute ml-2";
     btn.textContent = "Send scene details";
     btn.title =
-      "Tell the server what this scene is — title, date, studio, performers " +
+      "Tell the server what this scene is – title, date, studio, performers " +
       "and stash-box ids. No subtitle is uploaded.";
     btn.onclick = () => contribute(panel, sceneId, btn);
     (panel.querySelector(".moansubs-push") || panel.querySelector(".moansubs-search")).after(btn);
@@ -641,7 +641,7 @@
       } else {
         text = "Sent.";
       }
-      if (res.notes && res.notes.length) text += " \u2014 " + res.notes.join("; ");
+      if (res.notes && res.notes.length) text += " \u2013 " + res.notes.join("; ");
       note.className = res.errors ? "alert alert-warning py-1 px-2" : "alert alert-success py-1 px-2";
       note.textContent = text;
     } catch (err) {
@@ -674,7 +674,7 @@
         : "alert alert-success py-1 px-2";
       note.textContent =
         (parts.length ? parts.join(", ") : "Nothing to push") +
-        (res.notes && res.notes.length ? " \u2014 " + res.notes.join("; ") : "");
+        (res.notes && res.notes.length ? " \u2013 " + res.notes.join("; ") : "");
     } catch (err) {
       note.className = "alert alert-danger py-1 px-2";
       note.textContent = err.message;

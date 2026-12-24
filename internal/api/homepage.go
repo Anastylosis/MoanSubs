@@ -15,7 +15,7 @@ const (
 	homepageListSize = 6
 	// homepageListFetch overfetches before filtering. Front-page lists are
 	// built crawlable, which renders anything without a curated, pinned
-	// name as "(untitled)" — useless as link text — so those are dropped
+	// name as "(untitled)" – useless as link text – so those are dropped
 	// and the list would otherwise come up short.
 	homepageListFetch = homepageListSize * 4
 	// trendingWindow is what "this week" means.
@@ -27,7 +27,7 @@ const (
 // crawlable is true, always. The front page is the one catalogue surface a
 // crawler may be offered even on a node that publishes nothing else
 // (MOANSUBS_INDEXABLE / the front-page-only mode), so a filename must never
-// reach it as link text — the same rule /browse applies, reached through
+// reach it as link text – the same rule /browse applies, reached through
 // the same function rather than a second copy of it. Releases that fail
 // that bar are dropped rather than listed as "(untitled)".
 func (s *Server) homepageList(ctx context.Context, releases []store.Release) ([]catalogueRelease, error) {
@@ -55,7 +55,7 @@ func (s *Server) homepageList(ctx context.Context, releases []store.Release) ([]
 const homepageCacheTTL = 5 * time.Minute
 
 // homepageCache is the cached shape homepageLists stores on Server, guarded
-// by homepageCacheMu — same cache-then-fetch pattern as Stats.snapshot.
+// by homepageCacheMu – same cache-then-fetch pattern as Stats.snapshot.
 type homepageCache struct {
 	Newest   []catalogueRelease
 	Trending []catalogueRelease
@@ -67,7 +67,7 @@ type homepageCache struct {
 //
 // Every one is best-effort, like the stats above them: this is the node's
 // front door, and a list that cannot be built is omitted rather than
-// failing the page. They are deliberately three different questions —
+// failing the page. They are deliberately three different questions –
 // newest is "is this node alive", trending is "what is moving now"
 // (migration 0019's windowed counts), and popular is "what has this node
 // always been good for", which still has something to show on a quiet week

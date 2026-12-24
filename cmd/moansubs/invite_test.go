@@ -42,7 +42,7 @@ func extractCode(t *testing.T, out string) string {
 // invite, see it in `invite list`, disable it, see the disabled state.
 //
 // Every call below passes --for, --uses and --unlimited explicitly, even
-// when the value is the zero one — cmd/moansubs's cobra commands bind
+// when the value is the zero one – cmd/moansubs's cobra commands bind
 // flags to package-level vars that pflag only overwrites when the flag is
 // actually present in argv, so an omitted flag would silently keep
 // whatever a previous test in this binary last set it to (see

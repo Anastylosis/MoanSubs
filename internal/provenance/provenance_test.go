@@ -129,7 +129,7 @@ func TestDetect_VTTWithMarkerAndTranscribedProvenance(t *testing.T) {
 }
 
 // SRT has no comment syntax, so a marked SRT carries the visible marker cue
-// but never a NOTE block — generated must still be true, with no structured
+// but never a NOTE block – generated must still be true, with no structured
 // provenance to extract.
 func TestDetect_SRTWithMarkerHasNoStructuredProvenance(t *testing.T) {
 	generated, p := Detect([]byte(markedSRT))
@@ -142,7 +142,7 @@ func TestDetect_SRTWithMarkerHasNoStructuredProvenance(t *testing.T) {
 }
 
 // The renamed tool (Scriptorium, formerly stash-subs) emits its own marker;
-// both must be detected — old files exist in the wild forever, and a node
+// both must be detected – old files exist in the wild forever, and a node
 // must recognize the new marker before any Scriptorium release emits it.
 func TestDetect_ScriptoriumMarker(t *testing.T) {
 	srt := "1\n00:00:01,000 --> 00:00:03,000\n" + MarkerScriptorium + " machine transcription\n\n" +
@@ -170,7 +170,7 @@ func TestDetect_AbsentMarker(t *testing.T) {
 // no bound, and tool/version/asr_model/mt_model/src/dst all render on the
 // public release page and in GET /api/v1/subtitles/{id}. Every string
 // field must be capped at 200 runes and stripped of control characters,
-// truncated rather than rejected — the marker is still evidence of
+// truncated rather than rejected – the marker is still evidence of
 // generation even when a field is hostile.
 func TestDetect_OversizedFieldIsTruncatedTo200Runes(t *testing.T) {
 	long := strings.Repeat("a", 250)
@@ -218,7 +218,7 @@ func TestDetect_EmptyInput(t *testing.T) {
 }
 
 // A corrupt NOTE block must not crash detection, and generated status comes
-// from the marker independent of whether the JSON parses — an uploader
+// from the marker independent of whether the JSON parses – an uploader
 // cannot suppress the generated flag by mangling the JSON while leaving the
 // visible marker cue intact.
 func TestDetect_CorruptJSONInNoteStillReportsGenerated(t *testing.T) {
@@ -236,7 +236,7 @@ func TestDetect_CorruptJSONInNoteStillReportsGenerated(t *testing.T) {
 	}
 }
 
-// looks_generated only sniffs the head and tail of the file — mirrors
+// looks_generated only sniffs the head and tail of the file – mirrors
 // ../stash-subs/tests/test_annotation.py's
 // test_the_marker_is_found_in_a_large_file, adapted to place the marker at
 // the very end of a file whose middle is far larger than the sniff window.
@@ -259,7 +259,7 @@ func TestDetect_MarkerFoundInLargeFileNearTail(t *testing.T) {
 }
 
 // A marker buried in the middle of a huge file, outside both the head and
-// tail sniff windows, must NOT be found — this is a deliberate, documented
+// tail sniff windows, must NOT be found – this is a deliberate, documented
 // trade-off (cheap detection over exhaustive search), not a bug.
 func TestDetect_MarkerBuriedInMiddleOfLargeFileIsMissed(t *testing.T) {
 	var b strings.Builder
