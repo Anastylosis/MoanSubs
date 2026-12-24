@@ -262,6 +262,16 @@ public sealed class PublishTests : IDisposable
     }
 
     [Fact]
+    public async Task Preview_needs_no_account()
+    {
+        _answers["GET /api/v1/subtitles/5/preview"] = _ =>
+            (200, """{"cues":2,"first_ms":1000,"last_ms":9000,"sections":[[{"start_ms":1000,"end_ms":2000,"text":"Hi"}]]}""");
+        var p = await Client(null).PreviewAsync(5, 7, Ct);
+        Assert.Equal((2, 9000, "Hi"), (p.Cues, p.LastMs, p.Sections![0][0].Text));
+        Assert.Null(_sent.Single().Auth);
+    }
+
+    [Fact]
     public async Task Bulk_push_stops_at_a_refused_token()
     {
         _answers[Upload] = _ => (401, """{"error":"bad token"}""");

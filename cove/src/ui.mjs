@@ -116,8 +116,41 @@ function useVote(track) {
   };
 }
 
-function TrackRow({ track, busy, voting, onDownload }) {
+function clock(ms) {
+  const s = Math.max(0, Math.floor(ms / 1000));
+  const two = (n) => String(n).padStart(2, "0");
+  const hours = Math.floor(s / 3600);
+  return (hours ? hours + ":" + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + two(s % 60);
+}
+
+function PreviewBox({ p }) {
+  return h("div", { className: "moansubs-card moansubs-wide" },
+    h("div", { className: "moansubs-muted" }, p.cues + " lines, " + clock(p.first_ms) + " to " + clock(p.last_ms)
+      + ", longest gap " + Math.round(p.longest_gap_ms / 1000) + "s at " + clock(p.longest_gap_at_ms)),
+    (p.sections || []).map((lines, i) => h("div", { key: i },
+      i ? h("div", { className: "moansubs-muted" }, "…") : null,
+      lines.map((l, j) => h("div", { key: j }, h("span", { className: "moansubs-muted" }, clock(l.start_ms) + "  "), l.text)))));
+}
+
+function TrackRow({ track, c, path, busy, can, voting, onDownload }) {
   const vote = useVote(track);
+  const [preview, setPreview] = useState(null);
+  const [failed, setFailed] = useState("");
+  const [loading, setLoading] = useState(false);
+
+  async function togglePreview() {
+    setFailed("");
+    if (preview) return setPreview(null);
+    setLoading(true);
+    try {
+      setPreview(await call(path + "/preview?forRelease=" + (c.sibling_of ? c.release.id : 0)));
+    } catch (e) {
+      setFailed(e.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
   const kind = track.kind === "other" && track.kind_label ? track.kind_label : track.kind;
   return h("div", { className: "moansubs-track" },
     h("strong", null, track.lang),
@@ -127,13 +160,16 @@ function TrackRow({ track, busy, voting, onDownload }) {
       [track.license, "↓" + track.downloads, "▲" + vote.counts.up, "▼" + vote.counts.down, track.credited_to && "by " + track.credited_to]
         .filter(Boolean).join("  ")),
     h("div", { className: "moansubs-line moansubs-push" },
-      voting ? vote.arrows(voting.hasToken) : null,
+      voting && can("votes") ? vote.arrows(voting.hasToken) : null,
+      can("preview") ? button("Preview", { disabled: loading, "aria-expanded": !!preview, onClick: togglePreview }) : null,
       button("Download", { disabled: busy, onClick: onDownload })),
     vote.form,
-    vote.error);
+    vote.error,
+    failed ? h("div", { className: "moansubs-note moansubs-bad", role: "status" }, failed) : null,
+    preview ? h(PreviewBox, { p: preview }) : null);
 }
 
-function CandidateCard({ c, busy, voting, onDownload }) {
+function CandidateCard({ c, path, busy, can, voting, onDownload }) {
   const [label, kind] = LEVELS[c.confidence] || LEVELS.offer;
   const facts = [
     c.hamming_distance >= 0 && "phash distance " + c.hamming_distance,
@@ -148,7 +184,7 @@ function CandidateCard({ c, busy, voting, onDownload }) {
       : null,
     h("div", { className: "moansubs-line" }, (c.release.stash_ids || []).map(stashLink)),
     (c.release.tracks || []).map((t) =>
-      h(TrackRow, { key: t.id, track: t, busy, voting, onDownload: () => onDownload(t.id, c.sibling_of ? c.release.id : 0) })));
+      h(TrackRow, { key: t.id, track: t, c, path: path + "/" + t.id, busy, can, voting, onDownload: () => onDownload(t.id, c.sibling_of ? c.release.id : 0) })));
 }
 
 const KINDS = ["default", "cc", "sdh", "forced", "other"];
@@ -267,6 +303,7 @@ function SubtitlesTab({ entityId }) {
     if (here()) setNote({ kind: r.errors ? "bad" : "good", text: list([text], r.notes) });
   });
 
+  const can = (name) => !!result && result.features.includes(name);
   const hidden = result ? result.hidden_generated : 0;
   return h("div", { className: "moansubs" },
     h("div", { className: "moansubs-line" },
@@ -295,8 +332,8 @@ function SubtitlesTab({ entityId }) {
     result && !result.candidates.length ? h("div", { className: "moansubs-muted" }, "No subtitles found for this video.") : null,
     result
       ? result.candidates.map((c, i) =>
-          h(CandidateCard, { key: c.release.id + "-" + c.sibling_of + "-" + i, c, busy: !!busy, onDownload: download,
-            voting: result.votes && share ? { hasToken: share.has_token } : null }))
+          h(CandidateCard, { key: c.release.id + "-" + c.sibling_of + "-" + i, c, busy: !!busy, can, onDownload: download,
+            path: ROOT + entityId + "/subtitles", voting: share ? { hasToken: share.has_token } : null }))
       : null);
 }
 

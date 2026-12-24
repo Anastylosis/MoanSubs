@@ -154,6 +154,18 @@ internal sealed record VoteRequest(int Value, string? Reason, string? Note);
 
 internal sealed record VoteCounts(int Up, int Down);
 
+internal sealed record PreviewLine(long StartMs, long EndMs, string Text);
+
+internal sealed record Preview
+{
+    public int Cues { get; init; }
+    public long FirstMs { get; init; }
+    public long LastMs { get; init; }
+    public long LongestGapMs { get; init; }
+    public long LongestGapAtMs { get; init; }
+    public List<List<PreviewLine>>? Sections { get; init; }
+}
+
 // What the tab gets.
 
 internal static class Confidence
@@ -180,7 +192,9 @@ internal sealed record Candidate
     public string? SiblingOffsetSource { get; init; }
 }
 
-internal sealed record SearchResult(List<Candidate> Candidates, int HiddenGenerated, bool PhashKnown, bool Votes);
+/// <param name="Features">What the server can do, for what the tab may offer.</param>
+internal sealed record SearchResult(
+    List<Candidate> Candidates, int HiddenGenerated, bool PhashKnown, IReadOnlyList<string> Features);
 
 /// <summary>What the badge on a video card says; no confidence when there is nothing.</summary>
 internal sealed record BadgeStatus(int Matches, string? Best);

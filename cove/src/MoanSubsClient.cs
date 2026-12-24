@@ -157,6 +157,11 @@ internal sealed class MoanSubsClient(HttpClient http, string baseUrl, string? to
         SendAsync<Track>(HttpMethod.Get,
             $"/api/v1/subtitles/{id}" + (forRelease > 0 ? $"?for_release={forRelease}" : ""), null, false, ct);
 
+    /// <summary>A few lines of a track, timed as the download would be.</summary>
+    public Task<Preview> PreviewAsync(long id, long forRelease, CancellationToken ct) =>
+        SendAsync<Preview>(HttpMethod.Get,
+            $"/api/v1/subtitles/{id}/preview" + (forRelease > 0 ? $"?for_release={forRelease}" : ""), null, false, ct);
+
     private Task<T> PostAsync<T>(string path, object body, CancellationToken ct) =>
         SendAsync<T>(HttpMethod.Post, path, body, false, ct);
 

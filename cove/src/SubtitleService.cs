@@ -47,7 +47,7 @@ internal sealed class SubtitleService(MoanSubsClient client, Settings settings, 
         return new(candidates.Select(c => c with
         {
             Release = c.Release with { Tracks = Matcher.Sort(c.Release.Tracks ?? [], settings.Languages, settings.PreferredKind) },
-        }).ToList(), hidden, phash != null, await client.HasAsync("votes", ct));
+        }).ToList(), hidden, phash != null, (await client.VersionAsync(ct)).Features ?? []);
     }
 
     public async Task<DownloadResult> DownloadAsync(

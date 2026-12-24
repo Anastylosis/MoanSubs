@@ -37,6 +37,9 @@ Open a video, choose the **Subtitles** tab and press **Find subtitles**. Each re
 
 A **sync** label means that the subtitle was timed for another file.
 
+**Preview** shows a few lines from the start, middle and end, with the times you
+would get, the number of lines and the longest gap. It saves nothing.
+
 **Download** saves `<video>.<language>.srt` and has Cove rescan that one video.
 A subtitle that is already there is replaced only if you confirm it.
 
@@ -97,7 +100,7 @@ away, or keeps refusing for two hours, the job fails and says how far it got.
 
 | | Needs in Cove |
 |---|---|
-| Search | permission to see the video |
+| Search, preview | permission to see the video |
 | Badges | permission to see all videos |
 | Download, share, vote | permissions to write files and to scan the library |
 | Token, settings, jobs | permission to configure extensions |
