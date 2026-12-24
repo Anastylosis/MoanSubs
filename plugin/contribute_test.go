@@ -109,9 +109,11 @@ func TestSendMetadata_CountsKnownUnknownAndErrors(t *testing.T) {
 
 	a := &app{ms: client.New(ts.URL, "token")}
 	st := &contributeStats{}
-	a.sendMetadata(context.Background(), []client.MetadataEntry{
+	if err := a.sendMetadata(context.Background(), []client.MetadataEntry{
 		{OSHash: "a", Title: "x"}, {OSHash: "b", Title: "y"}, {OSHash: "c", Title: "z"},
-	}, st)
+	}, st); err != nil {
+		t.Fatal(err)
+	}
 
 	if st.Recorded != 1 || st.Unknown != 1 || st.Errors != 1 || st.Sent != 3 {
 		t.Errorf("stats = %+v, want 1 recorded, 1 unknown, 1 error, 3 sent", st)

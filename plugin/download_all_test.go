@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -529,50 +530,56 @@ func TestDownloadAll_BacksOffOn429ThenSucceeds(t *testing.T) {
 	}
 }
 
-// A server that never stops saying 429 must not be retried forever: the
-// retry budget is bounded, and the scene is reported as an error rather
-// than the task hanging.
-func TestDownloadAll_GivesUpOnPersistent429(t *testing.T) {
-	setDownloadTuning(t, 25, time.Millisecond)
+// limitedLookup answers 429 the first n times, naming no wait, and counts.
+func limitedLookup(hits *atomic.Int64, n int64, status int) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if hits.Add(1) <= n {
+			w.WriteHeader(status)
+			return
+		}
+		_, _ = w.Write([]byte(`{"results":{}}`))
+	}
+}
 
-	const oshash = "0123456789abcdef"
-	scenePath := sceneFile(t, "clip.mp4")
-	st := bulkStash(t, []bulkFakeScene{{id: "1", path: scenePath, oshash: oshash}})
+// A scene must never be dropped because the server was slow to let it
+// through: five refusals used to be enough.
+func TestDownloadAll_KeepsWaiting(t *testing.T) {
+	for _, status := range []int{http.StatusTooManyRequests, http.StatusServiceUnavailable} {
+		setDownloadTuning(t, 25, time.Microsecond)
+		st := bulkStash(t, []bulkFakeScene{{id: "1", path: sceneFile(t, "clip.mp4"), oshash: "0123456789abcdef"}})
+		defer st.Close()
+		var hits atomic.Int64
+		ms := httptest.NewServer(limitedLookup(&hits, 12, status))
+		defer ms.Close()
+
+		res := downloadAllOK(t, mustDownloadAll(t, bulkApp(st.URL, ms.URL, []string{"en"}, false, false), false))
+		if hits.Load() != 13 || res.Errors != 0 || res.NoMatch != 1 {
+			t.Errorf("%d: %d attempts, %+v; want 13 and the scene looked up", status, hits.Load(), res)
+		}
+	}
+}
+
+// A server that never relents ends the task with a reason. Going through the
+// rest of the library would lose every scene in it.
+func TestDownloadAll_StopsWhenTheServerStaysBusy(t *testing.T) {
+	setDownloadTuning(t, 1, time.Millisecond)
+	orig := maxLimitWait
+	maxLimitWait = 20 * time.Millisecond
+	t.Cleanup(func() { maxLimitWait = orig })
+
+	scenes := []bulkFakeScene{
+		{id: "1", path: sceneFile(t, "a.mp4"), oshash: "0123456789abcdef"},
+		{id: "2", path: sceneFile(t, "b.mp4"), oshash: "1123456789abcdef"},
+	}
+	st := bulkStash(t, scenes)
 	defer st.Close()
-
 	var hits atomic.Int64
-	ms := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		hits.Add(1)
-		w.WriteHeader(http.StatusTooManyRequests)
-		_, _ = w.Write([]byte(`{"error":"rate limited"}`))
-	}))
+	ms := httptest.NewServer(limitedLookup(&hits, 1<<40, http.StatusTooManyRequests))
 	defer ms.Close()
 
-	a := bulkApp(st.URL, ms.URL, []string{"en"}, false, false)
-	done := make(chan *downloadAllStats, 1)
-	go func() {
-		v, err := a.downloadAll(context.Background(), false)
-		if err != nil {
-			t.Errorf("download_all: %v", err)
-			done <- nil
-			return
-		}
-		done <- downloadAllOK(t, v)
-	}()
-
-	select {
-	case res := <-done:
-		if res == nil {
-			return
-		}
-		if res.Errors != 1 {
-			t.Errorf("Errors = %d, want 1 for the scene that never got past the rate limit", res.Errors)
-		}
-		if hits.Load() < 2 {
-			t.Errorf("lookup attempts = %d, want at least one retry", hits.Load())
-		}
-	case <-time.After(10 * time.Second):
-		t.Fatal("download_all hung retrying a persistent 429 instead of giving up")
+	_, err := bulkApp(st.URL, ms.URL, []string{"en"}, false, false).downloadAll(context.Background(), false)
+	if !errors.Is(err, errServerBusy) || !strings.Contains(err.Error(), "after 1 scenes") {
+		t.Errorf("err = %v, want the task stopped at the first scene", err)
 	}
 }
 

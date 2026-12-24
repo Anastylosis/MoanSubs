@@ -30,7 +30,8 @@ Each file's kind is normally read from a Plex/Emby-style filename suffix
 sidecar subtitle in your library in one run – **Push subtitles (dry
 run)** reports what it would upload first, without needing a token. Safe
 to re-run: an identical file already on the server comes back as a
-duplicate rather than a second copy.
+duplicate rather than a second copy. A large library takes hours; see
+[When the server limits you](preferences-and-bulk.md#when-the-server-limits-you).
 
 ## What a push actually sends
 

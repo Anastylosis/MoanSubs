@@ -531,7 +531,10 @@ func TestSearch_StashIdentityRanksFirst(t *testing.T) {
 	if err != nil {
 		t.Fatalf("sceneKeys: %v", err)
 	}
-	stashCandidates := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, oh, durationMs)
+	stashCandidates, err := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, oh, durationMs)
+	if err != nil {
+		t.Fatalf("stashIdentityCandidates: %v", err)
+	}
 	releases, err := a.ms.LookupBuckets(context.Background(), oh, ph)
 	if err != nil {
 		t.Fatalf("LookupBuckets: %v", err)
@@ -547,7 +550,7 @@ func TestSearch_StashIdentityRanksFirst(t *testing.T) {
 	if !stashCandidates[0].CrossRelease {
 		t.Error("stash candidate is another file, but CrossRelease is not set")
 	}
-	same := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, "ffffffffffffffff", durationMs)
+	same, _ := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, "ffffffffffffffff", durationMs)
 	if len(same) != 1 || same[0].CrossRelease {
 		t.Errorf("identical file by stash id = %+v, want CrossRelease unset", same)
 	}
@@ -750,13 +753,13 @@ func TestMsclientStashIDs_WildcardAllowsAnyEndpoint(t *testing.T) {
 	}
 }
 
-// -- withRetry429 --------------------------------------------------------
+// -- withRetry --------------------------------------------------------
 
 // A 429 that names its own Retry-After is obeyed exactly, not the doubling
 // fallback: retryBackoffBase is set to something obviously longer than the
 // server's 1-second header, so the wrong path would make this test far
 // slower than the ~1s it should actually take.
-func TestWithRetry429_HonorsServerRetryAfterExactly(t *testing.T) {
+func TestWithRetry_HonorsServerRetryAfterExactly(t *testing.T) {
 	orig := retryBackoffBase
 	retryBackoffBase = 5 * time.Second
 	t.Cleanup(func() { retryBackoffBase = orig })
@@ -777,13 +780,13 @@ func TestWithRetry429_HonorsServerRetryAfterExactly(t *testing.T) {
 
 	a := &app{ms: client.New(ms.URL, "")}
 	start := time.Now()
-	err := a.withRetry429(context.Background(), func() error {
+	err := a.withRetry(context.Background(), func() error {
 		_, verr := a.ms.Version(context.Background())
 		return verr
 	})
 	elapsed := time.Since(start)
 	if err != nil {
-		t.Fatalf("withRetry429: %v", err)
+		t.Fatalf("withRetry: %v", err)
 	}
 	if hits.Load() != 2 {
 		t.Errorf("attempts = %d, want 2 (one 429 then success)", hits.Load())
@@ -797,16 +800,16 @@ func TestWithRetry429_HonorsServerRetryAfterExactly(t *testing.T) {
 
 // Every other error, including one that never carries a status at all,
 // returns immediately with no retry.
-func TestWithRetry429_NonRateLimitErrorNotRetried(t *testing.T) {
+func TestWithRetry_NonRateLimitErrorNotRetried(t *testing.T) {
 	a := &app{}
 	var calls int
 	want := context.Canceled // any non-nil, non-429 error
-	err := a.withRetry429(context.Background(), func() error {
+	err := a.withRetry(context.Background(), func() error {
 		calls++
 		return want
 	})
 	if !errors.Is(err, want) {
-		t.Errorf("withRetry429 = %v, want the fn's own error unwrapped", err)
+		t.Errorf("withRetry = %v, want the fn's own error unwrapped", err)
 	}
 	if calls != 1 {
 		t.Errorf("fn called %d times, want 1 (no retry for a non-429 error)", calls)

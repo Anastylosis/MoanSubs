@@ -114,6 +114,7 @@ func dispatch(ctx context.Context, input PluginInput) (any, error) {
 	if err != nil {
 		return nil, err
 	}
+	app.panel = !strings.HasSuffix(mode, "_all")
 
 	switch mode {
 	case "probe":

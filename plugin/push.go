@@ -128,24 +128,27 @@ func (st *pushStats) note(format string, args ...any) {
 	}
 }
 
+// The error it returns is one that ends a bulk task; a failure of this one
+// scene is only counted.
+//
 // kindOverride comes only from the single-scene panel; push_all has no
 // per-file UI and keeps the filename inference.
 // only, when set, restricts the push to the sidecar with that base name.
-func (a *app) pushScene(ctx context.Context, scene *stash.Scene, dryRun bool, only, kindOverride, kindLabelOverride string, kindsSupported bool, st *pushStats) {
+func (a *app) pushScene(ctx context.Context, scene *stash.Scene, dryRun bool, only, kindOverride, kindLabelOverride string, kindsSupported bool, st *pushStats) error {
 	st.ScenesScanned++
 	if len(scene.Files) == 0 {
-		return
+		return nil
 	}
 	f := scene.Files[0]
 
 	oshashStr, _ := f.Fingerprint("oshash")
 	if oshashStr == "" {
-		return
+		return nil
 	}
 
 	sidecars, err := discoverSidecars(f.Path)
 	if err != nil || len(sidecars) == 0 {
-		return
+		return nil
 	}
 
 	for _, sc := range sidecars {
@@ -207,11 +210,14 @@ func (a *app) pushScene(ctx context.Context, scene *stash.Scene, dryRun bool, on
 			req.KindLabel = kindLabel
 		}
 		var res *client.UploadResult
-		err = a.withRetry429(ctx, func() error {
+		err = a.withRetry(ctx, func() error {
 			var uerr error
 			res, uerr = a.ms.Upload(ctx, req)
 			return uerr
 		})
+		if stopsTask(err) {
+			return err
+		}
 		if err != nil {
 			st.Errors++
 			st.note("uploading %s: %v", sc.Path, err)
@@ -225,6 +231,7 @@ func (a *app) pushScene(ctx context.Context, scene *stash.Scene, dryRun bool, on
 			logInfo("pushed %s (%s) as track %d", sc.Path, sc.Lang, res.TrackID)
 		}
 	}
+	return nil
 }
 
 // requireUploadToken refuses a push that has no credentials to push with.
@@ -264,13 +271,16 @@ func (a *app) push(ctx context.Context, sceneID string, dryRun bool, only, kind,
 		return nil, err
 	}
 	st := &pushStats{DryRun: dryRun}
-	a.pushScene(ctx, scene, dryRun, only, kind, kindLabel, a.serverSupportsKinds(ctx), st)
+	if err := a.pushScene(ctx, scene, dryRun, only, kind, kindLabel, a.serverSupportsKinds(ctx), st); err != nil {
+		return nil, err
+	}
 	return st, nil
 }
 
 // pushAll handles mode "push_all": walk the whole library, id-ascending,
 // uploading every sidecar. Safe to re-run – the server deduplicates
-// byte-identical tracks. Honors ctx cancellation (the RPC Stop call), so a
+// byte-identical tracks. A rate limit makes it slow, never incomplete: it
+// waits, and if the server stays away it stops and says so. Honors ctx cancellation (the RPC Stop call), so a
 // long run dies gracefully mid-page rather than mid-write.
 func (a *app) pushAll(ctx context.Context, dryRun bool) (any, error) {
 	if err := a.requireUploadToken(dryRun); err != nil {
@@ -279,7 +289,14 @@ func (a *app) pushAll(ctx context.Context, dryRun bool) (any, error) {
 
 	const perPage = 100
 	st := &pushStats{DryRun: dryRun}
-	kindsSupported := a.serverSupportsKinds(ctx)
+	kindsSupported := false
+	if !dryRun {
+		// Not knowing would push every SDH track as an ordinary one.
+		if err := a.requireVersion(ctx); err != nil {
+			return nil, fmt.Errorf("push_all: %w", err)
+		}
+		kindsSupported = a.serverSupportsKinds(ctx)
+	}
 
 	for page := 1; ; page++ {
 		if err := ctx.Err(); err != nil {
@@ -297,7 +314,10 @@ func (a *app) pushAll(ctx context.Context, dryRun bool) (any, error) {
 			if err := ctx.Err(); err != nil {
 				break
 			}
-			a.pushScene(ctx, &scenes[i], dryRun, "", "", "", kindsSupported, st)
+			if err := a.pushScene(ctx, &scenes[i], dryRun, "", "", "", kindsSupported, st); err != nil {
+				return nil, fmt.Errorf("push stopped after %d scenes, %d uploaded; run it again to go on: %w",
+					st.ScenesScanned, st.Uploaded, err)
+			}
 		}
 		if total > 0 {
 			logProgress(float64(st.ScenesScanned) / float64(total))

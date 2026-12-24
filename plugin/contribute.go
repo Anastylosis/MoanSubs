@@ -90,7 +90,9 @@ func (a *app) contribute(ctx context.Context, sceneID string, dryRun bool) (any,
 		st.note("would send %s", describeEntry(entry))
 		return st, nil
 	}
-	a.sendMetadata(ctx, []client.MetadataEntry{entry}, st)
+	if err := a.sendMetadata(ctx, []client.MetadataEntry{entry}, st); err != nil {
+		return nil, err
+	}
 	return st, nil
 }
 
@@ -138,7 +140,9 @@ func (a *app) contributeAll(ctx context.Context, dryRun bool) (any, error) {
 			}
 			batch = append(batch, entry)
 			if len(batch) == client.MaxMetadataEntries {
-				a.sendMetadata(ctx, batch, st)
+				if err := a.sendMetadata(ctx, batch, st); err != nil {
+					return nil, contributeStopped(st, err)
+				}
 				batch = batch[:0]
 			}
 		}
@@ -148,21 +152,36 @@ func (a *app) contributeAll(ctx context.Context, dryRun bool) (any, error) {
 		}
 	}
 	if len(batch) > 0 {
-		a.sendMetadata(ctx, batch, st)
+		if err := a.sendMetadata(ctx, batch, st); err != nil {
+			return nil, contributeStopped(st, err)
+		}
 	}
 	logInfo("contribute: %d scenes scanned, %d sent, %d recorded, %d unknown to the server",
 		st.ScenesScanned, st.Sent, st.Recorded, st.Unknown)
 	return st, nil
 }
 
-// sendMetadata posts one batch and folds the per-entry answers into st.
-func (a *app) sendMetadata(ctx context.Context, batch []client.MetadataEntry, st *contributeStats) {
-	results, err := a.ms.ContributeMetadata(ctx, batch)
+func contributeStopped(st *contributeStats, err error) error {
+	return fmt.Errorf("sending details stopped after %d scenes; run it again to go on: %w", st.Sent, err)
+}
+
+// sendMetadata posts one batch and folds the per-entry answers into st. The
+// error it returns is one that ends a bulk task.
+func (a *app) sendMetadata(ctx context.Context, batch []client.MetadataEntry, st *contributeStats) error {
+	var results []client.MetadataResult
+	err := a.withRetry(ctx, func() error {
+		var merr error
+		results, merr = a.ms.ContributeMetadata(ctx, batch)
+		return merr
+	})
+	if stopsTask(err) {
+		return err
+	}
 	if err != nil {
 		st.Errors += len(batch)
 		st.note("sending %d entries: %v", len(batch), err)
 		logWarning("contribute: %v", err)
-		return
+		return nil
 	}
 	st.Sent += len(batch)
 	for i, r := range results {
@@ -181,12 +200,16 @@ func (a *app) sendMetadata(ctx context.Context, batch []client.MetadataEntry, st
 			st.Recorded++
 		}
 	}
+	return nil
 }
 
 // requireMetadataFeature refuses before sending anything to a node that
 // has no such endpoint, so an older server is one clear message rather
 // than a 404 per batch.
 func (a *app) requireMetadataFeature(ctx context.Context) error {
+	if err := a.requireVersion(ctx); err != nil {
+		return fmt.Errorf("could not read the server's version: %w", err)
+	}
 	v, err := a.serverVersion(ctx)
 	if err != nil {
 		return fmt.Errorf("could not read the server's version: %w", err)

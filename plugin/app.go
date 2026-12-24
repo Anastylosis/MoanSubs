@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"net/url"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -28,43 +29,86 @@ const pluginID = "moansubs"
 // tests don't wait out real backoff delays.
 var retryBackoffBase = 2 * time.Second
 
-// maxRetry429Attempts bounds withRetry429's loop: back off, don't grind
-// forever against a server that keeps saying no.
-const maxRetry429Attempts = 5
+// How long one request may keep waiting before the server counts as gone:
+// for its rate limit, which on a default node lets an upload through every
+// two minutes, and for an outage such as a restart. Vars for the tests.
+var (
+	maxLimitWait  = 2 * time.Hour
+	maxOutageWait = 10 * time.Minute
+)
 
-// withRetry429 runs fn, backing off and retrying only on a 429 from the
-// moansubs server – every other error, including ctx cancellation, returns
-// immediately. Shared by the bulk download and bulk push tasks, the two
-// places that call the server once per item in a loop and could otherwise
-// hammer it at full speed, making things worse for every other client
-// sharing that budget.
-//
-// A 429 that names its own Retry-After is obeyed exactly – the server
-// knows its window better than a client-side guess ever could. Only a 429
-// with no header (an older server, WP-backoff predates it) falls back to
-// the doubling schedule.
-func (a *app) withRetry429(ctx context.Context, fn func() error) error {
+const (
+	maxRetryDelay = 5 * time.Minute
+	// panelWait is all somebody looking at a spinner is asked to sit through.
+	panelWait = 10 * time.Second
+)
+
+// errServerBusy ends a bulk task. Going on would only collect the same
+// failure for every scene that is left, each one lost until the next run.
+var errServerBusy = errors.New("the moansubs server did not take the request")
+
+// stopsTask reports whether err would meet every other scene as well.
+func stopsTask(err error) bool {
+	if errors.Is(err, errServerBusy) {
+		return true
+	}
+	status, ok := client.StatusCode(err)
+	return ok && status == http.StatusUnauthorized
+}
+
+// withRetry runs fn until the server takes it, waiting as long as the server
+// asks in its Retry-After. A 429 without one, and an outage, wait by a
+// doubling delay instead. Every other error returns at once.
+func (a *app) withRetry(ctx context.Context, fn func() error) error {
 	delay := retryBackoffBase
-	for attempt := 0; ; attempt++ {
+	var waited time.Duration
+	for {
 		err := fn()
 		if err == nil {
+			a.reached = true
 			return nil
 		}
-		status, ok := client.StatusCode(err)
-		if !ok || status != http.StatusTooManyRequests || attempt >= maxRetry429Attempts {
+		if ctx.Err() != nil {
 			return err
 		}
+		status, answered := client.StatusCode(err)
+		a.reached = a.reached || answered
+		var netErr *url.Error
+		limit := maxOutageWait
+		switch {
+		case status == http.StatusTooManyRequests:
+			limit = maxLimitWait
+		case status == http.StatusBadGateway, status == http.StatusServiceUnavailable,
+			status == http.StatusGatewayTimeout, errors.As(err, &netErr):
+			if a.panel {
+				return err
+			}
+			if !a.reached {
+				// More likely a wrong address than an outage.
+				return fmt.Errorf("%w: %w", errServerBusy, err)
+			}
+		default:
+			return err
+		}
+
 		wait := delay
 		if ra, ok := client.RetryAfter(err); ok {
 			wait = ra
 		}
-		logWarning("rate limited (429), backing off %s", wait)
+		if a.panel && waited+wait > panelWait {
+			return fmt.Errorf("the moansubs server is limiting requests; try again in %s", wait)
+		}
+		if waited+wait > limit {
+			return fmt.Errorf("%w for %s: %w", errServerBusy, waited.Round(time.Second), err)
+		}
+		logInfo("waiting %s for the moansubs server: %v", wait, err)
 		select {
 		case <-ctx.Done():
 			return ctx.Err()
 		case <-time.After(wait):
 		}
-		delay *= 2
+		waited += wait
+		delay = min(delay*2, maxRetryDelay)
 	}
 }
 
@@ -99,6 +143,11 @@ type app struct {
 	// task invocation, so this is at most one extra round trip per task,
 	// never one per candidate or per scene.
 	version *client.ServerVersion
+	// panel is set for a call from the scene page, where a long wait would
+	// look like a hang. The library-wide tasks wait as long as it takes.
+	panel bool
+	// reached is set once the server has answered anything at all.
+	reached bool
 }
 
 func newApp(ctx context.Context, input PluginInput) (*app, error) {
@@ -313,6 +362,15 @@ func (a *app) serverVersion(ctx context.Context) (*client.ServerVersion, error) 
 	return v, nil
 }
 
+// requireVersion is serverVersion for a bulk task, which has to know what the
+// server can do before it starts.
+func (a *app) requireVersion(ctx context.Context) error {
+	return a.withRetry(ctx, func() error {
+		_, err := a.serverVersion(ctx)
+		return err
+	})
+}
+
 // hasFeature reports whether the server's advertised feature list includes
 // name. nil/empty (a pre-0.2 node, or a probe that already degraded to an
 // empty ServerVersion) simply never has anything.
@@ -425,12 +483,20 @@ func (a *app) clientStashIDs(ctx context.Context, ids []stash.StashID, sceneID s
 // which stash-box scene it matched, even when the release's hashes differ
 // from this scene's – that's exactly the case a hash-only comparison can't
 // see, since the same scene re-encoded still carries the same stash-box id.
-func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids []stash.StashID, oshash hash.OSHash, sceneDurationMs int64) []Candidate {
+func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids []stash.StashID, oshash hash.OSHash, sceneDurationMs int64) ([]Candidate, error) {
 	query := a.clientStashIDs(ctx, ids, sceneID)
-	perID, err := a.ms.LookupStashIDs(ctx, query)
+	var perID [][]client.Release
+	err := a.withRetry(ctx, func() error {
+		var lerr error
+		perID, lerr = a.ms.LookupStashIDs(ctx, query)
+		return lerr
+	})
+	if stopsTask(err) {
+		return nil, err
+	}
 	if err != nil {
 		logWarning("stash id lookup failed: %v", err)
-		return nil
+		return nil, nil
 	}
 
 	var out []Candidate
@@ -452,7 +518,7 @@ func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids [
 			})
 		}
 	}
-	return out
+	return out, nil
 }
 
 // fileStem returns a file's basename without its extension – the "primary
@@ -525,7 +591,9 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	// encode by construction, which beats even an exact oshash match (WP-C9a).
 	var stashCandidates []Candidate
 	if len(stashIDs) > 0 {
-		stashCandidates = a.stashIdentityCandidates(ctx, sceneID, stashIDs, oh, durationMs)
+		if stashCandidates, err = a.stashIdentityCandidates(ctx, sceneID, stashIDs, oh, durationMs); err != nil {
+			return nil, err
+		}
 	}
 
 	var releases []client.Release

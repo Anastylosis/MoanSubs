@@ -75,3 +75,19 @@ skipped, unmatched, or errored.
 Remember that a bulk download only writes files – it doesn't attach them.
 Run a metadata scan afterward (**Settings → Tasks → Scan**) to see what it
 found.
+
+## When the server limits you
+
+Every server limits how much one account or address may send in a given time, and
+a big library goes over that. The tasks then wait for as long as the server asks
+and go on; no scene is left out. A default server takes 30 new uploads an hour, so
+the first push of a few hundred subtitles runs for many hours. Stash runs one task
+at a time, so scans and other tasks queue up behind it.
+
+You can stop the task whenever you like and run it again later. What the server
+already has is not counted against the limit, so it quickly gets back to where it
+was.
+
+A server that is restarting is waited for as well, up to ten minutes. If it stays
+away, or keeps refusing for two hours, the task ends with an error that says how
+far it got.

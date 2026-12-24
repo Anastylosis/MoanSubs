@@ -478,7 +478,9 @@ func TestPushScene_SkipsWhatIsNotUTF8(t *testing.T) {
 		Fingerprints: []stash.Fingerprint{{Type: "oshash", Value: "0123456789abcdef"}},
 	}}}
 	st := &pushStats{}
-	a.pushScene(context.Background(), scene, false, "", "", "", false, st)
+	if err := a.pushScene(context.Background(), scene, false, "", "", "", false, st); err != nil {
+		t.Fatal(err)
+	}
 	if got != nil || st.Skipped != 1 || st.Uploaded != 0 || len(st.Notes) != 1 {
 		t.Errorf("sent %v, stats %+v; want the file skipped with a note", got, st)
 	}

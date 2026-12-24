@@ -72,6 +72,7 @@ func (a *app) downloadAll(ctx context.Context, dryRun bool) (any, error) {
 
 	const perPage = 100
 	st := &downloadAllStats{DryRun: dryRun}
+	var stopped error
 
 pageLoop:
 	for page := 1; ; page++ {
@@ -93,7 +94,9 @@ pageLoop:
 				break pageLoop
 			}
 			end := min(start+downloadLookupChunkSize, len(scenes))
-			a.downloadSceneChunk(ctx, scenes[start:end], dryRun, st)
+			if stopped = a.downloadSceneChunk(ctx, scenes[start:end], dryRun, st); stopped != nil {
+				break pageLoop
+			}
 		}
 
 		if total > 0 {
@@ -126,13 +129,16 @@ pageLoop:
 	}
 	logInfo("download_all done: %d scenes scanned, %s %s, %d skipped (caption exists), %d skipped (machine-generated only), %d no match, %d errors",
 		st.ScenesScanned, verb, written, st.Skipped, st.SkippedGenerated, st.NoMatch, st.Errors)
+	if stopped != nil {
+		return nil, fmt.Errorf("download stopped after %d scenes; run it again to go on: %w", st.ScenesScanned, stopped)
+	}
 	return st, nil
 }
 
 // downloadSceneChunk resolves one batch's worth of scenes with a single
 // /api/v1/lookup/batch call, then writes sidecars for whichever candidate
-// ranks best per scene.
-func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryRun bool, st *downloadAllStats) {
+// ranks best per scene. The error it returns is one that ends the task.
+func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryRun bool, st *downloadAllStats) error {
 	type sceneInfo struct {
 		scene      *stash.Scene
 		keys       client.SceneKeys
@@ -156,7 +162,7 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 		})
 	}
 	if len(infos) == 0 {
-		return
+		return nil
 	}
 
 	batchKeys := make([]client.SceneKeys, len(infos))
@@ -165,22 +171,25 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 	}
 
 	var perScene [][]client.Release
-	err := a.withRetry429(ctx, func() error {
+	err := a.withRetry(ctx, func() error {
 		var lerr error
 		perScene, lerr = a.ms.LookupBucketsBatch(ctx, batchKeys)
 		return lerr
 	})
+	if stopsTask(err) {
+		return err
+	}
 	if err != nil {
 		st.Errors += len(infos)
 		st.note("looking up %d scenes: %v", len(infos), err)
 		logWarning("download_all: batch lookup: %v", err)
-		return
+		return nil
 	}
 
 	for i, inf := range infos {
 		if err := ctx.Err(); err != nil {
 			st.note("stopped early: %v", err)
-			return
+			return nil
 		}
 
 		// Bucketed lookup only (fromExactMode false): a whole-library
@@ -191,7 +200,11 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 		if len(inf.stashIDs) > 0 {
 			// An id names the scene, not the cut: unattended writes get
 			// the same duration gate as hash matches.
-			for _, c := range a.stashIdentityCandidates(ctx, inf.scene.ID, inf.stashIDs, inf.keys.OSHash, inf.durationMs) {
+			byID, err := a.stashIdentityCandidates(ctx, inf.scene.ID, inf.stashIDs, inf.keys.OSHash, inf.durationMs)
+			if err != nil {
+				return err
+			}
+			for _, c := range byID {
 				delta := c.DurationDeltaMs
 				if delta < 0 {
 					delta = -delta
@@ -253,11 +266,14 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 		for _, t := range tracks {
 			if err := ctx.Err(); err != nil {
 				st.note("stopped early: %v", err)
-				return
+				return nil
 			}
-			a.downloadTrack(ctx, inf.path, t, forRelease, dryRun, st)
+			if err := a.downloadTrack(ctx, inf.path, t, forRelease, dryRun, st); err != nil {
+				return err
+			}
 		}
 	}
+	return nil
 }
 
 // selectTracksForDownload picks at most one track per base language from an
@@ -288,50 +304,54 @@ func selectTracksForDownload(tracks []client.TrackSummary, languages []string, a
 // have written. The existing-caption check runs before any network fetch,
 // on the track summary's own language – cheap, and it means a skip never
 // costs a round trip to the server.
-func (a *app) downloadTrack(ctx context.Context, scenePath string, t client.TrackSummary, forRelease int64, dryRun bool, st *downloadAllStats) {
+func (a *app) downloadTrack(ctx context.Context, scenePath string, t client.TrackSummary, forRelease int64, dryRun bool, st *downloadAllStats) error {
 	lang, err := ResolveCaptionLang(t.Lang)
 	if err != nil {
 		st.Errors++
 		st.note("track %d: %v", t.ID, err)
-		return
+		return nil
 	}
 
 	path := SidecarPath(scenePath, lang)
 	if _, statErr := os.Stat(path); statErr == nil && !a.replaceExistingCaptions {
 		st.Skipped++
-		return
+		return nil
 	}
 
 	if dryRun {
 		st.downloaded(lang.Base)
 		st.note("would write %s (%s)", path, lang.Base)
-		return
+		return nil
 	}
 
 	var track *client.Track
-	err = a.withRetry429(ctx, func() error {
+	err = a.withRetry(ctx, func() error {
 		var terr error
 		track, terr = a.ms.GetTrackFor(ctx, t.ID, forRelease)
 		return terr
 	})
+	if stopsTask(err) {
+		return err
+	}
 	if err != nil {
 		st.Errors++
 		st.note("downloading track %d: %v", t.ID, err)
 		logWarning("download_all: track %d: %v", t.ID, err)
-		return
+		return nil
 	}
 
 	lang, err = ResolveCaptionLang(track.Lang)
 	if err != nil {
 		st.Errors++
 		st.note("track %d: %v", t.ID, err)
-		return
+		return nil
 	}
 	if _, _, err := WriteSidecar(scenePath, lang, track.Body, a.replaceExistingCaptions); err != nil {
 		st.Errors++
 		st.note("writing %s: %v", path, err)
-		return
+		return nil
 	}
 	st.downloaded(lang.Base)
 	logInfo("download_all: wrote %s", path)
+	return nil
 }
