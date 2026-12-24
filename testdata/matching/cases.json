@@ -1,0 +1,57 @@
+{
+  "oshash": [
+    {"in": "00000000deadbeef", "prefix": "00000"},
+    {"in": "ABCDEF0123456789", "prefix": "abcde"},
+    {"in": "abc", "prefix": null},
+    {"in": "0123456789abcdeg", "prefix": null}
+  ],
+  "phash": [
+    {"in": "0123456789abcdef", "full": "0123456789abcdef", "blocks": ["24", "d15", "13c4", "1abc", "def"]},
+    {"in": "f", "full": "000000000000000f", "blocks": ["0", "0", "0", "0", "f"]},
+    {"in": "FFFFFFFFFFFFFFFF", "full": "ffffffffffffffff", "blocks": ["1fff", "1fff", "1fff", "1fff", "fff"]},
+    {"in": "", "full": null, "blocks": null},
+    {"in": "00123456789abcdef", "full": null, "blocks": null},
+    {"in": "-1", "full": null, "blocks": null}
+  ],
+  "endpoint": [
+    {"in": "https://box.example.test/graphql", "normalized": "https://box.example.test/graphql", "hash": "db5b0c4be8c9"},
+    {"in": " HTTPS://Box.Example.Test/GraphQL ", "normalized": "https://box.example.test/GraphQL", "hash": "0be95d243256"},
+    {"in": "http://box.example.test:9998", "normalized": "http://box.example.test:9998", "hash": "de63c8a847dc"},
+    {"in": "https://user:pw@box.example.test/graphql", "normalized": null, "hash": null},
+    {"in": "ftp://box.example.test/graphql", "normalized": null, "hash": null},
+    {"in": "box.example.test/graphql", "normalized": null, "hash": null}
+  ],
+  "language": [
+    {"in": "en", "base": "en"},
+    {"in": "pt-BR", "base": "pt"},
+    {"in": "zh-Hant-TW", "base": "zh"},
+    {"in": "fil", "base": "fil"},
+    {"in": "EN", "base": "en"},
+    {"in": "und", "base": null},
+    {"in": "x-klingon", "base": null},
+    {"in": "../en", "base": null},
+    {"in": "", "base": null}
+  ],
+  "rank": {
+    "oshash": "00000000deadbeef",
+    "phash": "0123456789abcdef",
+    "duration_ms": 600000,
+    "releases": [
+      {"id": 4, "oshash": "3333333333333333", "phash": "0123456789abcdd0", "duration_ms": 601500, "tracks": []},
+      {"id": 2, "oshash": "1111111111111111", "phash": "0123456789abcde8", "duration_ms": 600800, "tracks": []},
+      {"id": 1, "oshash": "00000000deadbeef", "phash": "ffff000000000000", "duration_ms": 600000, "tracks": [],
+       "siblings": [
+         {"id": 71, "release_id": 7, "lang": "en", "offset_ms": 0, "offset_source": "measured"},
+         {"id": 72, "release_id": 7, "lang": "pl", "offset_ms": null}
+       ]},
+      {"id": 3, "oshash": "2222222222222222", "phash": "0123456789abcde8", "duration_ms": 630000, "tracks": []},
+      {"id": 5, "oshash": "4444444444444444", "phash": "fedcba9876543210", "duration_ms": 600000, "tracks": []},
+      {"id": 6, "oshash": "5555555555555555", "phash": null, "duration_ms": 600000, "tracks": []},
+      {"id": 8, "oshash": "6666666666666666", "phash": "0123456789abcde8", "duration_ms": 601000, "tracks": []},
+      {"id": 9, "oshash": "7777777777777777", "phash": "0123456789abcde8", "duration_ms": 605001, "tracks": []}
+    ],
+    "bucketed": ["1 exact -1", "2 high 3", "8 high 3", "1 offer -1 sibling 7 shift 0", "1 offer -1 sibling 7 shift unknown"],
+    "exact_mode": ["1 exact -1", "2 high 3", "8 high 3", "4 offer 6", "1 offer -1 sibling 7 shift 0", "1 offer -1 sibling 7 shift unknown"],
+    "no_phash": ["1 exact -1", "1 offer -1 sibling 7 shift 0", "1 offer -1 sibling 7 shift unknown"]
+  }
+}
