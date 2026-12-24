@@ -608,6 +608,41 @@ func TestUpload_RateLimitExceeded(t *testing.T) {
 	}
 }
 
+// Running an interrupted push again must not spend the budget on what the
+// server already has.
+func TestUpload_DuplicatesDoNotSpendTheBudget(t *testing.T) {
+	st := openTestStore(t)
+	srv := NewServer(st)
+	srv.Limiter = NewRateLimiter(2)
+	srv.DuplicateLimiter = NewRateLimiter(3)
+	ts := httptest.NewServer(NewMux(srv))
+	t.Cleanup(ts.Close)
+	_, token, err := st.CreateAccount(context.Background(), "uploader")
+	if err != nil {
+		t.Fatal(err)
+	}
+	send := func(oshash string) int {
+		return doUpload(t, ts, token, map[string]any{
+			"oshash": oshash, "duration_ms": 13000, "lang": "en", "body": basicSRT,
+		}).StatusCode
+	}
+
+	if got := send("7777777777777777"); got != http.StatusCreated {
+		t.Fatalf("first upload = %d, want 201", got)
+	}
+	for i := range 3 {
+		if got := send("7777777777777777"); got != http.StatusOK {
+			t.Fatalf("duplicate %d = %d, want 200", i+1, got)
+		}
+	}
+	if got := send("8888888888888888"); got != http.StatusCreated {
+		t.Errorf("new upload after duplicates = %d, want 201", got)
+	}
+	if got := send("7777777777777777"); got != http.StatusTooManyRequests {
+		t.Errorf("upload over the budget = %d, want 429", got)
+	}
+}
+
 // -- GET /api/v1/subtitles/{id} ------------------------------------------
 
 func TestGetSubtitle_ReturnsMetadata(t *testing.T) {

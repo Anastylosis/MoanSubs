@@ -564,6 +564,19 @@ func TestRateLimiter_ZeroAllowsNothing(t *testing.T) {
 	}
 }
 
+func TestRateLimiterRefund_NeverOverfills(t *testing.T) {
+	l := NewRateLimiter(1)
+	l.Refund("k") // no bucket yet: nothing to do
+	if !l.Allow("k") || l.Allow("k") {
+		t.Fatal("want exactly one request from a budget of 1")
+	}
+	l.Refund("k")
+	l.Refund("k")
+	if !l.Allow("k") || l.Allow("k") {
+		t.Error("want exactly one more after a refund")
+	}
+}
+
 func TestRateLimiterPrune_KeepsADebt(t *testing.T) {
 	l := NewRateLimiterPerMinute(6)
 	now := time.Unix(1_000_000, 0)

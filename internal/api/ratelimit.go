@@ -210,6 +210,15 @@ func (l *RateLimiter) AllowN(key string, n int) bool {
 	return true
 }
 
+// Refund gives back the token of a request that turned out to cost nothing.
+func (l *RateLimiter) Refund(key string) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if b, ok := l.buckets[key]; ok {
+		b.tokens = min(b.tokens+1, l.burst)
+	}
+}
+
 // RetryAfter reports how long until key's bucket next holds a full token,
 // reading the same refill math Allow uses so a denial's Retry-After is
 // derived, never guessed. Read-only – it consumes nothing, so it is safe to

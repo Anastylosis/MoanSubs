@@ -23,6 +23,10 @@ import (
 // scraper cannot flatten the node" (dumps exist for bulk access instead).
 const UploadRateLimitPerHour = 30
 
+// DuplicateRateLimitPerHour is how many uploads the server already has an
+// account may send per hour without spending its upload budget.
+const DuplicateRateLimitPerHour = 1000
+
 // LookupRateLimitPerMinute is the per-IP budget for the anonymous lookup
 // endpoints (PLAN.md "Upload safety": "anonymous downloads/lookups per
 // IP"). Deliberately generous – PLAN.md calls for it explicitly ("Generous
@@ -277,6 +281,9 @@ type Server struct {
 	// Limiter is exported so tests can install a tighter limiter than the
 	// production default to exercise the 429 path without waiting an hour.
 	Limiter *RateLimiter
+	// DuplicateLimiter is how many uploads per hour may be ones the server
+	// already has without counting against Limiter.
+	DuplicateLimiter *RateLimiter
 	// LookupLimiter is the per-IP limiter shared by all four lookup
 	// endpoints, also exported for the same reason as Limiter.
 	LookupLimiter *RateLimiter
@@ -465,14 +472,15 @@ type Server struct {
 // NewServer builds a Server backed by s, with its own rate limiters.
 func NewServer(s *store.Store) *Server {
 	return &Server{
-		Store:           s,
-		Limiter:         NewRateLimiter(UploadRateLimitPerHour),
-		LookupLimiter:   NewRateLimiterPerMinute(LookupRateLimitPerMinute),
-		DownloadLimiter: NewRateLimiterPerMinute(DownloadRateLimitPerMinute),
-		RegisterLimiter: NewRateLimiter(RegisterRateLimitPerHour),
-		LoginLimiter:    NewRateLimiter(LoginRateLimitPerHour),
-		SessionTTL:      DefaultSessionTTL,
-		SearchLimiter:   NewRateLimiterPerMinute(SearchRateLimitPerMinute),
+		Store:            s,
+		Limiter:          NewRateLimiter(UploadRateLimitPerHour),
+		DuplicateLimiter: NewRateLimiter(DuplicateRateLimitPerHour),
+		LookupLimiter:    NewRateLimiterPerMinute(LookupRateLimitPerMinute),
+		DownloadLimiter:  NewRateLimiterPerMinute(DownloadRateLimitPerMinute),
+		RegisterLimiter:  NewRateLimiter(RegisterRateLimitPerHour),
+		LoginLimiter:     NewRateLimiter(LoginRateLimitPerHour),
+		SessionTTL:       DefaultSessionTTL,
+		SearchLimiter:    NewRateLimiterPerMinute(SearchRateLimitPerMinute),
 		// Open by default: a subtitle database with no contributors is a
 		// mirror. Operators running a private node close it with
 		// MOANSUBS_REGISTRATION=closed.

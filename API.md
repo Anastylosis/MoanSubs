@@ -853,7 +853,8 @@ See MANUAL.md "Upload semantics" for the sanitization pipeline. Responses:
   release or language than this upload. A subtitle that *stops* well before
   the end is accepted: dialogue ending early says nothing about whether the
   pairing is right.
-- `401`/`429` – bad token / over the upload budget; a `supersedes` upload
+- `401`/`429` – bad token / over the upload budget (an upload answered with
+  `"duplicate": true` does not count, up to 1000 an hour); a `supersedes` upload
   that clears those can still separately `429` on the revision budget above.
 - `404` – `supersedes` names no track.
 - `409` – `supersedes` names a track that is withdrawn, or that is no

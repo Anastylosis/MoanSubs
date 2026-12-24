@@ -485,6 +485,15 @@ func (s *Server) duplicateTrackResponse(ctx context.Context, account *store.Acco
 	}, nil
 }
 
+// refundDuplicate gives an upload the server already had back to the budget: a
+// push task that is run again must not spend it all before it reaches something
+// new. Still bounded, since each one is parsed and looked up like any other.
+func (s *Server) refundDuplicate(key string) {
+	if s.DuplicateLimiter.Allow(key) {
+		s.Limiter.Refund(key)
+	}
+}
+
 // ingest is handleUploadSubtitle's and the web upload form's (WP-D1,
 // POST /upload) shared core: rate limit -> validate -> parse/re-render/
 // sanitize -> detect provenance on the raw bytes -> runtime sanity check ->
@@ -642,6 +651,7 @@ func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadR
 		log.Printf("api: FindIdenticalTrack: %v", err)
 		return nil, &apiError{http.StatusInternalServerError, "internal error", 0}
 	} else if existingID != 0 {
+		s.refundDuplicate(key)
 		return s.duplicateTrackResponse(ctx, account, existingID, release.ID, kind, kindLabel, req.Kind != "", authorship, req.Authorship != "", req.Generated)
 	}
 
