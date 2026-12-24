@@ -1,6 +1,7 @@
 # Cove extension
 
-Adds a **Subtitles** tab to the video page in [Cove](https://yourcove.net).
+Adds a **Subtitles** tab to the video page in [Cove](https://yourcove.net), a badge
+to the video cards, and jobs for the whole library.
 It needs Cove 1.9.0 or later.
 
 ## Installing
@@ -25,8 +26,7 @@ One ZIP fits every platform Cove runs on.
 
 ## Finding a subtitle
 
-Open a video, choose the **Subtitles** tab and press **Find subtitles**. Nothing
-is sent before that. Each result says why it was offered:
+Open a video, choose the **Subtitles** tab and press **Find subtitles**. Each result says why it was offered:
 
 | Label | Meaning |
 |---|---|
@@ -40,8 +40,54 @@ A **sync** label means that the subtitle was timed for another file.
 **Download** saves `<video>.<language>.srt` and has Cove rescan that one video.
 A subtitle that is already there is replaced only if you confirm it.
 
-Downloading needs Cove's permissions to write files and to scan the library.
-Searching needs only the permission to see the video.
+## Badges on the cards
+
+A **Subtitles** badge on a video card says that the server has some: green for
+the same file, orange for another encode. For this, the extension looks up the
+videos on every page of cards you open. It sends the same shortened fingerprints
+as a search, never whole ones, and no names.
+
+## Sharing and voting
+
+Both need an account on the server. Copy its upload token from the website's
+`/me` page to **Settings → Extensions → MoanSubs account**. The Subtitles tab
+then has:
+
+- **Push local subs**: uploads the subtitle files next to the video, all of them
+  or one with a kind you choose. Their names need a language, such as
+  `video.en.srt` or `video.en.sdh.srt`, and the text has to be UTF-8.
+- **Send video details**: tells the server the title, date, studio, performers
+  and stash-box ids. No subtitle is uploaded.
+- **▲** and **▼** on each subtitle. Press the same arrow again to take the vote
+  back. You cannot vote on your own uploads.
+
+There is one token for the whole Cove: everyone who may download shares and
+votes with that account.
+
+## Jobs for the whole library
+
+Under **Settings → Extensions**, on MoanSubs. Each one but the first also has a
+dry run, which only reports. The result is in Cove's job list, with a few
+examples in its log.
+
+| Job | What it does |
+|---|---|
+| Check the connection | Asks the server for its version |
+| Download subtitles | Gets subtitles in your preferred languages, then rescans the videos that got one |
+| Push subtitles | Uploads every subtitle file; safe to repeat |
+| Send video details | Sends the details of every video |
+
+The bulk download only trusts fingerprints and stash-box ids, and only when the
+lengths agree within a second. Names need you to look, so it never uses them.
+
+## Who may do what
+
+| | Needs in Cove |
+|---|---|
+| Search | permission to see the video |
+| Badges | permission to see all videos |
+| Download, share, vote | permissions to write files and to scan the library |
+| Token, settings, jobs | permission to configure extensions |
 
 ## Settings
 
@@ -52,6 +98,10 @@ Under **Settings → Extensions**, on MoanSubs:
   never hide one.
 - **Hide machine-generated subtitles** does hide them, and says how many.
 - **Full-hash lookup** finds looser matches, but shows the server operator the
-  exact fingerprints of your files.
+  exact fingerprints of your files. Badges and jobs never use it.
+- **Hide the sharing buttons** leaves them out of the tab.
+- **Download all languages** and **Replace existing subtitles** change only the
+  bulk download. Without the first one, it needs preferred languages.
 
-Every signed-in user of your Cove can read these settings.
+Every signed-in user of your Cove can read these settings. The token is not one
+of them: only those who may configure extensions can get at it.

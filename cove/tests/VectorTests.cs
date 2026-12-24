@@ -32,6 +32,25 @@ public class VectorTests
     }
 
     [Fact]
+    public void Sidecars_match_the_plugin()
+    {
+        var c = Cases.GetProperty("sidecar");
+        var video = c.GetProperty("video").GetString()!;
+        var dir = Directory.CreateTempSubdirectory("moansubs-");
+        try
+        {
+            foreach (var f in c.GetProperty("files").EnumerateArray())
+                File.WriteAllText(Path.Combine(dir.FullName, f.GetString()!), "");
+            Assert.Equal(c.GetProperty("found").EnumerateArray().Select(f => f.GetString()),
+                Publisher.Discover(Path.Combine(dir.FullName, video)).Select(f => $"{f.Name[(video.Length - 3)..]} {f.Lang} {f.Kind}"));
+        }
+        finally
+        {
+            dir.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
     public void Languages_match_the_plugin()
     {
         foreach (var (s, c) in Of("language"))

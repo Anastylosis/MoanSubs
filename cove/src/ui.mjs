@@ -2,7 +2,8 @@ import { createElement as h, useEffect, useRef, useState } from "@cove/runtime/r
 import { extensionFetch } from "@cove/runtime/api";
 import { useQueryClient } from "@cove/runtime/react-query";
 
-const ROOT = "/api/ext/com.anastylosis.moansubs/videos/";
+const EXT = "/api/ext/com.anastylosis.moansubs/";
+const ROOT = EXT + "videos/";
 
 const LEVELS = {
   exact: ["Exact match", "good"],
@@ -19,6 +20,13 @@ async function call(path, init) {
     (body && body.error) ||
     (res.status === 403 ? "Your account may not do this." : "Cove answered with HTTP " + res.status + ".");
   throw Object.assign(new Error(text), { status: res.status });
+}
+
+const send = (path, method, body) =>
+  call(path, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+
+function button(text, props) {
+  return h("button", { type: "button", ...props, className: "moansubs-button " + (props.className || "") }, text);
 }
 
 function badge(text, kind, title) {
@@ -50,19 +58,82 @@ function stashLink(s) {
   return h("a", { key: href, href, target: "_blank", rel: "noopener noreferrer" }, url.host + " ↗");
 }
 
-function TrackRow({ track, busy, onDownload }) {
+const REASONS = [
+  ["out_of_sync", "Out of sync"],
+  ["wrong_content", "Wrong content"],
+  ["wrong_language", "Wrong language"],
+  ["low_quality", "Low quality"],
+  ["spam", "Spam"],
+];
+
+function useVote(track) {
+  const [counts, setCounts] = useState({ up: track.up, down: track.down, mine: 0 });
+  const [asking, setAsking] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [reason, setReason] = useState(REASONS[0][0]);
+  const [text, setText] = useState("");
+
+  async function cast(value) {
+    setBusy(true);
+    setError("");
+    try {
+      const res = await send(EXT + "tracks/" + track.id + "/vote", "PUT",
+        { value, reason: value < 0 ? reason : null, note: value < 0 && text.trim() ? text.trim() : null });
+      setCounts({ ...res, mine: value });
+      setAsking(false);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Pressing the same arrow again takes the vote back.
+  const arrow = (sign, value, hint, onClick) => (hasToken) => button(sign, {
+    key: sign,
+    disabled: busy || !hasToken,
+    "aria-pressed": counts.mine === value,
+    "aria-label": hint,
+    title: hasToken ? (counts.mine === value ? "Take the vote back" : hint) : "Voting needs an upload token; see Settings → Extensions.",
+    onClick: counts.mine === value ? () => cast(0) : onClick,
+  });
+  return {
+    counts,
+    arrows: (hasToken) => [
+      arrow("▲", 1, "Vote up", () => cast(1))(hasToken),
+      arrow("▼", -1, "Vote down", () => setAsking(!asking))(hasToken),
+    ],
+    form: asking
+      ? h("div", { className: "moansubs-line" },
+          h("select", { className: "moansubs-input", "aria-label": "What is wrong with it", value: reason, onChange: (e) => setReason(e.target.value) },
+            REASONS.map(([value, label]) => h("option", { key: value, value }, label))),
+          h("input", { className: "moansubs-input", "aria-label": "Note", placeholder: "Note (optional)", maxLength: 300, value: text, onChange: (e) => setText(e.target.value) }),
+          button("Vote down", { disabled: busy, onClick: () => cast(-1) }),
+          button("Cancel", { onClick: () => setAsking(false) }))
+      : null,
+    error: error ? h("div", { className: "moansubs-note moansubs-bad", role: "status" }, error) : null,
+  };
+}
+
+function TrackRow({ track, busy, voting, onDownload }) {
+  const vote = useVote(track);
   const kind = track.kind === "other" && track.kind_label ? track.kind_label : track.kind;
   return h("div", { className: "moansubs-track" },
     h("strong", null, track.lang),
     kind && kind !== "default" ? badge(kind, "plain", "Subtitle kind") : null,
     track.generated ? badge("AI", "plain", "Machine-generated; the quality varies more.") : null,
     h("span", { className: "moansubs-muted" },
-      [track.license, "↓" + track.downloads, "▲" + track.up, "▼" + track.down, track.credited_to && "by " + track.credited_to]
+      [track.license, "↓" + track.downloads, "▲" + vote.counts.up, "▼" + vote.counts.down, track.credited_to && "by " + track.credited_to]
         .filter(Boolean).join("  ")),
-    h("button", { type: "button", className: "moansubs-button moansubs-push", disabled: busy, onClick: onDownload }, "Download"));
+    h("div", { className: "moansubs-line moansubs-push" },
+      voting ? vote.arrows(voting.hasToken) : null,
+      button("Download", { disabled: busy, onClick: onDownload })),
+    vote.form,
+    vote.error);
 }
 
-function CandidateCard({ c, busy, onDownload }) {
+function CandidateCard({ c, busy, voting, onDownload }) {
   const [label, kind] = LEVELS[c.confidence] || LEVELS.offer;
   const facts = [
     c.hamming_distance >= 0 && "phash distance " + c.hamming_distance,
@@ -77,14 +148,46 @@ function CandidateCard({ c, busy, onDownload }) {
       : null,
     h("div", { className: "moansubs-line" }, (c.release.stash_ids || []).map(stashLink)),
     (c.release.tracks || []).map((t) =>
-      h(TrackRow, { key: t.id, track: t, busy, onDownload: () => onDownload(t.id, c.sibling_of ? c.release.id : 0) })));
+      h(TrackRow, { key: t.id, track: t, busy, voting, onDownload: () => onDownload(t.id, c.sibling_of ? c.release.id : 0) })));
 }
+
+const KINDS = ["default", "cc", "sdh", "forced", "other"];
+
+function PushForm({ files, busy, onPush }) {
+  const [name, setName] = useState("");
+  const [kind, setKind] = useState("default");
+  const [label, setLabel] = useState("");
+  const pick = (value) => {
+    setName(value);
+    setKind((files.find((f) => f.name === value) || {}).kind || "default");
+  };
+  return h("div", { className: "moansubs-card" },
+    h("select", { className: "moansubs-input", "aria-label": "File", value: name, onChange: (e) => pick(e.target.value) },
+      h("option", { value: "" }, "All files, with the kind from their names"),
+      files.map((f) => h("option", { key: f.name, value: f.name }, f.name + " (" + f.lang + ", " + f.kind + ")"))),
+    h("div", { className: "moansubs-line" },
+      name
+        ? h("select", { className: "moansubs-input", "aria-label": "Kind", value: kind, onChange: (e) => setKind(e.target.value) },
+            KINDS.map((k) => h("option", { key: k, value: k }, "kind: " + k)))
+        : null,
+      name && kind === "other"
+        ? h("input", { className: "moansubs-input", "aria-label": "Label", placeholder: "Label", maxLength: 40, value: label, onChange: (e) => setLabel(e.target.value) })
+        : null,
+      button("Push", {
+        disabled: busy,
+        onClick: () => onPush(name ? { file: name, kind, kindLabel: kind === "other" ? label : null } : {}),
+      })));
+}
+
+const list = (parts, notes) => parts.filter(Boolean).join(", ") + (notes.length ? " — " + notes.join("; ") : "");
 
 function SubtitlesTab({ entityId }) {
   const queries = useQueryClient();
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState("");
   const [note, setNote] = useState(null);
+  const [share, setShare] = useState(null);
+  const [pushing, setPushing] = useState(false);
   const shown = useRef(entityId);
 
   useEffect(() => {
@@ -92,8 +195,17 @@ function SubtitlesTab({ entityId }) {
     setResult(null);
     setNote(null);
     setBusy("");
+    setShare(null);
+    setPushing(false);
+    refreshShare();
     return () => { shown.current = null; };
   }, [entityId]);
+
+  // Somebody who may not share gets a 403 here, and then no buttons.
+  function refreshShare() {
+    const video = entityId;
+    call(ROOT + video + "/share").then((s) => { if (shown.current === video) setShare(s); }, () => {});
+  }
 
   // Cove can move on to another video while a request runs; its answer is then dropped.
   async function run(what, action) {
@@ -129,7 +241,30 @@ function SubtitlesTab({ entityId }) {
     if (!res.scan_job_id) text += " The rescan did not start: rescan the video to see the subtitle.";
     else if (await attached(res.scan_job_id, here)) queries.invalidateQueries({ queryKey: ["video", entityId] });
     else text += " Cove is still scanning; the subtitle shows up when it is done.";
-    if (here()) setNote({ kind: "good", text });
+    if (here()) {
+      setNote({ kind: "good", text });
+      refreshShare();
+    }
+  });
+
+  const push = (choice) => run("push", async (here) => {
+    const r = await send(ROOT + entityId + "/push", "POST", choice);
+    const text = list([
+      r.uploaded && r.uploaded + " uploaded", r.duplicates && r.duplicates + " already there",
+      r.skipped && r.skipped + " skipped", r.errors && r.errors + " failed",
+      !(r.uploaded || r.duplicates || r.skipped || r.errors) && "Nothing to push",
+    ], r.notes);
+    if (here()) setNote({ kind: r.errors ? "bad" : "good", text });
+  });
+
+  const sendDetails = () => run("details", async (here) => {
+    const r = await send(ROOT + entityId + "/details", "POST");
+    const text = r.errors ? "The server refused the details."
+      : r.recorded ? "Sent. The server has this video's details on record from your account."
+      : r.unknown ? "Sent, but this server has no subtitles for your file, so there was nothing to attach the details to."
+      : r.skipped ? "Nothing to send: Cove has no title, date, studio, performers or stash-box id for this video."
+      : "Sent. The server knew all of it already.";
+    if (here()) setNote({ kind: r.errors ? "bad" : "good", text: list([text], r.notes) });
   });
 
   const hidden = result ? result.hidden_generated : 0;
@@ -137,11 +272,22 @@ function SubtitlesTab({ entityId }) {
     h("div", { className: "moansubs-line" },
       h("button", { type: "button", className: "moansubs-button", disabled: !!busy, onClick: search },
         busy === "search" ? "Searching…" : result ? "Search again" : "Find subtitles"),
+      share && share.files.length
+        ? button("Push local subs", { disabled: !!busy, "aria-expanded": pushing, title: "Upload the subtitles next to this video", onClick: () => setPushing(!pushing) })
+        : null,
+      share && share.details
+        ? button("Send video details", {
+            disabled: !!busy, onClick: sendDetails,
+            title: "Tell the server this video's title, date, studio, performers and stash-box ids. No subtitle is uploaded.",
+          })
+        : null,
+      busy === "push" || busy === "details" ? h("span", { className: "moansubs-muted" }, "Sending…") : null,
       busy === "download" ? h("span", { className: "moansubs-muted" }, "Downloading…") : null),
     note
       ? h("div", { className: "moansubs-note moansubs-" + note.kind, role: "status" }, note.text,
           note.retry ? h("button", { type: "button", className: "moansubs-button", onClick: note.retry }, "Replace it") : null)
       : null,
+    pushing && share ? h(PushForm, { files: share.files, busy: !!busy, onPush: push }) : null,
     result && !result.phash_known
       ? h("div", { className: "moansubs-note" }, "This video has no phash, so subtitles made for another encode are hard to find. Generate phashes in Cove to find more.")
       : null,
@@ -149,7 +295,8 @@ function SubtitlesTab({ entityId }) {
     result && !result.candidates.length ? h("div", { className: "moansubs-muted" }, "No subtitles found for this video.") : null,
     result
       ? result.candidates.map((c, i) =>
-          h(CandidateCard, { key: c.release.id + "-" + c.sibling_of + "-" + i, c, busy: !!busy, onDownload: download }))
+          h(CandidateCard, { key: c.release.id + "-" + c.sibling_of + "-" + i, c, busy: !!busy, onDownload: download,
+            voting: result.votes && share ? { hasToken: share.has_token } : null }))
       : null);
 }
 
@@ -172,4 +319,75 @@ async function attached(job, here) {
   return false;
 }
 
-export default { components: { SubtitlesTab } };
+// One request for a whole page of cards, not one for each.
+const badges = new Map(); // video id -> promise of its status
+let waiting = [];
+
+function badgeFor(id) {
+  if (!badges.has(id))
+    badges.set(id, new Promise((done) => {
+      if (!waiting.length) setTimeout(flushBadges, 400);
+      waiting.push({ id, done });
+    }));
+  return badges.get(id);
+}
+
+async function flushBadges() {
+  const all = waiting;
+  waiting = [];
+  for (let i = 0; i < all.length; i += 100) {
+    const part = all.slice(i, i + 100);
+    // A server that is away must not get in the way of browsing.
+    const found = await send(EXT + "badges", "POST", part.map((w) => w.id)).catch(() => ({}));
+    part.forEach((w) => w.done(found[w.id]));
+  }
+}
+
+function CardBadge({ video }) {
+  const [status, setStatus] = useState(null);
+  const id = video && video.id;
+  useEffect(() => {
+    let here = true;
+    setStatus(null);
+    if (id) badgeFor(id).then((s) => { if (here) setStatus(s); });
+    return () => { here = false; };
+  }, [id]);
+  if (!status || !status.matches) return null;
+  return h("div", { className: "moansubs-cardbadge" }, badge("Subtitles", status.best === "exact" ? "good" : "warn",
+    status.best === "exact" ? "MoanSubs has subtitles for this video." : "MoanSubs has subtitles for another encode of this video."));
+}
+
+function AccountPanel() {
+  const [hasToken, setHasToken] = useState(null);
+  const [token, setToken] = useState("");
+  const [note, setNote] = useState(null);
+  useEffect(() => {
+    call(EXT + "account").then((a) => setHasToken(a.has_token), (e) => setNote({ kind: "bad", text: e.message }));
+  }, []);
+
+  async function save(value) {
+    try {
+      const a = await send(EXT + "account", "PUT", { token: value });
+      setHasToken(a.has_token);
+      setToken("");
+      setNote({ kind: "good", text: a.has_token ? "Token saved." : "Token removed." });
+    } catch (e) {
+      setNote({ kind: "bad", text: e.message });
+    }
+  }
+
+  return h("div", { className: "moansubs" },
+    h("div", { className: "moansubs-muted" },
+      "Sharing and voting need the upload token of a MoanSubs account; finding and downloading do not. "
+      + "Everyone who may download here then shares and votes with that account. The token is not shown again."),
+    h("div", { className: "moansubs-line" },
+      h("input", {
+        className: "moansubs-input", type: "password", autoComplete: "off", "aria-label": "Upload token",
+        placeholder: hasToken ? "A token is set" : "Upload token", value: token, onChange: (e) => setToken(e.target.value),
+      }),
+      button("Save", { disabled: !token.trim(), onClick: () => save(token) }),
+      hasToken ? button("Remove", { onClick: () => save(null) }) : null),
+    note ? h("div", { className: "moansubs-note moansubs-" + note.kind, role: "status" }, note.text) : null);
+}
+
+export default { components: { SubtitlesTab, CardBadge, AccountPanel } };

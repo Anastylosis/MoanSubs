@@ -85,6 +85,7 @@ public sealed class ServiceTests : IDisposable
         var c = Assert.Single(res.Candidates);
         Assert.Equal((Confidence.Name, -700L, "2020-01-02"), (c.Confidence, c.DurationDeltaMs, c.Date));
         Assert.False(res.PhashKnown);
+        Assert.False(res.Votes);
         Assert.Contains(_requests, r => r.StartsWith("/api/v1/match") && r.Contains("\"stem\":\"My.Clip\"") && !r.Contains("mp4"));
     }
 

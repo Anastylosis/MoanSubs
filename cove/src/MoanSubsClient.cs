@@ -8,10 +8,17 @@ namespace MoanSubs.Cove;
 internal sealed class MoanSubsException(string message, HttpStatusCode? status = null) : Exception(message)
 {
     public HttpStatusCode? Status { get; } = status;
+    public TimeSpan? RetryAfter { get; init; }
 }
 
-internal sealed class MoanSubsClient(HttpClient http, string baseUrl)
+/// <param name="patient">Wait and go on when the server limits requests, as the bulk jobs do.</param>
+internal sealed class MoanSubsClient(HttpClient http, string baseUrl, string? token = null, bool patient = false)
 {
+    public const int MaxDetails = 25;
+    private const int MaxStashIds = 5;
+    private const int MaxBatchKeys = 100;
+    private const int MaxRetries = 5;
+
     public const int MaxResponseBytes = 4 * 1024 * 1024;
 
     private readonly string _base =
@@ -19,18 +26,37 @@ internal sealed class MoanSubsClient(HttpClient http, string baseUrl)
             ? baseUrl.TrimEnd('/')
             : throw new MoanSubsException($"\"{baseUrl}\" is not a server URL. It has to start with https:// or http://.");
 
+    public bool HasToken => !string.IsNullOrEmpty(token);
+
     /// <summary>
-    /// The default lookup: sends the start of the oshash and the blocks of the phash, never a whole
-    /// hash, and returns every release that shares one.
+    /// The default lookup: sends the start of each oshash and the blocks of each phash, never a
+    /// whole hash. The answer has, for each video, every release that shares one.
     /// </summary>
-    public async Task<List<Release>> LookupBucketsAsync(string oshash, ulong? phash, CancellationToken ct)
+    public async Task<List<List<Release>>> LookupBucketsAsync(
+        IReadOnlyList<(string Oshash, ulong? Phash)> videos, CancellationToken ct)
     {
-        var res = await PostAsync<BatchResponse>("/api/v1/lookup/batch", new BatchRequest
+        static IEnumerable<(string Key, string? Prefix, PhashBlock? Block)> Keys((string Oshash, ulong? Phash) v)
         {
-            OshashPrefixes = [oshash[..5]],
-            PhashBlocks = phash is { } p ? Hashes.PhashBlocks(p).Select((v, i) => new PhashBlock(i, v)).ToList() : null,
-        }, ct);
-        return (res.Results ?? []).Values.SelectMany(r => r ?? []).DistinctBy(r => r.Id).OrderBy(r => r.Id).ToList();
+            yield return ($"oshash:{v.Oshash[..5]}", v.Oshash[..5], null);
+            if (v.Phash is not { } p)
+                yield break;
+            foreach (var (val, i) in Hashes.PhashBlocks(p).Select((val, i) => (val, i)))
+                yield return ($"phash:{i}:{val}", null, new(i, val));
+        }
+
+        var found = new Dictionary<string, List<Release>?>();
+        foreach (var part in videos.SelectMany(Keys).DistinctBy(k => k.Key).Chunk(MaxBatchKeys))
+        {
+            var res = await PostAsync<BatchResponse>("/api/v1/lookup/batch", new BatchRequest
+            {
+                OshashPrefixes = part.Select(k => k.Prefix).OfType<string>().ToList(),
+                PhashBlocks = part.Select(k => k.Block).OfType<PhashBlock>().ToList(),
+            }, ct);
+            foreach (var (key, releases) in res.Results ?? [])
+                found[key] = releases;
+        }
+        return videos.Select(v => Keys(v).SelectMany(k => found.GetValueOrDefault(k.Key) ?? [])
+            .DistinctBy(r => r.Id).OrderBy(r => r.Id).ToList()).ToList();
     }
 
     public async Task<List<Release>> LookupExactAsync(string oshash, ulong? phash, CancellationToken ct) =>
@@ -54,28 +80,98 @@ internal sealed class MoanSubsClient(HttpClient http, string baseUrl)
     public async Task<List<MatchCandidate>> MatchAsync(MatchRequest request, CancellationToken ct) =>
         (await PostAsync<MatchResponse>("/api/v1/match", request, ct)).Candidates ?? [];
 
-    public Task<ServerVersion> VersionAsync(CancellationToken ct) =>
-        SendAsync<ServerVersion>(new(HttpMethod.Get, _base + "/api/v1/version"), ct);
+    private ServerVersion? _version;
+
+    public async Task<ServerVersion> VersionAsync(CancellationToken ct)
+    {
+        try
+        {
+            return _version ??= await SendAsync<ServerVersion>(HttpMethod.Get, "/api/v1/version", null, false, ct);
+        }
+        catch (MoanSubsException e) when (e.Status == HttpStatusCode.NotFound)
+        {
+            return _version = new(); // older than the endpoint
+        }
+    }
+
+    public async Task<bool> HasAsync(string feature, CancellationToken ct) =>
+        (await VersionAsync(ct)).Features?.Contains(feature) == true;
+
+    /// <summary>The ids that are valid and that this server takes, in its own spelling.</summary>
+    public async Task<List<StashId>> AcceptedAsync(IReadOnlyList<StashId> ids, CancellationToken ct)
+    {
+        if (ids.Count == 0)
+            return [];
+        var accepted = (await VersionAsync(ct)).StashEndpoints ?? [];
+        return ids
+            .Select(i => (Endpoint: Hashes.NormalizeEndpoint(i.Endpoint), Id: Hashes.ParseStashId(i.Id)))
+            .Where(i => i.Endpoint != null && i.Id != null)
+            .Where(i => accepted.Count == 0 || accepted.Contains("*") || accepted.Contains(i.Endpoint!))
+            .Select(i => new StashId { Endpoint = i.Endpoint!, Id = i.Id! })
+            .Distinct()
+            .Take(MaxStashIds)
+            .ToList();
+    }
+
+    public Task<UploadResult> UploadAsync(UploadRequest request, CancellationToken ct) =>
+        SendAsync<UploadResult>(HttpMethod.Post, "/api/v1/subtitles", request, true, ct);
+
+    public async Task<List<DetailsResult>> SendDetailsAsync(List<DetailsEntry> entries, CancellationToken ct) =>
+        (await SendAsync<DetailsResponse>(HttpMethod.Post, "/api/v1/metadata", new DetailsRequest(entries), true, ct)).Results ?? [];
+
+    /// <summary>Votes 1 or -1, or takes the vote back with 0.</summary>
+    public async Task<VoteCounts> VoteAsync(long track, VoteRequest vote, CancellationToken ct)
+    {
+        var path = $"/api/v1/subtitles/{track}/vote";
+        if (vote.Value != 0)
+            return await SendAsync<VoteCounts>(HttpMethod.Put, path, vote, true, ct);
+        await SendAsync<object>(HttpMethod.Delete, path, null, true, ct, emptyAnswer: true);
+        return await SendAsync<VoteCounts>(HttpMethod.Get, path + "s", null, false, ct);
+    }
 
     /// <summary>A track, shifted by the server to fit <paramref name="forRelease"/> when that is not 0.</summary>
     public Task<Track> GetTrackAsync(long id, long forRelease, CancellationToken ct) =>
-        SendAsync<Track>(new(HttpMethod.Get,
-            $"{_base}/api/v1/subtitles/{id}" + (forRelease > 0 ? $"?for_release={forRelease}" : "")), ct);
+        SendAsync<Track>(HttpMethod.Get,
+            $"/api/v1/subtitles/{id}" + (forRelease > 0 ? $"?for_release={forRelease}" : ""), null, false, ct);
 
     private Task<T> PostAsync<T>(string path, object body, CancellationToken ct) =>
-        SendAsync<T>(new(HttpMethod.Post, _base + path)
-        {
-            Content = JsonContent.Create(body, body.GetType(), options: Json.Options),
-        }, ct);
+        SendAsync<T>(HttpMethod.Post, path, body, false, ct);
 
-    private async Task<T> SendAsync<T>(HttpRequestMessage request, CancellationToken ct)
+    private async Task<T> SendAsync<T>(
+        HttpMethod method, string path, object? body, bool authorized, CancellationToken ct, bool emptyAnswer = false)
     {
-        using var _ = request;
+        if (authorized && !HasToken)
+            throw new MoanSubsException("This needs a MoanSubs account. Set its upload token in Settings → Extensions first.");
+        for (var attempt = 0; ; attempt++)
+        {
+            using var request = new HttpRequestMessage(method, _base + path);
+            if (body != null)
+                request.Content = JsonContent.Create(body, body.GetType(), options: Json.Options);
+            if (authorized)
+                request.Headers.Authorization = new("Bearer", token);
+            try
+            {
+                return await SendOnceAsync<T>(request, emptyAnswer, ct);
+            }
+            catch (MoanSubsException e) when (patient && attempt < MaxRetries && e.Status == HttpStatusCode.TooManyRequests)
+            {
+                await Task.Delay(e.RetryAfter ?? TimeSpan.FromSeconds(1 << attempt), ct);
+            }
+        }
+    }
+
+    private async Task<T> SendOnceAsync<T>(HttpRequestMessage request, bool emptyAnswer, CancellationToken ct)
+    {
         try
         {
             using var response = await http.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
-                throw new MoanSubsException(await DescribeAsync(response, ct), response.StatusCode);
+                throw new MoanSubsException(await DescribeAsync(response, ct), response.StatusCode)
+                {
+                    RetryAfter = response.Headers.RetryAfter?.Delta,
+                };
+            if (emptyAnswer)
+                return default!;
             return await response.Content.ReadFromJsonAsync<T>(Json.Options, ct)
                 ?? throw new JsonException("empty answer");
         }

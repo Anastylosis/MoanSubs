@@ -2,7 +2,7 @@
   "id": "com.anastylosis.moansubs",
   "name": "MoanSubs",
   "version": "0.0.0",
-  "description": "Search and download subtitles for your videos from a MoanSubs server.",
+  "description": "Find, download, share and vote on subtitles for your videos on a MoanSubs server.",
   "author": "Anastylosis",
   "url": "https://github.com/Anastylosis/MoanSubs",
   "kind": "extension",
@@ -41,6 +41,24 @@
       "type": "BOOLEAN",
       "displayName": "Full-hash lookup",
       "description": "Finds looser matches, but shows the server operator the exact fingerprints of your files."
+    },
+    {
+      "name": "hide_push_button",
+      "type": "BOOLEAN",
+      "displayName": "Hide the sharing buttons",
+      "description": "Leaves Push local subs and Send video details out of the tab."
+    },
+    {
+      "name": "download_all_languages",
+      "type": "BOOLEAN",
+      "displayName": "Download all languages (bulk job)",
+      "description": "The bulk download takes every language a video has, not only the preferred ones."
+    },
+    {
+      "name": "replace_existing_captions",
+      "type": "BOOLEAN",
+      "displayName": "Replace existing subtitles (bulk job)",
+      "description": "The bulk download overwrites subtitles that are already there. The tab always asks first."
     }
   ],
   "permissions": { "network": ["moansubs.org"], "scraperRuntime": [], "downloaderRuntime": [] }

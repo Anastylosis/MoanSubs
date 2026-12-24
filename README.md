@@ -99,8 +99,9 @@ Full details: [plugin/README.md](plugin/README.md).
 ## Cove
 
 The [Cove extension](cove/README.md) adds a **Subtitles** tab to the video
-page, with the same matching: search, see the evidence, download. It needs
-Cove 1.9.0 or later. Bulk downloads, uploads and votes are not in it yet.
+page and does what the Stash plugin does: search, see the evidence, download,
+push, vote, badges on the cards, and jobs for the whole library. It needs Cove
+1.9.0 or later.
 
 ## No Stash? MoanDrop
 

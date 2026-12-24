@@ -1,16 +1,19 @@
 # MoanSubs for Cove
 
-A [Cove](https://yourcove.net) extension: a **Subtitles** tab on the video page.
+A [Cove](https://yourcove.net) extension that does what the Stash plugin does.
 How to install and use it is in [docs/user/cove.md](../docs/user/cove.md).
 
 ## Layout
 
 | | |
 |---|---|
-| `src/MoanSubsExtension.cs` | Cove's side: the tab, two endpoints, reading the video |
-| `src/SubtitleService.cs` | search and download |
+| `src/MoanSubsExtension.cs` | Cove's side: UI parts, endpoints with their permissions, jobs |
+| `src/Library.cs` | reading videos from Cove's database |
+| `src/SubtitleService.cs` | search, badges and download |
+| `src/Publisher.cs` | what goes out under the account: pushes and details |
+| `src/Bulk.cs` | the jobs over the whole library |
 | `src/Matcher.cs`, `src/Hashes.cs` | the matching, a port of `plugin/match.go` and `hash/` |
-| `src/ui.mjs`, `src/ui.css` | the tab; plain JavaScript, no build step |
+| `src/ui.mjs`, `src/ui.css` | tab, card badge and account panel; plain JavaScript, no build step |
 | `tests/` | unit tests |
 
 The matching exists twice, in Go and in C#. Both run the cases in
@@ -31,9 +34,9 @@ installed one.
 ## What to know about Cove
 
 - **The settings are not private.** `GET /api/plugins/{id}/config` answers any
-  signed-in user, so an upload token must not become a setting in
-  `extension.json`. A test guards that. Uploads and votes need another place
-  for it first.
+  signed-in user, so the upload token must not become a setting in
+  `extension.json`. A test guards that. It is in the extension's own store,
+  which Cove opens only to those with `extensions.configure`.
 - **Cove caches a `GET` for a second** and does not drop it when a scan writes.
   The tab waits that out before it refreshes the page, or the new subtitle would
   not show in the player.

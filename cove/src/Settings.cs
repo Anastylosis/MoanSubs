@@ -16,6 +16,11 @@ internal sealed record Settings
     public string PreferredKind { get; init; } = "default";
     public bool SkipGenerated { get; init; }
     public bool ExactMode { get; init; }
+    public bool HidePushButton { get; init; }
+    /// <summary>The bulk download only.</summary>
+    public bool AllLanguages { get; init; }
+    /// <summary>The bulk download only; the tab always asks.</summary>
+    public bool ReplaceExisting { get; init; }
 
     public static Settings From(IReadOnlyDictionary<string, object?>? values)
     {
@@ -36,6 +41,9 @@ internal sealed record Settings
             PreferredKind = Kinds.Contains(kind) ? kind : "default",
             SkipGenerated = Flag("skip_generated"),
             ExactMode = Flag("exact_mode"),
+            HidePushButton = Flag("hide_push_button"),
+            AllLanguages = Flag("download_all_languages"),
+            ReplaceExisting = Flag("replace_existing_captions"),
         };
     }
 }

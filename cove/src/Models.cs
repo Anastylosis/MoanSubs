@@ -113,6 +113,47 @@ internal sealed record MatchCandidate
 
 internal sealed record MatchResponse(List<MatchCandidate>? Candidates);
 
+internal sealed record UploadRequest
+{
+    public required string Oshash { get; init; }
+    public string? Phash { get; init; }
+    public string? Md5 { get; init; }
+    public long DurationMs { get; init; }
+    public required string Lang { get; init; }
+    public required string Body { get; init; }
+    public string? Title { get; init; }
+    public string? Stem { get; init; }
+    public string? Date { get; init; }
+    public string? Studio { get; init; }
+    public List<string>? Performers { get; init; }
+    public List<StashId>? StashIds { get; init; }
+    public string? Kind { get; init; }
+    public string? KindLabel { get; init; }
+}
+
+internal sealed record UploadResult(long TrackId, bool Duplicate);
+
+/// <summary>What a video is, sent without a subtitle.</summary>
+internal sealed record DetailsEntry
+{
+    public required string Oshash { get; init; }
+    public string? Title { get; init; }
+    public string? Date { get; init; }
+    public string? Studio { get; init; }
+    public List<string>? Performers { get; init; }
+    public List<StashId>? StashIds { get; init; }
+}
+
+internal sealed record DetailsRequest(List<DetailsEntry> Entries);
+
+internal sealed record DetailsResult(bool Known, bool Recorded, string? Error);
+
+internal sealed record DetailsResponse(List<DetailsResult>? Results);
+
+internal sealed record VoteRequest(int Value, string? Reason, string? Note);
+
+internal sealed record VoteCounts(int Up, int Down);
+
 // What the tab gets.
 
 internal static class Confidence
@@ -139,6 +180,14 @@ internal sealed record Candidate
     public string? SiblingOffsetSource { get; init; }
 }
 
-internal sealed record SearchResult(List<Candidate> Candidates, int HiddenGenerated, bool PhashKnown);
+internal sealed record SearchResult(List<Candidate> Candidates, int HiddenGenerated, bool PhashKnown, bool Votes);
+
+/// <summary>What the badge on a video card says; no confidence when there is nothing.</summary>
+internal sealed record BadgeStatus(int Matches, string? Best);
+
+internal sealed record SidecarInfo(string Name, string Lang, string Kind);
+
+/// <summary>What the tab may offer to send.</summary>
+internal sealed record ShareStatus(bool HasToken, bool Hidden, bool Details, List<SidecarInfo> Files);
 
 internal sealed record DownloadResult(string Path, string Lang, bool LangNormalized, long OffsetMs, string? ScanJobId);

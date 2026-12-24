@@ -4,7 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/Anastylosis/MoanSubs/client"
@@ -47,6 +49,11 @@ func TestSharedVectors(t *testing.T) {
 			ExactMode  []string `json:"exact_mode"`
 			NoPHash    []string `json:"no_phash"`
 		}
+		Sidecar struct {
+			Video string
+			Files []string
+			Found []string
+		}
 	}
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
@@ -60,6 +67,25 @@ func TestSharedVectors(t *testing.T) {
 		} else if err != nil || got != *want {
 			t.Errorf("%s(%q) = %q, %v, want %q", what, in, got, err, *want)
 		}
+	}
+
+	dir := t.TempDir()
+	for _, name := range v.Sidecar.Files {
+		if err := os.WriteFile(filepath.Join(dir, name), nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sidecars, err := discoverSidecars(filepath.Join(dir, v.Sidecar.Video))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var found []string
+	for _, sc := range sidecars {
+		suffix := strings.TrimPrefix(filepath.Base(sc.Path), strings.TrimSuffix(v.Sidecar.Video, "mp4"))
+		found = append(found, fmt.Sprintf("%s %s %s", suffix, sc.Lang, sc.Kind))
+	}
+	if !slices.Equal(found, v.Sidecar.Found) {
+		t.Errorf("sidecars = %q, want %q", found, v.Sidecar.Found)
 	}
 
 	for _, c := range v.OSHash {
