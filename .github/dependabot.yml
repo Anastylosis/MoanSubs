@@ -4,6 +4,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: nuget
+    directories:
+      - /cove/src
+      - /cove/tests
+    schedule:
+      interval: weekly
   - package-ecosystem: github-actions
     directory: /
     schedule:

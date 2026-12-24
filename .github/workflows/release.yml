@@ -45,6 +45,8 @@ jobs:
         - [ ] This tag's plugin bundle installs into a live Stash, and
               **Settings → Plugins → Reload plugins** shows it without error.
         - [ ] One subtitle fetched end to end through the plugin against that Stash.
+        - [ ] This tag's Cove extension (`make cove`) installs into a live Cove,
+              and one subtitle downloaded in its tab shows up in the player.
         - [ ] Release notes describe the user-visible changes, and the tag
               annotation says anything the commits cannot.
 
@@ -53,7 +55,8 @@ jobs:
         block on them.
       pre-release-notice: >-
         I installed this tag's plugin bundle into a live Stash, reloaded plugins,
-        and fetched a subtitle end to end. Every check passed. I reviewed the
+        and fetched a subtitle end to end, and did the same with the Cove
+        extension in a live Cove. Every check passed. I reviewed the
         release notes.
       # The category must already exist; renaming it on GitHub without changing
       # it here fails the API call after the gate has been approved.
@@ -93,6 +96,12 @@ jobs:
         arm64 bundle even when the server runs elsewhere. Configure the
         server URL (and an upload token, for pushing) in the plugin's
         settings; see plugin/README.md.
+
+        ### Cove extension
+
+        In Cove, **Settings → Extensions → Discover → Install from ZIP…**
+        with the attached `com.anastylosis.moansubs-*.zip`. Needs Cove 1.9.0
+        or later.
 
   # Gated behind the release job, so no image lands on GHCR unless the manual
   # approval went through.
@@ -198,3 +207,26 @@ jobs:
           git add plugin/amd64/index.yml plugin/arm64/index.yml
           git commit -m "Plugin package index for ${TAG}"
           git push origin gh-pages
+
+  # One ZIP for every platform: the extension is plain .NET.
+  cove:
+    name: Package and attach the Cove extension
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up .NET
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: cove/global.json
+      - name: Package
+        env:
+          TAG: ${{ github.ref_name }}
+        run: scripts/cove-package.sh "$TAG"
+      - name: Attach the ZIP to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release upload "$TAG" dist-cove/*.zip --clobber
