@@ -15,6 +15,8 @@ namespace MoanSubs.Cove;
 
 internal sealed record PushRequest(string? File, string? Kind, string? KindLabel);
 
+internal sealed record FitReport(long ReleaseId, int Value);
+
 internal sealed record AccountRequest(string? Token);
 
 public sealed class MoanSubsExtension : JobExtensionBase, IApiExtension, IStatefulExtension
@@ -77,6 +79,9 @@ public sealed class MoanSubsExtension : JobExtensionBase, IApiExtension, IStatef
                     RunAsync(http, x => x.Client.PreviewAsync(track, forRelease, ct), ct))
             .RequireCovePermission(Permissions.VideosRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "id", Permissions.VideosRead);
+        Restrict(endpoints.MapPut(video + "/subtitles/{track:long}/fit",
+            (int id, long track, FitReport body, HttpContext http, CancellationToken ct) =>
+                RunAsync(http, x => x.Client.FitAsync(track, body.ReleaseId, body.Value, ct), ct)));
         Restrict(endpoints.MapGet(video + "/share", (int id, HttpContext http, CancellationToken ct) =>
             RunAsync(http, id, x => new Publisher(x.Client).StatusAsync(x.Video, x.Settings.HidePushButton, ct), ct)));
         Restrict(endpoints.MapPost(video + "/push", (int id, PushRequest body, HttpContext http, CancellationToken ct) =>

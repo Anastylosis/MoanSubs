@@ -262,6 +262,20 @@ public sealed class PublishTests : IDisposable
     }
 
     [Fact]
+    public async Task Fit_and_take_it_back()
+    {
+        const string path = "/api/v1/subtitles/5/fit";
+        _answers["PUT " + path] = _ => (200, """{"fits":1,"misfits":2}""");
+        _answers["DELETE " + path] = _ => (204, "");
+        Assert.Equal(new(1, 2), await Client().FitAsync(5, 7, -1, Ct));
+        var body = Sent("PUT " + path);
+        Assert.Equal((7, false), (body.GetProperty("release_id").GetInt32(), body.GetProperty("fits").GetBoolean()));
+        await Client().FitAsync(5, 7, 0, Ct);
+        Assert.Equal("Bearer tok", _sent.Single(s => s.Call == "DELETE " + path).Auth);
+        await Assert.ThrowsAsync<MoanSubsException>(() => Client().FitAsync(5, 0, 1, Ct));
+    }
+
+    [Fact]
     public async Task Preview_needs_no_account()
     {
         _answers["GET /api/v1/subtitles/5/preview"] = _ =>

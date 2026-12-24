@@ -132,6 +132,43 @@ function PreviewBox({ p }) {
       lines.map((l, j) => h("div", { key: j }, h("span", { className: "moansubs-muted" }, clock(l.start_ms) + "  "), l.text)))));
 }
 
+// Only for a subtitle made for another cut. One made for this very file has the "Out of sync" vote,
+// and for a mere near-phash match the server has no pairing to attach a report to.
+function FitLine({ path, c, hasToken }) {
+  const [state, setState] = useState({ fits: c.sibling_fits, misfits: c.sibling_misfits, mine: 0 });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function report(value) {
+    const next = state.mine === value ? 0 : value;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await send(path + "/fit", "PUT", { releaseId: c.release.id, value: next });
+      setState(next
+        ? { ...res, mine: next }
+        : { fits: Math.max(0, state.fits - (value > 0)), misfits: Math.max(0, state.misfits - (value < 0)), mine: 0 });
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const choice = (text, value, hint) => button(text, {
+    disabled: busy || !hasToken,
+    "aria-pressed": state.mine === value,
+    title: hasToken ? hint + " Press again to take it back." : "Saying whether it fits needs an upload token; see Settings → Extensions.",
+    onClick: () => report(value),
+  });
+  return h("div", { className: "moansubs-line moansubs-wide" },
+    h("span", { className: "moansubs-muted" },
+      "in sync: " + state.fits + " yes, " + state.misfits + " no" + (c.sibling_verified ? " (confirmed)" : "")),
+    choice("Fits", 1, "I watched it with this file, and it lines up."),
+    choice("Doesn't fit", -1, "I watched it with this file, and it does not line up."),
+    error ? h("div", { className: "moansubs-note moansubs-bad", role: "status" }, error) : null);
+}
+
 function TrackRow({ track, c, path, busy, can, voting, onDownload }) {
   const vote = useVote(track);
   const [preview, setPreview] = useState(null);
@@ -166,6 +203,7 @@ function TrackRow({ track, c, path, busy, can, voting, onDownload }) {
     vote.form,
     vote.error,
     failed ? h("div", { className: "moansubs-note moansubs-bad", role: "status" }, failed) : null,
+    c.sibling_of && voting && can("fit") ? h(FitLine, { path, c, hasToken: voting.hasToken }) : null,
     preview ? h(PreviewBox, { p: preview }) : null);
 }
 

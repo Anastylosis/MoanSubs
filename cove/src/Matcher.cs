@@ -62,6 +62,9 @@ internal static class Matcher
             SiblingOf = s.ReleaseId,
             SiblingOffsetMs = s.OffsetMs,
             SiblingOffsetSource = s.OffsetMs == null ? null : s.OffsetSource,
+            SiblingFits = s.Fits,
+            SiblingMisfits = s.Misfits,
+            SiblingVerified = s.SyncVerified,
         });
 
     public static List<TrackSummary> Sort(IEnumerable<TrackSummary> tracks, IReadOnlyList<string> languages, string kind) =>

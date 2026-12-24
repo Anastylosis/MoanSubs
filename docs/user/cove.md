@@ -63,9 +63,12 @@ then has:
   and stash-box ids. No subtitle is uploaded.
 - **▲** and **▼** on each subtitle. Press the same arrow again to take the vote
   back. You cannot vote on your own uploads.
+- **Fits** and **Doesn't fit** on a subtitle made for another cut: say it once you
+  have watched it with your file, and the next person sees the count. For one made
+  for your own file, vote it down with **Out of sync** instead.
 
-There is one token for the whole Cove: everyone who may download shares and
-votes with that account.
+There is one token for the whole Cove: everyone who may download does all of
+this with that account.
 
 ## Jobs for the whole library
 
@@ -102,7 +105,7 @@ away, or keeps refusing for two hours, the job fails and says how far it got.
 |---|---|
 | Search, preview | permission to see the video |
 | Badges | permission to see all videos |
-| Download, share, vote | permissions to write files and to scan the library |
+| Download, share, vote, say whether one fits | permissions to write files and to scan the library |
 | Token, settings, jobs | permission to configure extensions |
 
 ## Settings

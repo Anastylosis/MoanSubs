@@ -162,6 +162,18 @@ internal sealed class MoanSubsClient(HttpClient http, string baseUrl, string? to
         SendAsync<Preview>(HttpMethod.Get,
             $"/api/v1/subtitles/{id}/preview" + (forRelease > 0 ? $"?for_release={forRelease}" : ""), null, false, ct);
 
+    /// <summary>Says whether a track lined up with a release: 1, -1, or 0 to take the report back.</summary>
+    public async Task<FitCounts> FitAsync(long track, long release, int value, CancellationToken ct)
+    {
+        if (release <= 0 || value is < -1 or > 1)
+            throw new MoanSubsException("A fit report needs a release and a value of 1, -1 or 0.");
+        var path = $"/api/v1/subtitles/{track}/fit";
+        if (value != 0)
+            return await SendAsync<FitCounts>(HttpMethod.Put, path, new FitRequest(release, value == 1), true, ct);
+        await SendAsync<object>(HttpMethod.Delete, $"{path}?release_id={release}", null, true, ct, emptyAnswer: true);
+        return new(0, 0);
+    }
+
     private Task<T> PostAsync<T>(string path, object body, CancellationToken ct) =>
         SendAsync<T>(HttpMethod.Post, path, body, false, ct);
 

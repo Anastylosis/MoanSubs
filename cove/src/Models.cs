@@ -45,6 +45,9 @@ internal sealed record Sibling
     /// <summary>Null when nobody has checked, which is not the same as 0.</summary>
     public long? OffsetMs { get; init; }
     public string? OffsetSource { get; init; }
+    public int Fits { get; init; }
+    public int Misfits { get; init; }
+    public bool SyncVerified { get; init; }
 }
 
 internal sealed record Release
@@ -166,6 +169,10 @@ internal sealed record Preview
     public List<List<PreviewLine>>? Sections { get; init; }
 }
 
+internal sealed record FitRequest(long ReleaseId, bool Fits);
+
+internal sealed record FitCounts(int Fits, int Misfits);
+
 // What the tab gets.
 
 internal static class Confidence
@@ -190,6 +197,9 @@ internal sealed record Candidate
     public long SiblingOf { get; init; }
     public long? SiblingOffsetMs { get; init; }
     public string? SiblingOffsetSource { get; init; }
+    public int SiblingFits { get; init; }
+    public int SiblingMisfits { get; init; }
+    public bool SiblingVerified { get; init; }
 }
 
 /// <param name="Features">What the server can do, for what the tab may offer.</param>
