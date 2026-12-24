@@ -429,6 +429,7 @@
         '<div class="card p-2 mb-2">' +
           '<div class="mb-1">' + confidenceBadge(c.confidence) + dated + sync +
           ' <span class="text-muted small">' + esc(meta) + "</span></div>" +
+          (c.release.title ? "<div>" + esc(c.release.title) + "</div>" : "") +
           reasons +
           stashLinksHTML +
           tracks +
