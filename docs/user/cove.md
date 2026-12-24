@@ -80,6 +80,19 @@ examples in its log.
 The bulk download only trusts fingerprints and stash-box ids, and only when the
 lengths agree within a second. Names need you to look, so it never uses them.
 
+### When the server limits you
+
+Every server limits how much one account or address may send in a given time, and
+a big library goes over that. The jobs then wait for as long as the server asks and
+go on; no video is left out. A default server takes 30 new uploads an hour, so the
+first push of a few hundred subtitles runs for many hours.
+
+You can stop a job and run it again later. What the server already has is not
+counted against the limit, so it quickly gets back to where it was.
+
+A server that is restarting is waited for as well, up to ten minutes. If it stays
+away, or keeps refusing for two hours, the job fails and says how far it got.
+
 ## Who may do what
 
 | | Needs in Cove |

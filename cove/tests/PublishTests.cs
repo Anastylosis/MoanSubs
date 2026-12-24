@@ -19,8 +19,8 @@ public sealed class PublishTests : IDisposable
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 
-    private MoanSubsClient Client(string? token = "tok", bool patient = false) =>
-        new(new HttpClient(new Fake(this)), "https://subs.example.test", token, patient);
+    private MoanSubsClient Client(string? token = "tok", Patience? patience = null) =>
+        new(new HttpClient(new Fake(this)), "https://subs.example.test", token, patience);
 
     private sealed class Fake(PublishTests test) : HttpMessageHandler
     {
@@ -29,6 +29,8 @@ public sealed class PublishTests : IDisposable
             var body = r.Content == null ? "" : await r.Content.ReadAsStringAsync(ct);
             var call = $"{r.Method} {r.RequestUri!.AbsolutePath}";
             test._sent.Add((call, r.Headers.Authorization?.ToString(), body));
+            if (test._answers.TryGetValue("down", out var down) && down(call).Item1 != 0)
+                throw new HttpRequestException("connection refused");
             var (status, text) = test._answers.TryGetValue(call, out var answer) ? answer(body) : (404, "");
             var res = new HttpResponseMessage((HttpStatusCode)status) { Content = new StringContent(text, Encoding.UTF8, "application/json") };
             if (status == 429)
@@ -152,7 +154,7 @@ public sealed class PublishTests : IDisposable
     }
 
     private Bulk Job(Settings settings, VideoInfo[] videos, string? token = "tok") =>
-        new(Client(token, patient: true), settings, NullLogger.Instance, Pages(videos), videos.Length, (_, _) => { });
+        new(Client(token, Quick), settings, NullLogger.Instance, Pages(videos), videos.Length, (_, _) => { });
 
     private static async IAsyncEnumerable<Page> Pages(VideoInfo[] videos)
     {
@@ -226,13 +228,37 @@ public sealed class PublishTests : IDisposable
     public async Task Bulk_download_needs_languages() =>
         await Assert.ThrowsAsync<MoanSubsException>(() => Job(new(), [Video(1)]).DownloadAsync(false, _ => { }, Ct));
 
-    [Fact]
-    public async Task Bulk_jobs_wait_when_the_server_limits_them()
+    private static readonly Patience Quick = new()
     {
-        var left = 2;
-        _answers[Upload] = _ => left-- > 0 ? (429, "{}") : (200, "{}");
-        Assert.StartsWith("Sent 1. 1 videos", await Job(new(), [Video(1, "en.srt")]).PushAsync(false, Ct));
-        Assert.Equal(3, _sent.Count(s => s.Call == Upload));
+        FirstDelay = TimeSpan.FromMilliseconds(1), Limit = TimeSpan.FromSeconds(5), Outage = TimeSpan.FromMilliseconds(20),
+    };
+
+    [Theory]
+    [InlineData(429, 12)]
+    [InlineData(503, 3)]
+    public async Task Bulk_jobs_wait_instead_of_losing_a_file(int status, int refusals)
+    {
+        var left = refusals;
+        _answers[Upload] = _ => left-- > 0 ? (status, "{}") : (200, "{}");
+        Assert.StartsWith("Sent 1. 1 videos: 0 already there, 0 skipped, 0 failed", await Job(new(), [Video(1, "en.srt")]).PushAsync(false, Ct));
+        Assert.Equal(refusals + 1, _sent.Count(s => s.Call == Upload));
+    }
+
+    [Fact]
+    public async Task Bulk_jobs_stop_when_the_server_stays_away()
+    {
+        _answers["down"] = call => (call == Upload ? 1 : 0, "");
+        var e = await Assert.ThrowsAsync<MoanSubsException>(() => Job(new(), [Video(1, "en.srt"), Video(2, "en.srt")]).PushAsync(false, Ct));
+        Assert.StartsWith("Stopped after 0 of 2 videos.", e.Message);
+        Assert.InRange(_sent.Count(s => s.Call == Upload), 2, 6);
+    }
+
+    [Fact]
+    public async Task Bulk_jobs_do_not_wait_for_a_wrong_address()
+    {
+        _answers["down"] = _ => (1, "");
+        await Assert.ThrowsAsync<MoanSubsException>(() => Job(new(), [Video(1, "en.srt")]).PushAsync(false, Ct));
+        Assert.Single(_sent);
     }
 
     [Fact]

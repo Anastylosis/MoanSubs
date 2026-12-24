@@ -26,7 +26,8 @@ public sealed class ServiceTests : IDisposable
             var key = body.Contains("stash_ids") ? "ids" : r.RequestUri.AbsolutePath;
             var (status, text) = answers.GetValueOrDefault(key, (404, "nope"));
             return new((HttpStatusCode)status) { Content = new StringContent(text, Encoding.UTF8, "application/json") };
-        })), "https://subs.example.test/"), settings ?? new(), NullLogger.Instance);
+        })), "https://subs.example.test/",
+            patience: Patience.Tab with { FirstDelay = TimeSpan.FromMinutes(1) }), settings ?? new(), NullLogger.Instance);
 
     private sealed class Fake(Func<HttpRequestMessage, Task<HttpResponseMessage>> answer) : HttpMessageHandler
     {

@@ -1,4 +1,3 @@
-using System.Net;
 using System.Text;
 
 namespace MoanSubs.Cove;
@@ -148,7 +147,7 @@ internal sealed class Publisher(MoanSubsClient client)
                 else
                     result.Uploaded++;
             }
-            catch (MoanSubsException e) when (e.Status != HttpStatusCode.Unauthorized)
+            catch (MoanSubsException e) when (!e.StopsJob)
             {
                 result.Errors++;
                 Note(result.Notes, $"{file.Name}: {e.Message}");
@@ -180,7 +179,7 @@ internal sealed class Publisher(MoanSubsClient client)
         {
             results = await client.SendDetailsAsync(entries, ct);
         }
-        catch (MoanSubsException e) when (e.Status != HttpStatusCode.Unauthorized && entries.Count > 1)
+        catch (MoanSubsException e) when (!e.StopsJob && entries.Count > 1)
         {
             counts.Errors += entries.Count;
             Note(counts.Notes, e.Message);

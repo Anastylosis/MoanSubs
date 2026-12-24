@@ -43,7 +43,7 @@ public sealed class MoanSubsExtension : JobExtensionBase, IApiExtension, IStatef
     protected override void DefineJobs()
     {
         Job("check", "Check the connection", (_, progress, ct) => RunJobAsync(progress,
-                (client, settings, logger) => Bulk.CheckAsync(client, settings, logger, ct), ct),
+                (client, settings, logger, _) => Bulk.CheckAsync(client, settings, logger, ct), ct),
             "Asks the MoanSubs server for its version");
         foreach (var dryRun in new[] { true, false })
         {
@@ -124,27 +124,36 @@ public sealed class MoanSubsExtension : JobExtensionBase, IApiExtension, IStatef
         _store != null && await _store.GetAsync(TokenKey, ct) is { Length: > 0 } token ? token : null;
 
     private async Task<(MoanSubsClient Client, Settings Settings, ILogger Logger)> ConnectAsync(
-        IServiceProvider services, bool patient, CancellationToken ct)
+        IServiceProvider services, Action<string>? onWait, CancellationToken ct)
     {
         var settings = Settings.From(services.GetRequiredService<CoveConfiguration>().PluginConfigurations.GetValueOrDefault(Id));
-        return (new(Http, settings.ServerUrl, await TokenAsync(ct), patient), settings,
-            services.GetRequiredService<ILoggerFactory>().CreateLogger("MoanSubs"));
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("MoanSubs");
+        var patience = onWait == null ? Patience.Tab : new()
+        {
+            OnWait = text =>
+            {
+                logger.LogInformation("MoanSubs: {Text}", text);
+                onWait(text);
+            },
+        };
+        return (new(Http, settings.ServerUrl, await TokenAsync(ct), patience), settings, logger);
     }
 
     private async Task RunJobAsync(
-        IJobProgress progress, Func<MoanSubsClient, Settings, ILogger, Task<string>> action, CancellationToken ct)
+        IJobProgress progress, Func<MoanSubsClient, Settings, ILogger, Action<double, string>, Task<string>> action, CancellationToken ct)
     {
-        var (client, settings, logger) = await ConnectAsync(_services!, true, ct);
-        progress.Report(1, await action(client, settings, logger));
+        var done = 0.0;
+        var (client, settings, logger) = await ConnectAsync(_services!, text => progress.Report(done, text), ct);
+        progress.Report(1, await action(client, settings, logger, (now, text) => progress.Report(done = now, text)));
     }
 
     private Task RunBulkAsync(IJobProgress progress, Func<Bulk, IServiceProvider, Task<string>> action, CancellationToken ct) =>
-        RunJobAsync(progress, async (client, settings, logger) =>
+        RunJobAsync(progress, async (client, settings, logger, report) =>
         {
             var scopes = _services!.GetRequiredService<IExtensionServiceScopeFactory>();
             await using var scope = scopes.CreateAsyncScope();
             return await action(new(client, settings, logger, Library.PagesAsync(scopes, ct),
-                await Library.CountAsync(scopes, ct), (done, text) => progress.Report(done, text)), scope.ServiceProvider);
+                await Library.CountAsync(scopes, ct), report), scope.ServiceProvider);
         }, ct);
 
     private sealed record Call(MoanSubsClient Client, Settings Settings, ILogger Logger);
@@ -163,7 +172,7 @@ public sealed class MoanSubsExtension : JobExtensionBase, IApiExtension, IStatef
     {
         try
         {
-            var (client, settings, logger) = await ConnectAsync(http.RequestServices, false, ct);
+            var (client, settings, logger) = await ConnectAsync(http.RequestServices, null, ct);
             return Results.Json(await action(new(client, settings, logger)), Json.Options);
         }
         catch (NoFileException)

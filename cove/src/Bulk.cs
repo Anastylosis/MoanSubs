@@ -1,4 +1,3 @@
-using System.Net;
 using Microsoft.Extensions.Logging;
 
 namespace MoanSubs.Cove;
@@ -20,7 +19,14 @@ internal sealed class Bulk(
     {
         await foreach (var page in library.WithCancellation(ct))
         {
-            await action(page.Videos);
+            try
+            {
+                await action(page.Videos);
+            }
+            catch (MoanSubsException e) when (e.StopsJob)
+            {
+                throw new MoanSubsException($"Stopped after {_seen} of {total} videos. {e.Message} Run it again to go on.", e.Status);
+            }
             _seen += page.Seen;
             report(total > 0 ? Math.Min(1, (double)_seen / total) : 1, $"{_seen} of {total} videos");
         }
@@ -87,7 +93,7 @@ internal sealed class Bulk(
             // Never whole hashes here: that setting is for one video at a time.
             releases = await client.LookupBucketsAsync(known.Select(v => (v.Oshash!, v.Phash)).ToList(), ct);
         }
-        catch (MoanSubsException e)
+        catch (MoanSubsException e) when (!e.StopsJob)
         {
             counts.Errors += known.Count;
             Publisher.Note(counts.Notes, e.Message);
@@ -151,7 +157,7 @@ internal sealed class Bulk(
             if (changed.LastOrDefault() != video.Path)
                 changed.Add(video.Path);
         }
-        catch (Exception e) when (e is MoanSubsException or SidecarExistsException or IOException or UnauthorizedAccessException)
+        catch (Exception e) when (e is MoanSubsException { StopsJob: false } or SidecarExistsException or IOException or UnauthorizedAccessException)
         {
             counts.Errors++;
             Publisher.Note(counts.Notes, $"{path}: {e.Message}");

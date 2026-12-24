@@ -109,7 +109,7 @@ internal sealed class SubtitleService(MoanSubsClient client, Settings settings, 
                 Reasons = [$"same {new Uri(x.Id.Endpoint).Host} scene"],
             }).ToList();
         }
-        catch (MoanSubsException e)
+        catch (MoanSubsException e) when (!e.StopsJob)
         {
             logger.LogWarning("MoanSubs lookup by stash-box id failed: {Message}", e.Message);
             return [];
