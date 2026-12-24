@@ -72,9 +72,8 @@ download ends with a summary line starting `download_all done:` –
 counting scenes scanned, what was written per language, and how many were
 skipped, unmatched, or errored.
 
-Remember that a bulk download only writes files – it doesn't attach them.
-Run a metadata scan afterward (**Settings → Tasks → Scan**) to see what it
-found.
+When the download is done, or you stop it, Stash scans the folders that got a
+subtitle, so that they show up on the scenes.
 
 ## When the server limits you
 

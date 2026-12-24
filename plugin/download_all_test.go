@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -32,6 +33,7 @@ type bulkFakeScene struct {
 // scene has been returned.
 func bulkStash(t *testing.T, scenes []bulkFakeScene) *httptest.Server {
 	t.Helper()
+	scanned = nil
 	return httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req struct {
 			Query     string         `json:"query"`
@@ -41,6 +43,9 @@ func bulkStash(t *testing.T, scenes []bulkFakeScene) *httptest.Server {
 			t.Fatalf("bad request body: %v", err)
 		}
 		w.Header().Set("Content-Type", "application/json")
+		if recordScan(w, req.Query, req.Variables) {
+			return
+		}
 		if !strings.Contains(req.Query, "findScenes(") {
 			t.Fatalf("unexpected query: %s", req.Query)
 		}
@@ -210,10 +215,29 @@ func TestDownloadAll_DryRunWritesNothing(t *testing.T) {
 	if !res.DryRun {
 		t.Error("DryRun = false, want true")
 	}
+	if len(scanned) != 0 {
+		t.Errorf("a dry run scanned %q", scanned)
+	}
 	want := filepath.Join(filepath.Dir(scenePath), "clip.en.srt")
 	if _, err := os.Stat(want); err == nil {
 		t.Errorf("%s exists; a dry run must write nothing", want)
 	}
+}
+
+// scanned is what the last bulkStash was asked to scan.
+var scanned []string
+
+func recordScan(w http.ResponseWriter, query string, variables map[string]any) bool {
+	if !strings.Contains(query, "metadataScan") {
+		return false
+	}
+	input, _ := variables["input"].(map[string]any)
+	paths, _ := input["paths"].([]any)
+	for _, p := range paths {
+		scanned = append(scanned, fmt.Sprint(p))
+	}
+	_, _ = w.Write([]byte(`{"data":{"metadataScan":"job-7"}}`))
+	return true
 }
 
 func mustDownloadAll(t *testing.T, a *app, dryRun bool) any {
@@ -295,14 +319,8 @@ func TestDownloadAll_WritesAndCountsPerLanguage(t *testing.T) {
 	if _, err := os.Stat(filepath.Join(filepath.Dir(scenePath), "clip.pl.srt")); err == nil {
 		t.Error("clip.pl.srt written, want only the preferred language")
 	}
-	found := false
-	for _, n := range res.Notes {
-		if strings.Contains(n, "metadata scan") {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("Notes = %v, want a metadata-scan reminder", res.Notes)
+	if want := []string{filepath.Dir(scenePath)}; !slices.Equal(scanned, want) {
+		t.Errorf("scanned = %q, want %q, or Stash never shows the caption", scanned, want)
 	}
 }
 
@@ -471,6 +489,9 @@ func TestDownloadAll_StopMidRunLeavesConsistentState(t *testing.T) {
 	if !stopped {
 		t.Errorf("Notes = %v, want a \"stopped early\" note", res.Notes)
 	}
+	if want := []string{filepath.Dir(scenes[0].path)}; !slices.Equal(scanned, want) {
+		t.Errorf("scanned = %q, want %q: what was written should show up after a Stop too", scanned, want)
+	}
 }
 
 // A 429 backs off and retries rather than failing immediately or hammering
@@ -601,6 +622,9 @@ func TestDownloadAll_IdentityCandidateGatedByDuration(t *testing.T) {
 			t.Fatalf("bad request body: %v", err)
 		}
 		w.Header().Set("Content-Type", "application/json")
+		if recordScan(w, req.Query, req.Variables) {
+			return
+		}
 		if !strings.Contains(req.Query, "findScenes(") {
 			t.Fatalf("unexpected query: %s", req.Query)
 		}

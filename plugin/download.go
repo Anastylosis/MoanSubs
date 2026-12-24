@@ -3,10 +3,13 @@ package main
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	stash "github.com/Anastylosis/stash-go"
 
@@ -39,6 +42,9 @@ type downloadAllStats struct {
 	Errors           int      `json:"errors"`
 	DryRun           bool     `json:"dry_run,omitempty"`
 	Notes            []string `json:"notes,omitempty"`
+
+	// scanDirs are the folders that got a caption Stash has not seen yet.
+	scanDirs map[string]bool
 }
 
 func (st *downloadAllStats) note(format string, args ...any) {
@@ -105,9 +111,7 @@ pageLoop:
 		logInfo("download: scanned %d scenes, %d errors", st.ScenesScanned, st.Errors)
 	}
 
-	if !dryRun {
-		st.note("captions are read-only in GraphQL and only attach via a metadata scan – run one (Settings → Tasks → Scan) to pick up what was written")
-	}
+	a.scanWritten(ctx, st)
 	logProgress(1)
 	// Stash discards a task's return value, so the log is the only place a
 	// run's outcome can be read.
@@ -133,6 +137,22 @@ pageLoop:
 		return nil, fmt.Errorf("download stopped after %d scenes; run it again to go on: %w", st.ScenesScanned, stopped)
 	}
 	return st, nil
+}
+
+// scanWritten has Stash attach what was written, also after a stop: captions
+// are read-only in GraphQL, and only a scan picks up the files.
+func (a *app) scanWritten(ctx context.Context, st *downloadAllStats) {
+	if len(st.scanDirs) == 0 {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+	defer cancel()
+	dirs := slices.Sorted(maps.Keys(st.scanDirs))
+	if _, err := a.stash.MetadataScan(ctx, stash.ScanOptions{Paths: dirs}); err != nil {
+		logError("captions written but metadata scan failed: %v – run a scan manually", err)
+		return
+	}
+	logInfo("download_all: scanning %d folders to attach the captions", len(dirs))
 }
 
 // downloadSceneChunk resolves one batch's worth of scenes with a single
@@ -346,10 +366,17 @@ func (a *app) downloadTrack(ctx context.Context, scenePath string, t client.Trac
 		st.note("track %d: %v", t.ID, err)
 		return nil
 	}
-	if _, _, err := WriteSidecar(scenePath, lang, track.Body, a.replaceExistingCaptions); err != nil {
+	_, needsScan, err := WriteSidecar(scenePath, lang, track.Body, a.replaceExistingCaptions)
+	if err != nil {
 		st.Errors++
 		st.note("writing %s: %v", path, err)
 		return nil
+	}
+	if needsScan {
+		if st.scanDirs == nil {
+			st.scanDirs = map[string]bool{}
+		}
+		st.scanDirs[filepath.Dir(scenePath)] = true
 	}
 	st.downloaded(lang.Base)
 	logInfo("download_all: wrote %s", path)

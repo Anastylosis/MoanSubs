@@ -263,10 +263,9 @@ exact for what actually happened. See
 [Limits and outages](#limits-and-outages) for what happens on a 429.
 
 Reports how many sidecars were written per language, plus scenes with no
-match. Like every download, **captions are read-only in GraphQL and only
-attach through a metadata scan** – the task's summary ends with that
-reminder; run one (Settings → Tasks → Scan) to see what a bulk download
-wrote.
+match. Captions are read-only in GraphQL and only attach through a metadata
+scan, so the task ends, also after a Stop, by starting one for the folders
+it wrote to.
 
 ### Limits and outages
 
