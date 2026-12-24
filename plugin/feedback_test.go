@@ -5,12 +5,27 @@ import (
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/Anastylosis/MoanSubs/client"
 )
+
+func TestWithRetry_PanelDoesNotKeepSomebodyWaiting(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Retry-After", "120")
+		w.WriteHeader(http.StatusTooManyRequests)
+	}))
+	defer ts.Close()
+	a := &app{ms: client.New(ts.URL, "tok"), panel: true}
+	start := time.Now()
+	_, err := a.preview(context.Background(), 5, 0)
+	if err == nil || !strings.Contains(err.Error(), "try again in 2m0s") || time.Since(start) > 5*time.Second {
+		t.Errorf("err = %v after %s, want to be told the wait at once", err, time.Since(start))
+	}
+}
 
 func TestStopsTask_RefusedToken(t *testing.T) {
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

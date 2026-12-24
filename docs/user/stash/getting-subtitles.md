@@ -34,6 +34,12 @@ See [Subtitle kinds](../kinds.md) for what those mean. If voting is turned
 on for this server, you'll also see tallies and ▲/▼ buttons – see
 [Votes and stash-box](../web/votes-and-stashbox.md).
 
+## Looking before you download
+
+**Preview** shows a few lines from the start, middle and end of a track, with
+their times, how many lines there are, and the longest gap. The times are the
+ones you would get, with any sync shift applied. It writes nothing.
+
 ## Downloading
 
 Click **Download** on the track you want. This writes a sidecar file next

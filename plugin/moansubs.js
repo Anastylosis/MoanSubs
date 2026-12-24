@@ -408,12 +408,15 @@
           return (
             '<div class="d-flex align-items-center flex-wrap mb-1 moansubs-track-row" data-track="' +
             esc(t.id) + '" data-up="' + esc(t.up || 0) + '" data-down="' + esc(t.down || 0) +
-            '" data-downloads="' + esc(t.downloads || 0) + '">' +
+            '" data-downloads="' + esc(t.downloads || 0) +
+            '" data-for-release="' + esc(c.sibling_of ? c.release.id : "") +
+            '">' +
             "<span>" + esc(t.lang) + "</span>" + kind + ai +
             ' <span class="text-muted small ml-2">' + esc(t.license) + "</span>" +
             ' <span class="moansubs-counts text-muted small ml-2"></span>' +
             ' <span class="moansubs-vote-controls ml-2"></span>' +
-            ' <button class="btn btn-sm btn-primary ml-auto moansubs-dl" data-track="' +
+            ' <button class="btn btn-sm btn-secondary ml-auto mr-1 moansubs-preview" style="display:none">Preview</button>' +
+            ' <button class="btn btn-sm btn-primary moansubs-dl" data-track="' +
             esc(t.id) + '" data-for-release="' + esc(c.sibling_of ? c.release.id : "") +
             '">Download</button>' +
             "</div>"
@@ -433,12 +436,68 @@
     panel.querySelector(".moansubs-body").innerHTML = out.join("");
     const votesEnabled = !!(result.features && result.features.indexOf("votes") !== -1);
     decorateTrackRows(panel, votesEnabled, !!result.has_token);
+    const has = (name) => (result.features || []).indexOf(name) !== -1;
+    if (has("preview")) offerPreviews(panel);
   }
 
-  // forRelease is the release the local file actually matched, sent only
-  // when the chosen track belongs to a different cut so the server can
-  // retime it. Omitted otherwise: a track fetched for its own release
-  // needs no shift and must come back exactly as authored.
+  // element builds a node from text, never from markup: what goes in here
+  // comes from other people's subtitles.
+  function element(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text !== undefined) el.textContent = text;
+    return el;
+  }
+
+  // -- Preview ---------------------------------------------------------------
+
+  function clock(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const two = (n) => String(n).padStart(2, "0");
+    const h = Math.floor(s / 3600);
+    return (h ? h + ":" + two(Math.floor(s / 60) % 60) : Math.floor(s / 60)) + ":" + two(s % 60);
+  }
+
+  function offerPreviews(panel) {
+    panel.querySelectorAll(".moansubs-track-row").forEach((row) => {
+      const btn = row.querySelector(".moansubs-preview");
+      btn.style.display = "";
+      btn.onclick = () => togglePreview(row, btn);
+    });
+  }
+
+  async function togglePreview(row, btn) {
+    const open = row.querySelector(".moansubs-preview-box");
+    if (open) {
+      open.remove();
+      return;
+    }
+    clearRowError(row);
+    btn.disabled = true;
+    try {
+      const args = { mode: "preview", track_id: row.dataset.track };
+      if (row.dataset.forRelease) args.for_release = row.dataset.forRelease;
+      const p = await runOp(args);
+      const box = element("div", "moansubs-preview-box small w-100 mt-1 mb-2 p-2 border rounded");
+      box.appendChild(element("div", "text-muted", p.cues + " lines, " + clock(p.first_ms) + " to " + clock(p.last_ms) +
+        ", longest gap " + Math.round(p.longest_gap_ms / 1000) + "s at " + clock(p.longest_gap_at_ms)));
+      (p.sections || []).forEach((lines, i) => {
+        if (i) box.appendChild(element("div", "text-muted", "…"));
+        lines.forEach((l) => {
+          const line = element("div");
+          line.appendChild(element("span", "text-muted mr-2", clock(l.start_ms)));
+          line.appendChild(element("span", "", l.text));
+          box.appendChild(line);
+        });
+      });
+      row.appendChild(box);
+    } catch (err) {
+      showRowError(row, err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function download(panel, sceneId, trackId, overwrite, forRelease) {
     const body = panel.querySelector(".moansubs-body");
     const note = document.createElement("div");

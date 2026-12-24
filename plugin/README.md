@@ -126,6 +126,8 @@ across different people's libraries is nearly never.
   disabled with a "set an upload token to vote" tooltip. You cannot vote
   on your own upload – a mirror-imported track (no uploader) has no such
   restriction.
+- **Preview** opens a few lines of a track with their times, shifted the way
+  the download would be. Shown when the server advertises `preview`.
 - **Download** writes `<video stem>.<lang>.srt` next to the scene file and
   triggers a metadata scan when needed. Regional language tags lose their
   region in the filename (`pt-BR` → `.pt.srt`) because Stash only attaches

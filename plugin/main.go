@@ -105,9 +105,9 @@ func dispatch(ctx context.Context, input PluginInput) (any, error) {
 	mode, _ := input.Args["mode"].(string)
 	switch mode {
 	case "probe", "search", "download", "download_all", "vote", "badge", "push", "push_status",
-		"push_all", "contribute", "contribute_all":
+		"push_all", "contribute", "contribute_all", "preview":
 	default:
-		return nil, fmt.Errorf("unknown mode %q (want probe, search, download, download_all, vote, badge, push, push_status, push_all, contribute or contribute_all)", mode)
+		return nil, fmt.Errorf("unknown mode %q (want probe, search, download, download_all, vote, badge, push, push_status, push_all, contribute, contribute_all or preview)", mode)
 	}
 
 	app, err := newApp(ctx, input)
@@ -117,6 +117,8 @@ func dispatch(ctx context.Context, input PluginInput) (any, error) {
 	app.panel = !strings.HasSuffix(mode, "_all")
 
 	switch mode {
+	case "preview":
+		return app.preview(ctx, argInt64(input.Args, "track_id"), argInt64(input.Args, "for_release"))
 	case "probe":
 		return app.probe(ctx)
 	case "search":
