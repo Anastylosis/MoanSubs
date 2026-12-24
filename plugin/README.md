@@ -93,7 +93,7 @@ across different people's libraries is nearly never.
   stash-box id — StashDB, FansDB, … — matching a release's, shown first and
   labelled with the reason "same StashDB scene" even when the fingerprints
   themselves differ, since the id identifies the scene across every
-  encode), **Different
+  encode; flagged **sync?** when the file is another one), **Different
   encode** (near phash, duration agrees; flagged **sync?** because timing
   may be off by a few seconds), **Possible match** (full-hash mode only;
   never auto-applied). A candidate carrying a stash-box id shows a

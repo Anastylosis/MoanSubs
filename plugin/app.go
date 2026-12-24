@@ -425,7 +425,7 @@ func (a *app) clientStashIDs(ctx context.Context, ids []stash.StashID, sceneID s
 // which stash-box scene it matched, even when the release's hashes differ
 // from this scene's — that's exactly the case a hash-only comparison can't
 // see, since the same scene re-encoded still carries the same stash-box id.
-func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids []stash.StashID, sceneDurationMs int64) []Candidate {
+func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids []stash.StashID, oshash hash.OSHash, sceneDurationMs int64) []Candidate {
 	query := a.clientStashIDs(ctx, ids, sceneID)
 	perID, err := a.ms.LookupStashIDs(ctx, query)
 	if err != nil {
@@ -447,6 +447,7 @@ func (a *app) stashIdentityCandidates(ctx context.Context, sceneID string, ids [
 				Confidence:      ConfidenceExact,
 				HammingDistance: -1, // not applicable — matched by stash-box id, not a fingerprint
 				DurationDeltaMs: sceneDurationMs - r.DurationMs,
+				CrossRelease:    r.OSHash != string(oshash), // the same scene, not the same file
 				Reasons:         []string{"same " + label + " scene"},
 			})
 		}
@@ -524,7 +525,7 @@ func (a *app) search(ctx context.Context, sceneID string) (any, error) {
 	// encode by construction, which beats even an exact oshash match (WP-C9a).
 	var stashCandidates []Candidate
 	if len(stashIDs) > 0 {
-		stashCandidates = a.stashIdentityCandidates(ctx, sceneID, stashIDs, durationMs)
+		stashCandidates = a.stashIdentityCandidates(ctx, sceneID, stashIDs, oh, durationMs)
 	}
 
 	var releases []client.Release

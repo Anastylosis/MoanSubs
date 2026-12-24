@@ -23,8 +23,9 @@ A candidate authored for a different cut of the same video (a trimmed
 intro, a different rip) carries a **sync** badge instead of nothing: a
 measured shift like `sync +3.08s` is corrected automatically when you
 download it, `sync unknown` means nobody has measured it and the file is
-offered as-is, and `sync?` means the match itself is a near-miss rather
-than a confirmed grouping.
+offered as-is, and `sync?` means the subtitle was timed for another file of
+this scene, so it may be off. That includes an **Exact match** made by
+stash-box id: the id names the scene, not the file.
 
 Each track under a candidate shows its language, an **AI** badge if it
 was machine-generated, and a kind badge — `cc`, `sdh`, `forced`, or a

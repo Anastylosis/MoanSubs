@@ -191,7 +191,7 @@ func (a *app) downloadSceneChunk(ctx context.Context, scenes []stash.Scene, dryR
 		if len(inf.stashIDs) > 0 {
 			// An id names the scene, not the cut: unattended writes get
 			// the same duration gate as hash matches.
-			for _, c := range a.stashIdentityCandidates(ctx, inf.scene.ID, inf.stashIDs, inf.durationMs) {
+			for _, c := range a.stashIdentityCandidates(ctx, inf.scene.ID, inf.stashIDs, inf.keys.OSHash, inf.durationMs) {
 				delta := c.DurationDeltaMs
 				if delta < 0 {
 					delta = -delta

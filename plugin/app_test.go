@@ -531,7 +531,7 @@ func TestSearch_StashIdentityRanksFirst(t *testing.T) {
 	if err != nil {
 		t.Fatalf("sceneKeys: %v", err)
 	}
-	stashCandidates := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, durationMs)
+	stashCandidates := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, oh, durationMs)
 	releases, err := a.ms.LookupBuckets(context.Background(), oh, ph)
 	if err != nil {
 		t.Fatalf("LookupBuckets: %v", err)
@@ -543,6 +543,13 @@ func TestSearch_StashIdentityRanksFirst(t *testing.T) {
 	}
 	if stashCandidates[0].Confidence != ConfidenceExact {
 		t.Errorf("stash candidate Confidence = %q, want %q", stashCandidates[0].Confidence, ConfidenceExact)
+	}
+	if !stashCandidates[0].CrossRelease {
+		t.Error("stash candidate is another file, but CrossRelease is not set")
+	}
+	same := a.stashIdentityCandidates(context.Background(), scene.ID, stashIDs, "ffffffffffffffff", durationMs)
+	if len(same) != 1 || same[0].CrossRelease {
+		t.Errorf("identical file by stash id = %+v, want CrossRelease unset", same)
 	}
 	if len(stashCandidates[0].Reasons) != 1 || stashCandidates[0].Reasons[0] != "same StashDB scene" {
 		t.Errorf("stash candidate Reasons = %v, want [\"same StashDB scene\"]", stashCandidates[0].Reasons)
