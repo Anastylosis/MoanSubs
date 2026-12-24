@@ -46,11 +46,11 @@ category, seeded with the release body. Two consequences worth knowing:
   still safe to re-run on their own.)
 
 Then go to **Actions → Release**, click *Review deployments*, tick
-`manual-smoke-gate`, and approve. Once the `release` job finishes, two jobs run
+`manual-smoke-gate`, and approve. Once the `release` job finishes, these jobs run
 automatically: `docker` pushes the image to `ghcr.io`, and `plugin` packages
 the Stash bundles, attaches them to the release, and republishes the package
-index to `gh-pages`. Both sit behind the single approval gate — if either
-fails, re-run *just that job* without re-cutting the release.
+index to `gh-pages`, and `cove` attaches the Cove extension. All sit behind the
+single approval gate — if one fails, re-run *just that job* without re-cutting the release.
 
 ### Approver checklist
 
@@ -61,6 +61,8 @@ Before clicking approve, confirm:
 - [ ] One subtitle fetched end to end through the plugin against that Stash —
       the RPC and log-envelope failure modes are silent, and CI cannot reach a
       live Stash to find them.
+- [ ] This tag's Cove extension (`make cove`) installs into a live Cove, and one
+      subtitle downloaded in its tab shows up in the player.
 - [ ] Release notes describe the user-visible changes, and the tag annotation
       says anything the commits cannot.
 
@@ -87,6 +89,7 @@ If either job is red, **do not approve** — the gate does not block on them.
 | Docker image (`ghcr.io/anastylosis/moansubs`) | linux/amd64, linux/arm64 |
 | Stash plugin bundles (`.zip` + `.tar.gz`) | linux/amd64, linux/arm64 |
 | Plugin package index on `gh-pages` | one per architecture |
+| Cove extension (`.zip`) | any |
 
 Only the two Linux platforms the Dockerfile builds: moansubs is a server, and
 nobody runs it from a macOS or Windows binary.

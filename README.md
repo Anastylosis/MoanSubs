@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/github/license/Anastylosis/MoanSubs)](LICENSE)
 
 **A shared subtitle database for [Stash](https://github.com/stashapp/stash)
-libraries.** Someone subtitles a scene once; everyone else who has that
+and [Cove](https://yourcove.net) libraries.** Someone subtitles a scene once; everyone else who has that
 scene gets the subtitle — even though their file is a different encode with
 a different name.
 
@@ -95,6 +95,12 @@ stronger evidence than any fingerprint.
   is sent automatically.
 
 Full details: [plugin/README.md](plugin/README.md).
+
+## Cove
+
+The [Cove extension](cove/README.md) adds a **Subtitles** tab to the video
+page, with the same matching: search, see the evidence, download. It needs
+Cove 1.9.0 or later. Bulk downloads, uploads and votes are not in it yet.
 
 ## No Stash? MoanDrop
 
