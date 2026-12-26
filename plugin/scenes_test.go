@@ -45,3 +45,24 @@ func TestSceneQueriesNameOnlyWhatThePluginReads(t *testing.T) {
 		}
 	}
 }
+
+// The server refuses an upload whose date is only a year or a month, so
+// neither query hands one on.
+func TestScenesKeepOnlyFullDates(t *testing.T) {
+	for in, want := range map[string]string{"2014": "", "2014-05": "", "": "", "2014-05-06": "2014-05-06"} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			sc := `{"id":"1","date":"` + in + `"}`
+			_, _ = io.WriteString(w, `{"data":{"findScene":`+sc+`,"findScenes":{"count":1,"scenes":[`+sc+`]}}}`)
+		}))
+		a := &app{stash: stash.NewClient(srv.URL)}
+		one, _, err := a.findScene(context.Background(), "1")
+		if err != nil || one.Date != want {
+			t.Errorf("findScene with date %q: %+v %v", in, one, err)
+		}
+		all, _, err := a.findScenes(context.Background(), 1, 10)
+		if err != nil || len(all) != 1 || all[0].Date != want {
+			t.Errorf("findScenes with date %q: %+v %v", in, all, err)
+		}
+		srv.Close()
+	}
+}

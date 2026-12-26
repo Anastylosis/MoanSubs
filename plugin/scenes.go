@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"time"
 
 	stash "github.com/Anastylosis/stash-go"
 )
@@ -32,10 +33,27 @@ func (a *app) findScene(ctx context.Context, id string) (*stash.Scene, bool, err
 	if err := json.Unmarshal(data, &r); err != nil {
 		return nil, false, fmt.Errorf("decoding scene %s: %w", id, err)
 	}
-	return r.FindScene, r.FindScene != nil, nil
+	if r.FindScene == nil {
+		return nil, false, nil
+	}
+	r.FindScene.Date = fullDate(r.FindScene.Date)
+	return r.FindScene, true, nil
+}
+
+// fullDate is date if it names a day. Stash also keeps "2014" and "2014-05",
+// which the server refuses, along with the subtitle they came with.
+func fullDate(date string) string {
+	if _, err := time.Parse(time.DateOnly, date); err != nil {
+		return ""
+	}
+	return date
 }
 
 // findScenes returns one page of the whole library and its total.
 func (a *app) findScenes(ctx context.Context, page, perPage int) ([]stash.Scene, int, error) {
-	return a.stash.FindScenesSelecting(ctx, stash.SceneFilter{}, sceneSelection, page, perPage)
+	scenes, total, err := a.stash.FindScenesSelecting(ctx, stash.SceneFilter{}, sceneSelection, page, perPage)
+	for i := range scenes {
+		scenes[i].Date = fullDate(scenes[i].Date)
+	}
+	return scenes, total, err
 }
