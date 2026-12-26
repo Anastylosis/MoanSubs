@@ -2,7 +2,7 @@
 
 ## Voting
 
-Both the Stash plugin panel and a release page let a logged-in account
+The Stash plugin panel, the Cove extension's tab and a release page all let a logged-in account
 vote on any track it didn't upload – you can't vote on your own upload.
 An up-vote (▲) applies immediately. A down-vote (▼) always asks for a
 reason first:

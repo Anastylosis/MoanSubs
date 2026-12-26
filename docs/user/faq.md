@@ -7,7 +7,7 @@ someone has uploaded – a scene nobody has subtitled yet, or one that only
 exists as a **name match** candidate because it has no perceptual hash on
 file, won't turn up an **Exact match** or **Different encode** result. Make
 sure perceptual hashing is turned on for your library (see
-[Installing the plugin](stash/install.md)) – without it, only a
+[Installing the plugin](stash/install.md) or the [Cove extension](cove.md)) – without it, only a
 byte-identical copy of someone else's file can ever match yours.
 
 ## The subtitle I downloaded is out of sync
@@ -39,7 +39,7 @@ subtitle's content changes; only the filename loses the region.
 ## What can the server actually see?
 
 Downloading and searching are anonymous – no account is created or
-needed, on the Stash plugin or in [MoanDrop](desktop/index.md). Both
+needed, in the Stash plugin, the [Cove extension](cove.md) or [MoanDrop](desktop/index.md). All
 normally send only small fragments of a scene's fingerprint (a prefix,
 or one block at a time) rather than the whole thing, so a single request
 can't be turned back into your full hash on its own. That's a property

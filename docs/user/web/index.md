@@ -1,6 +1,6 @@
 # Browsing and registering
 
-The website works without Stash and without an account for anything that
+The website works without Stash or Cove and without an account for anything that
 doesn't involve uploading or voting.
 
 ## Browse and search
@@ -70,7 +70,7 @@ asks for is a name and a password:
 
 After registering, your account page (`/me`) shows your **API token**
 once on the registration page and always after that on `/me` – paste it
-into the Stash plugin's **Upload token** setting if you want to push or
+into the **Upload token** setting of the Stash plugin or the Cove extension if you want to push or
 vote from there too. The same login also lets you upload and vote
 straight from the website; see [Uploading from the browser](upload.md)
 and [Votes and stash-box](votes-and-stashbox.md).

@@ -1,7 +1,7 @@
 # Installing MoanDrop
 
 [MoanDrop](https://github.com/Anastylosis/MoanDrop) is the way into
-moansubs if you don't run Stash. It's one binary that's both a
+moansubs if you don't run Stash or Cove. It's one binary that's both a
 drag-and-drop window and a command-line tool – no Stash, no account
 needed just to find and download. See
 [Finding subtitles](matching.md) for how it actually works,
