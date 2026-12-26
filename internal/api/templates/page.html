@@ -115,7 +115,7 @@
   .tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   .tabs + section .rows, .tabs ~ section .rows { border-top: 0; }
   .more { margin: .75rem 0 0; font-size: .95rem; }
-  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1.6rem 2.5rem; margin-top: 2.6rem;
+  .ways { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: 1.6rem 2.5rem; margin-top: 2.6rem;
           padding-top: 1.6rem; border-top: 1px solid var(--line); }
   .ways h2 { font-size: 1.1rem; margin: 0; }
   .ways p { margin: .45rem 0 0; color: var(--muted); font-size: .96rem; }
@@ -298,7 +298,7 @@
 </main>
 <footer class="foot">
   <span>Searching and downloading need no account.</span>
-  <span class="r"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="https://github.com/Anastylosis/MoanSubs">Source and plugin</a>{{with version}}<span class="mono">{{.}}</span>{{end}}</span>
+  <span class="r"><a href="/terms">Terms</a><a href="/privacy">Privacy</a><a href="https://github.com/Anastylosis/MoanSubs">Source, plugin and extension</a>{{with version}}<span class="mono">{{.}}</span>{{end}}</span>
 </footer>
 </div>
 </html>{{end}}

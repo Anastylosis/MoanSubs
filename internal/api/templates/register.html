@@ -4,7 +4,7 @@
   <p>Your API token for <strong>{{.Name}}</strong>. It is shown once here:</p>
   <code class="token">{{.Token}}</code>
   <div class="notice"><strong>Copy it now.</strong> Only a hash is stored, so it can't be shown again this way – but it stays visible on <a href="/me">your account page</a> for as long as this node has a token key configured.</div>
-  <p>Paste it into Stash under <em>Settings → Plugins → moansubs → Upload token</em>, or <a href="/login">log in here</a> with your name and password to upload from the browser.</p>
+  <p>Paste it into the Upload token setting, in Stash under <em>Settings → Plugins → moansubs</em> or in Cove under <em>Settings → Extensions → MoanSubs account</em>, or <a href="/login">log in here</a> with your name and password to upload from the browser.</p>
 {{else if not .Open}}
   <h1>Registration is closed</h1>
   <p class="prose">This node doesn't accept self-registration. Ask whoever runs it for an account, then <a href="/login">log in</a>.</p>
@@ -12,7 +12,7 @@
   <h1>Create an account</h1>
   {{if .Error}}<div class="error">{{.Error}}</div>{{end}}
   <div class="prose">
-    <p>No email. Pick a name and a password – the password is what you'll use to log in here, and you'll also get an API token for the Stash plugin, shown once on this page and always after that on your account page.</p>
+    <p>No email. Pick a name and a password – the password is what you'll use to log in here, and you'll also get an API token for the Stash plugin and the Cove extension, shown once on this page and always after that on your account page.</p>
   </div>
   <form method="post" action="/register" class="stack">
     {{if .InviteRequired}}

@@ -13,7 +13,7 @@
 <div class="notice"><strong>New upload token – copy it now.</strong> The old token stopped working the moment this page loaded; this login session continues. It stays visible here for as long as this node has a token key configured.</div>
 <code class="token">{{.RotatedToken}}</code>
 {{else if .DisplayToken}}
-<p class="hint">Paste this into Stash under <em>Settings → Plugins → moansubs → Upload token</em>.</p>
+<p class="hint">Paste this into the Upload token setting: in Stash under <em>Settings → Plugins → moansubs</em>, in Cove under <em>Settings → Extensions → MoanSubs account</em>.</p>
 <code class="token">{{.DisplayToken}}</code>
 {{else}}
 <p class="hint">This node can't show your token right now – rotate to get a new one.</p>
@@ -90,7 +90,7 @@
 
 <h2>Your uploads</h2>
 {{if not .Tracks}}
-<p class="empty">Nothing yet. <a href="/upload">Upload a subtitle</a>, or push your sidecars from the Stash plugin.</p>
+<p class="empty">Nothing yet. <a href="/upload">Upload a subtitle</a>, or push your sidecars from the Stash plugin or the Cove extension.</p>
 {{else}}
 <table>
   <thead><tr><th>Language</th><th>Release</th><th>Uploaded</th><th class="n">Downloads</th><th>Status</th><th></th></tr></thead>
