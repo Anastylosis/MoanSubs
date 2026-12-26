@@ -322,3 +322,47 @@ func mustParseB(b *testing.B, src string) []Cue {
 	}
 	return cues
 }
+
+// Languages without spaces: splitting a line in two is no change of text,
+// and two different subtitles still score as different.
+func TestDivergence_UnspacedScripts(t *testing.T) {
+	cue := func(texts ...string) []Cue {
+		var out []Cue
+		for i, s := range texts {
+			out = append(out, Cue{Start: time.Duration(i) * time.Second, End: time.Duration(i+1) * time.Second, Text: s})
+		}
+		return out
+	}
+	for name, tc := range map[string]struct{ whole, split, other []Cue }{
+		"japanese": {
+			cue("今日はとても天気がいいので、公園まで散歩に行きましょう。", "はい、そうしましょう。"),
+			cue("今日はとても天気がいいので、", "公園まで散歩に\n行きましょう。", "はい、そうしましょう。"),
+			cue("昨日の夜は雨が降っていたから、家で本を読んでいました。", "何の本を読んだのですか。"),
+		},
+		"thai": {
+			cue("วันนี้อากาศดีมากไปเดินเล่นกันเถอะ"),
+			cue("วันนี้อากาศดีมาก", "ไปเดินเล่นกันเถอะ"),
+			cue("เมื่อคืนฝนตกหนักฉันอ่านหนังสืออยู่บ้าน"),
+		},
+		"korean": {
+			cue("오늘은 날씨가 좋으니까 공원에 가요."),
+			cue("오늘은 날씨가 좋으", "니까 공원에 가요."),
+			cue("어젯밤에는 비가 와서 집에서 책을 읽었어요."),
+		},
+		"mixed": {
+			cue("OK、それでは始めましょう。Are you ready?"),
+			cue("OK、それでは", "始めましょう。", "Are you ready?"),
+			cue("NO、まだ準備ができていません。Please wait here."),
+		},
+	} {
+		if d := Divergence(tc.whole, tc.split).TextDivergence; d != 0 {
+			t.Errorf("%s: split lines score %.3f, want 0", name, d)
+		}
+		if d := Divergence(tc.whole, tc.other).TextDivergence; d < 0.7 {
+			t.Errorf("%s: another text scores %.3f, want at least 0.7", name, d)
+		}
+	}
+	if d := Divergence(cue("あ"), cue("い")).TextDivergence; d != 1 {
+		t.Errorf("single characters score %.3f, want 1", d)
+	}
+}

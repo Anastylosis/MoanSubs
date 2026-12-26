@@ -63,12 +63,51 @@ func normalizedTokens(cues []Cue) []string {
 
 	fields := strings.Fields(text)
 	tokens := make([]string, 0, len(fields))
-	for _, f := range fields {
-		if hasLetterOrDigit(f) {
-			tokens = append(tokens, f)
+	var prev rune // last character of an unspaced run, 0 outside one
+	paired := false
+	endRun := func() {
+		if prev != 0 && !paired {
+			tokens = append(tokens, string(prev))
 		}
+		prev, paired = 0, false
 	}
+	var word strings.Builder
+	endWord := func() {
+		if hasLetterOrDigit(word.String()) {
+			endRun()
+			tokens = append(tokens, word.String())
+		}
+		word.Reset()
+	}
+	for _, f := range fields {
+		for _, r := range f {
+			if !unicode.In(r, unspaced...) {
+				if prev != 0 && word.Len() == 0 && !unicode.IsLetter(r) && !unicode.IsDigit(r) {
+					continue // punctuation of the run, not of the next word
+				}
+				word.WriteRune(r)
+				continue
+			}
+			endWord()
+			if prev != 0 {
+				tokens = append(tokens, string([]rune{prev, r}))
+				paired = true
+			}
+			prev = r
+		}
+		endWord()
+	}
+	endRun()
 	return tokens
+}
+
+// unspaced are the scripts written without spaces, or with optional ones
+// (Hangul). A line is split anywhere in them, so their tokens are pairs of
+// neighbouring characters, across spaces, punctuation and cues: single
+// characters would make any two Japanese subtitles look alike.
+var unspaced = []*unicode.RangeTable{
+	unicode.Han, unicode.Hiragana, unicode.Katakana, unicode.Hangul,
+	unicode.Thai, unicode.Lao, unicode.Khmer, unicode.Myanmar,
 }
 
 func hasLetterOrDigit(s string) bool {
