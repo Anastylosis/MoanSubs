@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/Anastylosis/MoanSubs/internal/store"
 )
 
 // Fixture pair for a small, ordinary fix: one word differs in an 8-token
@@ -520,6 +522,34 @@ func TestUpload_Supersede_GeneratedOverGeneratedAllowed(t *testing.T) {
 	resp := doSupersede(t, ts, token, "1000000000000013", target.TrackID, revGenSmallFixSRT)
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("status = %d, want 201 (generated over generated stays allowed)", resp.StatusCode)
+	}
+}
+
+// A body stored before uploads lost their marker cue still has one. It must
+// not count as a text change, or a short subtitle can never be revised.
+func TestUpload_Supersede_StoredMarkerIsNotADifference(t *testing.T) {
+	const marker = "\n2\n00:00:52,000 --> 00:00:55,000\n[scriptorium] machine-generated subtitles · m · English · 2026-08-25\n\n"
+	ts, st, token := newTestServer(t)
+	ctx := context.Background()
+	rel, err := st.GetOrCreateRelease(ctx, store.Release{OSHash: "1000000000000015", DurationMs: 13000})
+	if err != nil {
+		t.Fatal(err)
+	}
+	target, err := st.CreateSubtitleTrack(ctx, store.SubtitleTrack{
+		ReleaseID: rel.ID, Lang: "en", Generated: true,
+		Body: "1\n00:00:01,000 --> 00:00:51,000\nYou like that?\n" + marker,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	resp := doSupersede(t, ts, token, "1000000000000015", target, "1\n00:00:01,000 --> 00:00:03,000\nYou like that?\n"+marker)
+	got := decodeJSON[uploadResponse](t, resp)
+	if resp.StatusCode != http.StatusCreated || got.Supersedes != target || got.RevisionDeclined != "" {
+		t.Fatalf("status %d, %+v; want an accepted revision", resp.StatusCode, got)
+	}
+	if got.Divergence == nil || got.Divergence.TextDivergence != 0 {
+		t.Errorf("divergence = %+v, want 0", got.Divergence)
 	}
 }
 

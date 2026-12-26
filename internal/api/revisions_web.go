@@ -327,7 +327,7 @@ func (s *Server) handleFixSubmit(w http.ResponseWriter, r *http.Request) {
 		fail(http.StatusBadRequest, "nothing has changed yet")
 		return
 	}
-	report := subtitle.Divergence(current, proposed)
+	report := textDivergence(current, proposed)
 	data.Checked, data.Diff, data.Declined = true, diffCues(current, proposed), s.revisionDecline(report)
 	data.Divergence, data.MaxAllowed = percent(report.TextDivergence), percent(s.RevisionMaxDivergence)
 
@@ -497,7 +497,7 @@ func (s *Server) modRevisions(ctx context.Context, trackID int64) (rows []modRev
 			}
 			cues[t.ID] = parsed
 			if t.SupersedesID != nil {
-				row.Divergence = percent(subtitle.Divergence(cues[*t.SupersedesID], parsed).TextDivergence)
+				row.Divergence = percent(textDivergence(cues[*t.SupersedesID], parsed).TextDivergence)
 			}
 		}
 		rows = append(rows, row)

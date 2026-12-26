@@ -688,6 +688,12 @@ func (s *Server) ingest(ctx context.Context, account *store.Account, req uploadR
 	}, nil
 }
 
+// textDivergence compares two bodies without the generator's marker cue: rows
+// stored before uploads were stripped of it still carry one.
+func textDivergence(existing, proposed []subtitle.Cue) subtitle.Report {
+	return subtitle.Divergence(provenance.StripMarkerCues(existing), provenance.StripMarkerCues(proposed))
+}
+
 // ingestSupersede is ingest's `supersedes` branch (PLAN_1.md WP-R3):
 // resolves and validates the target, measures how far proposed diverges
 // from its stored body, then either supersedes it or falls back to an
@@ -731,7 +737,7 @@ func (s *Server) ingestSupersede(ctx context.Context, account *store.Account, ta
 		log.Printf("api: parsing stored body of track %d: %v", target.ID, err)
 		return nil, &apiError{http.StatusInternalServerError, "internal error", 0}
 	}
-	report := subtitle.Divergence(targetCues, proposed)
+	report := textDivergence(targetCues, proposed)
 
 	if reason := s.revisionDecline(report); reason != "" {
 		return s.plainTrackWithDecline(ctx, track, reason, report, reason == "retime" && s.RevisionRetimeHint)
