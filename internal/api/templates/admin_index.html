@@ -15,6 +15,18 @@
 </div>
 <p class="links actions"><a href="/mod/flagged">Moderate flagged tracks</a><a href="/admin/accounts">Manage accounts</a><a href="/admin/invites">Manage invites</a></p>
 
+{{if .Downloads}}
+<h2>Downloads per day</h2>
+<p class="hint">The last 90 days, in UTC. Days without a download are left out. Many different subtitles on one day usually means someone fetched in bulk.</p>
+<table>
+  <thead><tr><th>Day</th><th class="n">Downloads</th><th class="n">Different subtitles</th></tr></thead>
+  <tbody>
+  {{range .Downloads}}<tr><td>{{.Day.Format "2006-01-02"}}</td><td class="n">{{num .Downloads}}</td><td class="n">{{num .Tracks}}</td></tr>
+  {{end}}
+  </tbody>
+</table>
+{{end}}
+
 {{if .Views}}
 <h2>Page views</h2>
 <p class="hint">Every render this node has served since its first deploy, including pages no browser-side tracker sees. Not unique visitors – a reload counts again.</p>

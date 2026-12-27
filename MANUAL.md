@@ -840,7 +840,9 @@ buttons.
 
 - `/admin` – the numbers `GET /api/v1/stats` already publishes, plus
   accounts-by-role, the current flagged count, and how many invite codes
-  are still redeemable right now.
+  are still redeemable right now. Below them, downloads per day for the last
+  90 days, with how many different subtitles each day's downloads were spread
+  over, and page views.
 - `/admin/accounts?q=` – search accounts by name (blank lists everyone,
   newest first): role, creation time, upload count, who invited them, and
   disabled state. Per row: Disable/Enable (`SetAccountDisabled`, plus

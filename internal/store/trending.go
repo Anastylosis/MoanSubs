@@ -81,6 +81,40 @@ func (s *Store) PruneDownloadDays(ctx context.Context, before time.Time) (int64,
 	return tag.RowsAffected(), nil
 }
 
+// DayDownloads is one day's downloads across the node. Tracks tells a bulk
+// run over the catalogue apart from one popular subtitle.
+type DayDownloads struct {
+	Day       time.Time
+	Downloads int64
+	Tracks    int64
+}
+
+// DownloadsPerDay returns every kept day that had a download, newest first.
+func (s *Store) DownloadsPerDay(ctx context.Context) ([]DayDownloads, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT day, sum(downloads)::bigint, count(*)
+		FROM track_download_days
+		GROUP BY day
+		ORDER BY day DESC`)
+	if err != nil {
+		return nil, fmt.Errorf("store: DownloadsPerDay: %w", err)
+	}
+	defer rows.Close()
+
+	var out []DayDownloads
+	for rows.Next() {
+		var d DayDownloads
+		if err := rows.Scan(&d.Day, &d.Downloads, &d.Tracks); err != nil {
+			return nil, fmt.Errorf("store: DownloadsPerDay: scanning: %w", err)
+		}
+		out = append(out, d)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("store: DownloadsPerDay: %w", err)
+	}
+	return out, nil
+}
+
 // TrendingRelease pairs a release with the summed downloads that ranked it
 // in TrendingReleasesWithCounts' window – the number GET /api/v1/trending
 // surfaces as window_downloads, which the plain Release shape has no field

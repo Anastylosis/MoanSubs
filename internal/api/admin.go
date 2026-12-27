@@ -43,6 +43,8 @@ type adminIndexData struct {
 	// Views is the per-page render count (stats.go). Read outside
 	// Stats.snapshot's 5-minute cache deliberately – see ViewCounts.
 	Views []PageViewCount
+	// Downloads is per day, for as long as the daily buckets are kept.
+	Downloads []store.DayDownloads
 }
 
 // handleAdminIndex implements GET /admin (WP-C7b): every count here is
@@ -88,6 +90,11 @@ func (s *Server) handleAdminIndex(w http.ResponseWriter, r *http.Request) {
 		log.Printf("api: Stats.ViewCounts: %v", err)
 	} else {
 		data.Views = rows
+	}
+	if rows, err := s.Store.DownloadsPerDay(ctx); err != nil {
+		log.Printf("api: DownloadsPerDay: %v", err)
+	} else {
+		data.Downloads = rows
 	}
 
 	s.renderPage(w, withAuth(r, ares), http.StatusOK, "admin_index.html", data, true)

@@ -293,3 +293,33 @@ func TestStore_PopularReleases(t *testing.T) {
 		}
 	}
 }
+
+func TestStore_DownloadsPerDay(t *testing.T) {
+	s := openTestStore(t)
+	ctx := context.Background()
+	_, a := trendingFixture(t, s, "1000000010000000", "One")
+	_, b := trendingFixture(t, s, "2000000020000000", "Two")
+	today := day(time.Now())
+	earlier := today.AddDate(0, 0, -3)
+
+	if err := s.MergeDownloadDays(ctx, map[DownloadDay]int64{
+		{TrackID: a, Day: earlier}: 2,
+		{TrackID: a, Day: today}:   3,
+		{TrackID: b, Day: today}:   4,
+	}); err != nil {
+		t.Fatalf("MergeDownloadDays: %v", err)
+	}
+	got, err := s.DownloadsPerDay(ctx)
+	if err != nil {
+		t.Fatalf("DownloadsPerDay: %v", err)
+	}
+	want := []DayDownloads{{today, 7, 2}, {earlier, 2, 1}}
+	if len(got) != len(want) {
+		t.Fatalf("got %+v, want %+v", got, want)
+	}
+	for i := range want {
+		if !got[i].Day.Equal(want[i].Day) || got[i].Downloads != want[i].Downloads || got[i].Tracks != want[i].Tracks {
+			t.Errorf("row %d = %+v, want %+v", i, got[i], want[i])
+		}
+	}
+}

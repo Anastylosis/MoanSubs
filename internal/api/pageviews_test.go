@@ -7,6 +7,9 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
+
+	"github.com/Anastylosis/MoanSubs/internal/store"
 )
 
 // getWith fetches url with client, returning the body and the CSP it was
@@ -172,5 +175,36 @@ func TestAdminIndex_ShowsPageViews(t *testing.T) {
 	}
 	if !strings.Contains(body, ">browse<") {
 		t.Errorf("/admin's page-view table does not list every page:\n%s", body)
+	}
+}
+
+func TestAdminIndex_ShowsDownloadsPerDay(t *testing.T) {
+	ts, st, client, _ := sessionServer(t)
+	ctx := context.Background()
+	if err := st.SetAccountRole(ctx, "webuser", "admin"); err != nil {
+		t.Fatalf("SetAccountRole: %v", err)
+	}
+	if body, _ := getWith(t, client, ts.URL+"/admin"); strings.Contains(body, "Downloads per day") {
+		t.Error("/admin shows an empty downloads table")
+	}
+
+	releaseID, err := st.CreateRelease(ctx, store.Release{OSHash: mustOSHash(t, "1000000010000000"), DurationMs: 60_000})
+	if err != nil {
+		t.Fatalf("CreateRelease: %v", err)
+	}
+	trackID, err := st.CreateSubtitleTrack(ctx, store.SubtitleTrack{
+		ReleaseID: releaseID, Lang: "en", Body: "1\n00:00:01,000 --> 00:00:02,000\nhi\n\n",
+	})
+	if err != nil {
+		t.Fatalf("CreateSubtitleTrack: %v", err)
+	}
+	day := time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)
+	if err := st.MergeDownloadDays(ctx, map[store.DownloadDay]int64{{TrackID: trackID, Day: day}: 7719}); err != nil {
+		t.Fatalf("MergeDownloadDays: %v", err)
+	}
+
+	body, _ := getWith(t, client, ts.URL+"/admin")
+	if want := `<td>2026-12-26</td><td class="n">7,719</td><td class="n">1</td>`; !strings.Contains(body, want) {
+		t.Errorf("/admin lacks %q:\n%s", want, body)
 	}
 }
