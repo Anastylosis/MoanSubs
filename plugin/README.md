@@ -19,23 +19,27 @@ endpoint.
 ## Install
 
 The exec half is a native binary, so every install path is
-architecture-specific: pick the one matching the machine **Stash itself**
+platform-specific: pick the one matching the system **Stash itself**
 runs on, which is not necessarily the one running the moansubs server.
+Stash in Docker needs a Linux build, also on a Windows or macOS host.
 
 ### From the package source (recommended)
 
 Stash → **Settings → Plugins → Available Plugins → Add Source**, with:
 
-| Stash's arch | Source URL |
+| Stash runs on | Source URL |
 |---|---|
-| linux/amd64 | `https://plugins.moansubs.org/plugin/amd64/index.yml` |
-| linux/arm64 | `https://plugins.moansubs.org/plugin/arm64/index.yml` |
+| Linux or Docker, amd64 | `https://plugins.moansubs.org/plugin/amd64/index.yml` |
+| Linux or Docker, arm64 | `https://plugins.moansubs.org/plugin/arm64/index.yml` |
+| Windows | `https://plugins.moansubs.org/plugin/windows-amd64/index.yml` |
+| macOS, Apple silicon | `https://plugins.moansubs.org/plugin/darwin-arm64/index.yml` |
+| macOS, Intel | `https://plugins.moansubs.org/plugin/darwin-amd64/index.yml` |
 
 In the Add Source dialog use Name `MoanSubs`, the Source URL above, and
 Local path `moansubs` (the subfolder under Stash's plugins directory that
 packages from this source install into). Then install **moansubs** from that
 source. Later releases show up as
-upgrades in the same place. Adding the index for the wrong architecture
+upgrades in the same place. Adding the index for the wrong platform
 installs a binary that cannot execute – Stash reports the plugin as
 failing to start.
 
@@ -46,11 +50,16 @@ failing to start.
 tar xzf moansubs-plugin-<version>-linux-amd64.tar.gz -C <stash plugins dir>
 ```
 
+The same command works in a Windows or macOS terminal with the
+`windows-amd64`, `darwin-arm64` or `darwin-amd64` archive. The binaries
+aren't signed. If macOS blocks one you downloaded in a browser, run
+`xattr -d com.apple.quarantine` on `moansubs-plugin`.
+
 ### From source
 
 Build with `make plugin`, then copy `moansubs.yml`, `moansubs.js` and your
-architecture's binary (renamed to `moansubs-plugin`, `chmod +x`) into
-`<stash plugins dir>/moansubs/`.
+platform's binary (renamed to `moansubs-plugin`, `chmod +x`; on Windows
+`moansubs-plugin.exe`) into `<stash plugins dir>/moansubs/`.
 
 Whichever route: if the plugin doesn't appear, Stash → **Settings →
 Plugins → Reload plugins** (not needed on Stash 0.31.1 after a package
@@ -61,7 +70,7 @@ want to upload or vote.
 
 > **How the index site is built** (maintainer note, not an install step.)
 > The index site (https://plugins.moansubs.org) is this repository's
-> `gh-pages` branch: the release workflow writes the two `index.yml` files,
+> `gh-pages` branch: the release workflow writes the `index.yml` files,
 > and the page around them is hand-maintained. It carries no analytics
 > deliberately – the tag would have to be hardcoded into a public branch,
 > and the tracker's hostname is not something to publish permanently in

@@ -25,12 +25,16 @@ build: ## Build the moansubs binary into ./moansubs.
 	$(GO) build -o moansubs ./cmd/moansubs
 
 .PHONY: plugin
-plugin: ## Build the Stash plugin exec binary for linux/amd64 and linux/arm64 into ./plugin/dist/.
+plugin: ## Build the Stash plugin exec binary for Linux, macOS and Windows into ./plugin/dist/.
 	# Static binaries: the plugin runs inside whatever container the user's
 	# Stash lives in, which may lack a libc the host toolchain assumed.
 	mkdir -p plugin/dist
 	CGO_ENABLED=0 GOOS=linux GOARCH=amd64 $(GO) build -trimpath -ldflags="-s -w" -o plugin/dist/moansubs-plugin-linux-amd64 ./plugin
 	CGO_ENABLED=0 GOOS=linux GOARCH=arm64 $(GO) build -trimpath -ldflags="-s -w" -o plugin/dist/moansubs-plugin-linux-arm64 ./plugin
+	CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 $(GO) build -trimpath -ldflags="-s -w" -o plugin/dist/moansubs-plugin-darwin-amd64 ./plugin
+	CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 $(GO) build -trimpath -ldflags="-s -w" -o plugin/dist/moansubs-plugin-darwin-arm64 ./plugin
+	# windowsgui: Stash does not hide the console of an rpc plugin.
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 $(GO) build -trimpath -ldflags="-s -w -H=windowsgui" -o plugin/dist/moansubs-plugin-windows-amd64.exe ./plugin
 
 .PHONY: cove
 cove: ## Build the Cove extension ZIP into ./dist-cove/ (needs the .NET 10 SDK).

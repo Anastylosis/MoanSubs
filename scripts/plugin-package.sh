@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Package the Stash plugin for release: one bundle per architecture, plus the
+# Package the Stash plugin for release: one bundle per platform, plus the
 # package-source index Stash installs from.
 #
 # Usage: scripts/plugin-package.sh <version> <asset-base-url> [outdir]
@@ -46,8 +46,12 @@ BUILD_DATE="$(date -u +"%Y-%m-%d %H:%M:%S")"
 rm -rf "$OUTDIR"
 mkdir -p "$OUTDIR"
 
-for arch in amd64 arm64; do
-	binary="plugin/dist/moansubs-plugin-linux-${arch}"
+for platform in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64 windows-amd64; do
+	# Stash looks for moansubs-plugin.exe on Windows by itself, so the manifest
+	# is the same everywhere.
+	exe=""
+	case "$platform" in windows-*) exe=".exe" ;; esac
+	binary="plugin/dist/moansubs-plugin-${platform}${exe}"
 	if [ ! -f "$binary" ]; then
 		echo "missing $binary – run 'make plugin' first" >&2
 		exit 1
@@ -58,15 +62,15 @@ for arch in amd64 arm64; do
 	mkdir -p "$stage"
 
 	cp plugin/moansubs.js "$stage/"
-	cp "$binary" "$stage/moansubs-plugin"
-	chmod +x "$stage/moansubs-plugin"
+	cp "$binary" "$stage/moansubs-plugin${exe}"
+	chmod +x "$stage/moansubs-plugin${exe}"
 	# The tag is the single source of truth for the shipped manifest version:
 	# a hand-maintained copy in plugin/moansubs.yml drifts from the release it
 	# came in, and Stash shows this value as the installed version.
 	sed "s/^version: .*/version: ${VERSION}/" plugin/moansubs.yml >"$stage/moansubs.yml"
 
-	zipname="moansubs-plugin-v${VERSION}-linux-${arch}.zip"
-	tarname="moansubs-plugin-v${VERSION}-linux-${arch}.tar.gz"
+	zipname="moansubs-plugin-v${VERSION}-${platform}.zip"
+	tarname="moansubs-plugin-v${VERSION}-${platform}.tar.gz"
 
 	# -X drops uid/gid and extra attributes; the Unix mode field stays, which
 	# is the part Stash reads.
@@ -76,10 +80,15 @@ for arch in amd64 arm64; do
 	sha="$(sha256sum "$OUTDIR/$zipname" | cut -d' ' -f1)"
 
 	# One entry per index: Stash's package source has no notion of
-	# architecture, and the exec half is a native binary. Publishing a
-	# separate index per arch is the honest version of that – the alternative
-	# is one entry whose binary is wrong for half the users.
-	cat >"$OUTDIR/index-${arch}.yml" <<-EOF
+	# platform, and the exec half is a native binary. Publishing a
+	# separate index per platform is the honest version of that – the alternative
+	# is one entry whose binary is wrong for most users.
+	#
+	# The Linux indexes keep their original paths without "linux-": installed
+	# Stashes already point at them.
+	index="$OUTDIR/index/${platform#linux-}"
+	mkdir -p "$index"
+	cat >"$index/index.yml" <<-EOF
 		- id: moansubs
 		  name: moansubs
 		  version: "${VERSION}"
@@ -90,8 +99,8 @@ for arch in amd64 arm64; do
 		  metadata:
 		    description: >-
 		      Search and download subtitles for scenes from a moansubs server.
-		      This index serves the linux/${arch} build – the plugin's exec half
-		      is a native binary, so it must match the architecture Stash itself
+		      This index serves the ${platform/-//} build – the plugin's exec half
+		      is a native binary, so it must match the platform Stash itself
 		      runs on.
 	EOF
 done

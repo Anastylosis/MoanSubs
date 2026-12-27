@@ -1,13 +1,17 @@
 # Installing the plugin
 
 In Stash, go to **Settings → Plugins → Available Plugins → Add Source** and
-add whichever URL matches the machine **Stash itself** runs on (not
-necessarily the one running the moansubs server):
+add whichever URL matches the system **Stash itself** runs on (not
+necessarily the one running the moansubs server). If Stash runs in Docker,
+use a Linux URL, even on a Windows or macOS computer:
 
-| Stash's architecture | Source URL |
+| Stash runs on | Source URL |
 |---|---|
-| linux/amd64 | `https://plugins.moansubs.org/plugin/amd64/index.yml` |
-| linux/arm64 | `https://plugins.moansubs.org/plugin/arm64/index.yml` |
+| Linux or Docker, amd64 | `https://plugins.moansubs.org/plugin/amd64/index.yml` |
+| Linux or Docker, arm64 | `https://plugins.moansubs.org/plugin/arm64/index.yml` |
+| Windows | `https://plugins.moansubs.org/plugin/windows-amd64/index.yml` |
+| macOS, Apple silicon | `https://plugins.moansubs.org/plugin/darwin-arm64/index.yml` |
+| macOS, Intel | `https://plugins.moansubs.org/plugin/darwin-amd64/index.yml` |
 
 Stash's Add Source dialog asks for three fields:
 
@@ -22,11 +26,10 @@ Install **moansubs** from that source. It should appear under installed
 plugins right away; if it doesn't, use **Settings → Plugins → Reload
 plugins**.
 
-Only linux/amd64 and linux/arm64 are published. The plugin's binary is
-native, so on any other platform (32-bit ARM, for instance) there is no
-matching index, and installing the wrong one leaves a binary that cannot run
-– Stash reports the plugin as failing to start. Build it from source for your
-platform instead; see the plugin README.
+The plugin's binary is native, so on a platform missing from the table
+(32-bit ARM, for instance) there is no matching index. Installing the wrong
+one leaves a binary that cannot run – Stash reports the plugin as failing to
+start. Build it from source for your platform instead; see the plugin README.
 
 ## Settings
 

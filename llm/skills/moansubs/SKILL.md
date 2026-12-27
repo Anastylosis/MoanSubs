@@ -98,9 +98,10 @@ way, inside that container. They print text, not JSON;
 ## Stash plugin and Cove extension
 
 **Stash:** in Settings, Plugins, Available Plugins, add a source with the name
-`MoanSubs`, the local path `moansubs` and the URL for the machine Stash runs on:
-`https://plugins.moansubs.org/plugin/amd64/index.yml` or
-`https://plugins.moansubs.org/plugin/arm64/index.yml`. Then install moansubs from it.
+`MoanSubs`, the local path `moansubs` and the URL for the system Stash runs on:
+`https://plugins.moansubs.org/plugin/<platform>/index.yml`, where `<platform>` is `amd64`
+or `arm64` for Linux and for Docker on any host, `windows-amd64`, `darwin-arm64` or
+`darwin-amd64`. Then install moansubs from it.
 
 **Cove** (1.9.0 or later): copy the link to `com.anastylosis.moansubs-<version>.zip` from the
 latest release, then use Install from URL in Settings, Extensions, Discover.

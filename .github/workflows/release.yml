@@ -91,9 +91,9 @@ jobs:
           -C /path/to/stash/plugins
         ```
 
-        Pick the bundle matching the architecture Stash itself runs on –
-        the exec half is a static native binary, so an arm64 NAS needs the
-        arm64 bundle even when the server runs elsewhere. Configure the
+        Pick the bundle matching the system Stash itself runs on: Linux
+        (amd64, arm64), macOS (`darwin`, amd64 or arm64) or Windows (amd64).
+        Stash in Docker needs the Linux one, whatever the host is. Configure the
         server URL (and an upload token, for pushing) in the plugin's
         settings; see plugin/README.md.
 
@@ -200,11 +200,10 @@ jobs:
             git rm -rf . >/dev/null
           fi
 
-          mkdir -p plugin/amd64 plugin/arm64
-          cp dist-plugin/index-amd64.yml plugin/amd64/index.yml
-          cp dist-plugin/index-arm64.yml plugin/arm64/index.yml
+          mkdir -p plugin
+          cp -r dist-plugin/index/. plugin/
 
-          git add plugin/amd64/index.yml plugin/arm64/index.yml
+          git add plugin/*/index.yml
           git commit -m "Plugin package index for ${TAG}"
           git push origin gh-pages
 
