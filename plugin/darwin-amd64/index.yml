@@ -1,0 +1,13 @@
+- id: moansubs
+  name: moansubs
+  version: "0.10.0"
+  date: "2026-12-27 21:31:38"
+  path: https://github.com/Anastylosis/MoanSubs/releases/download/v0.10.0/moansubs-plugin-v0.10.0-darwin-amd64.zip
+  sha256: 1414f08402d73e126c3aa417d23c6e073fbe05b95e448ca7dd748b40993182c8
+  requires: []
+  metadata:
+    description: >-
+      Search and download subtitles for scenes from a moansubs server.
+      This index serves the darwin/amd64 build – the plugin's exec half
+      is a native binary, so it must match the platform Stash itself
+      runs on.

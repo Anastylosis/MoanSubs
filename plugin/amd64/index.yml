@@ -1,13 +1,13 @@
 - id: moansubs
   name: moansubs
-  version: "0.9.2"
-  date: "2026-12-26 18:57:40"
-  path: https://github.com/Anastylosis/MoanSubs/releases/download/v0.9.2/moansubs-plugin-v0.9.2-linux-amd64.zip
-  sha256: be645c2c00be1eac4c91d97c4f56c4fa2ff88cc5963aadc75b0bce87b4ea2008
+  version: "0.10.0"
+  date: "2026-12-27 21:31:38"
+  path: https://github.com/Anastylosis/MoanSubs/releases/download/v0.10.0/moansubs-plugin-v0.10.0-linux-amd64.zip
+  sha256: 06e7c5193a648b04e0fa36e75ce438f3952c78c2ecf579af6ba4439a315fb6a2
   requires: []
   metadata:
     description: >-
       Search and download subtitles for scenes from a moansubs server.
       This index serves the linux/amd64 build – the plugin's exec half
-      is a native binary, so it must match the architecture Stash itself
+      is a native binary, so it must match the platform Stash itself
       runs on.
