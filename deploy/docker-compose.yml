@@ -29,7 +29,7 @@ services:
     # all, so TLS terminates perfectly and every request still 404s. Setting
     # DOCKER_API_VERSION does not help; Traefik builds its own client and
     # ignores it. Upgrading is the fix.
-    image: traefik:v3.7
+    image: traefik:v3.8
     restart: unless-stopped
     logging: *default-logging
     # Routing lives on the `server` service's labels (below); everything
