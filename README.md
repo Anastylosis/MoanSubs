@@ -163,7 +163,7 @@ chmod +x /path/to/stash/plugins/moansubs/moansubs-plugin
 
 ### Run your own node
 
-Requirements: Docker with the compose plugin, or Go 1.25+ and Postgres 14+
+Requirements: Docker with the compose plugin, or Go 1.26+ and Postgres 14+
 to run bare.
 
 ```sh
@@ -180,8 +180,8 @@ Configuration is environment variables, optionally backed by a YAML file
 over it). Accounts are minted from the CLI:
 
 ```sh
-docker compose exec moansubs moansubs account create <name>
-docker compose exec moansubs moansubs account list
+docker compose exec server moansubs account create <name>
+docker compose exec server moansubs account list
 ```
 
 `MOANSUBS_REGISTRATION` picks who else can get one: `open` (the default),

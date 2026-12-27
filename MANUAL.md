@@ -14,6 +14,7 @@ at startup; there is no separate schema setup.
   - [`moansubs account disable <name> [--reason TEXT]` / `enable <name>`](#moansubs-account-disable-name---reason-text--enable-name)
   - [`moansubs account rotate-token <name>`](#moansubs-account-rotate-token-name)
   - [`moansubs account role <name> <user|mod|admin>`](#moansubs-account-role-name-usermodadmin)
+  - [`moansubs account trust <name>` / `untrust <name>`](#moansubs-account-trust-name--untrust-name)
   - [`moansubs account set-password <name>`](#moansubs-account-set-password-name)
   - [`moansubs account show <name>`](#moansubs-account-show-name)
   - [`moansubs admin bootstrap`](#moansubs-admin-bootstrap)
@@ -394,8 +395,8 @@ database after that: it would store words the new one does not look for.
 ### `moansubs account create <name>`
 
 Creates an upload account and prints its API token **exactly once** – only
-the token's SHA-256 is stored, so a lost token means creating a new
-account. Paste the token into the plugin's settings.
+the token's SHA-256 is stored, so a lost token is replaced with
+`moansubs account rotate-token <name>`. Paste the token into the plugin's settings.
 
 When `MOANSUBS_TOKEN_KEY` is configured, the token is also encrypted and
 stored (allowing `/me` to show it again after a restart); unset, the
@@ -409,7 +410,7 @@ invite code too, on a node running `MOANSUBS_REGISTRATION=invite`.
 ### `moansubs account list`
 
 Every account, oldest first: id, name, active/disabled, creation time. The
-token is not shown – it is unrecoverable by construction.
+token is not shown.
 
 ### `moansubs account disable <name> [--reason TEXT]` / `enable <name>`
 
@@ -457,6 +458,13 @@ into a work, and setting a sibling's manual offset – see "Moderating from
 the browser" and "Moderating metadata" below for the full list. `admin`
 adds account and invite administration on top, plus who may disable
 someone else's invite code (below).
+
+### `moansubs account trust <name>` / `untrust <name>`
+
+Marks an account whose stash-box-backed metadata may pin itself without a
+moderator, or takes the mark away. It does nothing unless
+`MOANSUBS_AUTOCONFIRM=true`; "Auto-confirming" below says what else has to
+hold. `untrust` leaves releases that are already pinned as they are.
 
 ### `moansubs account set-password <name>`
 

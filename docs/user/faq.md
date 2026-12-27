@@ -25,8 +25,9 @@ know what to check:
   signal that gets a bad track corrected or removed.
 - If a cross-cut candidate was offered with `sync unverified` or `sync
   unknown` and it genuinely didn't fit, that's not a bug – nobody had
-  confirmed it yet. A future MoanDrop release will let you report that
-  directly; today, a down-vote is the way to flag it.
+  confirmed it yet. MoanDrop asks **Did it fit?** after such a download,
+  and your answer (it needs a token) helps the next person; elsewhere, a
+  down-vote is the way to flag it.
 
 ## Why did my caption save as `.pt.srt` instead of `.pt-BR.srt`?
 
