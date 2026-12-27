@@ -41,3 +41,15 @@ updates:
       - dependency-name: postgres
         update-types:
           - version-update:semver-major
+  # The docker entries above do not read compose files. The Postgres major is
+  # held back for the same reason as there.
+  - package-ecosystem: docker-compose
+    directories:
+      - /
+      - /deploy
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: postgres
+        update-types:
+          - version-update:semver-major
