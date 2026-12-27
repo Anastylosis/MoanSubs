@@ -59,7 +59,7 @@
   .urls li { background: var(--surface); border: 1px solid var(--line); border-radius: 4px;
              padding: .6rem .8rem; display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; }
   .urls .arch { font-family: var(--sans); font-size: .78rem; text-transform: uppercase;
-                letter-spacing: .06em; color: var(--muted); font-weight: 600; min-width: 5.5rem; }
+                letter-spacing: .06em; color: var(--muted); font-weight: 600; min-width: 11rem; }
   .urls code { font-size: .9em; word-break: break-all; }
 </style>
 <header class="bar">
@@ -76,12 +76,15 @@
   <p>This branch serves the Stash package index for the
   <a href="https://github.com/Anastylosis/MoanSubs">moansubs</a> plugin. It is
   published by the release workflow; there is nothing to browse here by hand.</p>
-  <p>Add the URL matching the architecture <em>Stash itself</em> runs on, under
-  Settings → Plugins → Add source. The exec half is a native binary, so an
-  arm64 NAS needs the arm64 index even when the server runs elsewhere.</p>
+  <p>Add the URL matching the system <em>Stash itself</em> runs on, under
+  Settings → Plugins → Available Plugins → Add Source. Stash in Docker needs a
+  Linux URL, even on a Windows or macOS computer.</p>
   <ul class="urls">
-    <li><span class="arch">linux/amd64</span><code>https://plugins.moansubs.org/plugin/amd64/index.yml</code></li>
-    <li><span class="arch">linux/arm64</span><code>https://plugins.moansubs.org/plugin/arm64/index.yml</code></li>
+    <li><span class="arch">Linux amd64</span><code>https://plugins.moansubs.org/plugin/amd64/index.yml</code></li>
+    <li><span class="arch">Linux arm64</span><code>https://plugins.moansubs.org/plugin/arm64/index.yml</code></li>
+    <li><span class="arch">Windows</span><code>https://plugins.moansubs.org/plugin/windows-amd64/index.yml</code></li>
+    <li><span class="arch">macOS Apple silicon</span><code>https://plugins.moansubs.org/plugin/darwin-arm64/index.yml</code></li>
+    <li><span class="arch">macOS Intel</span><code>https://plugins.moansubs.org/plugin/darwin-amd64/index.yml</code></li>
   </ul>
   <p>Each index points at bundles attached to a release, so adding it once
   reaches every later release. See
