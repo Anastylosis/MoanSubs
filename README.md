@@ -183,7 +183,11 @@ container image, the plugin bundles, and the plugin package source.
 
 Copyright (C) 2026 Wasylq
 
-Code: [GPL-3.0-only](LICENSE). Uploaded subtitles: uploaders declare
+Code: [AGPL-3.0-only](LICENSE), except the Go packages [`client`](client) and [`hash`](hash), which
+are [MIT](client/LICENSE) so that any program can talk to a MoanSubs server. Releases up to v0.10.0
+were GPL-3.0-only as a whole.
+
+Uploaded subtitles: uploaders declare
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/); mirrored seed
 content may carry a different per-track license (recorded in the track's
 `license`/`source` fields). Node operators handle content complaints via
