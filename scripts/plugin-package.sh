@@ -9,7 +9,9 @@
 #                   slash (the GitHub release download URL in CI)
 #   outdir          defaults to ./dist-plugin
 #
-# Requires `make plugin` to have built plugin/dist/ first.
+# Requires `make plugin` to have built plugin/dist/ first. The licences of the
+# modules in the binary come from plugin/dist/THIRD_PARTY_LICENSES.txt, which
+# the release workflow generates.
 #
 # Two archive formats, because there are two install paths and Stash's package
 # manager dictates the shape of one of them:
@@ -62,6 +64,12 @@ for platform in linux-amd64 linux-arm64 darwin-amd64 darwin-arm64 windows-amd64;
 	mkdir -p "$stage"
 
 	cp plugin/moansubs.js "$stage/"
+	cp LICENSE "$stage/"
+	if [ -f plugin/dist/THIRD_PARTY_LICENSES.txt ]; then
+		cp plugin/dist/THIRD_PARTY_LICENSES.txt "$stage/"
+	else
+		echo "warning: no plugin/dist/THIRD_PARTY_LICENSES.txt, $platform goes without it" >&2
+	fi
 	cp "$binary" "$stage/moansubs-plugin${exe}"
 	chmod +x "$stage/moansubs-plugin${exe}"
 	# The tag is the single source of truth for the shipped manifest version:

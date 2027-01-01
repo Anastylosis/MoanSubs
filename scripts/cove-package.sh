@@ -30,6 +30,7 @@ OUTDIR="$(cd "$OUTDIR" && pwd)"
 sed -i "s/\"version\": \"0.0.0\"/\"version\": \"$VERSION\"/" "$OUTDIR/stage/extension.json"
 grep -q "\"version\": \"$VERSION\"" "$OUTDIR/stage/extension.json"
 
+cp LICENSE "$OUTDIR/stage/"
 (cd "$OUTDIR/stage" && zip -qrX "../$ID-$VERSION.zip" .)
 rm -rf "$OUTDIR/stage"
 ls -1 "$OUTDIR"
