@@ -3,7 +3,7 @@ module github.com/Anastylosis/MoanSubs
 go 1.26.12
 
 require (
-	github.com/Anastylosis/mediahash v0.2.0
+	github.com/Anastylosis/mediahash v0.3.1
 	github.com/Anastylosis/stash-go v1.1.0
 	github.com/Anastylosis/subtitlematch v0.4.0
 	github.com/jackc/pgx/v5 v5.14.0
