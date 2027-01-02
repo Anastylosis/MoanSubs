@@ -24,7 +24,7 @@ if this page and it ever disagree. This is the same content in short.
   uploads stay, without your name, since they were given away as CC0.
 - **Removal.** The operator may remove any track, release or account.
   Rights holders and people depicted can ask for removal at
-  wasylq@protonmail.com or with the form under any subtitle – see
+  wasylq@anastylosis.org or with the form under any subtitle – see
   [Reporting a problem](reporting.md) and
   [TAKEDOWN.md](https://github.com/Anastylosis/MoanSubs/blob/master/TAKEDOWN.md).
 - **No warranty.** Subtitles may be wrong, out of sync or gone tomorrow,
@@ -93,7 +93,7 @@ written are not edited; they go with normal log rotation.
 **Moderator removals**: tracks and accounts removed by moderators are
 withdrawn or disabled rather than erased, so the removal can be explained
 and reversed. Dumps made afterwards leave withdrawn tracks out; copies
-already taken by mirrors are outside the site's control. To ask for removal, write to wasylq@protonmail.com.
+already taken by mirrors are outside the site's control. To ask for removal, write to wasylq@anastylosis.org.
 
 ## Your rights
 
@@ -105,5 +105,5 @@ right to lodge a complaint with a data protection supervisory authority,
 in particular in the EU country where you live or work.
 
 Deleting your account is self-service on `/me`. For anything else, write
-to wasylq@protonmail.com and name your account; no email address is
+to wasylq@anastylosis.org and name your account; no email address is
 stored, so the account name is how your data is found.

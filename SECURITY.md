@@ -3,7 +3,7 @@
 ## Reporting
 
 If you find a security issue, please email the maintainer
-(wasylq@protonmail.com) or open a GitHub security advisory. There is no
+(wasylq@anastylosis.org) or open a GitHub security advisory. There is no
 bug bounty program.
 
 ## Security model

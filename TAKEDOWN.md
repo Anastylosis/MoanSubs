@@ -8,7 +8,7 @@ operators therefore work on **notice and takedown**.
 ## Requesting removal
 
 Email the operator of the node hosting the content. For the canonical
-instance, [moansubs.org](https://moansubs.org): wasylq@protonmail.com. A
+instance, [moansubs.org](https://moansubs.org): wasylq@anastylosis.org. A
 node that has an address configured also shows it at `/contact`.
 Include:
 
